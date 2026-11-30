@@ -15,7 +15,7 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 - As regras valem para **todo código novo ou alterado**.
 - **(dívida)**: o código atual ainda não segue a regra. Não copie o padrão antigo e não refatore sem pedido: aponte e siga a regra no código novo.
 - **(alvo)**: ainda não existe. Quando uma tarefa precisar disso, proponha a implementação antes de construir.
-- O detalhe por área fica em `.claude/rules/` e carrega quando você mexe nos arquivos daquela área: [`ui.md`](.claude/rules/ui.md) (design system), [`seguranca.md`](.claude/rules/seguranca.md) e [`banco.md`](.claude/rules/banco.md).
+- O detalhe por área fica em `.claude/rules/` e carrega quando você mexe nos arquivos daquela área: [`ui.md`](.claude/rules/ui.md) (design system), [`seguranca.md`](.claude/rules/seguranca.md), [`banco.md`](.claude/rules/banco.md) e [`nucleo-financeiro.md`](.claude/rules/nucleo-financeiro.md) (margem, preço, imposto e DRE).
 
 ## Stack
 
@@ -81,6 +81,12 @@ A Maipo é **multi-tenant** (migração concluída): toda tabela de negócio tem
 - Erro para o cliente é genérico (`apiErrorPayload`); o detalhe fica no log do servidor.
 - Mudança com implicação de segurança: **diga explicitamente** na resposta.
 
+## Núcleo financeiro (protegido; detalhe em `.claude/rules/nucleo-financeiro.md`)
+
+- Margem, preço, imposto e DRE têm fonte oficial em [`docs/CORE_BUSINESS_RULES.md`](docs/CORE_BUSINESS_RULES.md): regra com ID, fórmula, exemplo e status. O comportamento atual vale até uma mudança ser aprovada.
+- Mudança que pode alterar um resultado dessas regras (fórmula, %, base, arredondamento, classificação, refatoração): **pare** e apresente como funciona hoje, o que muda, impacto, comparação, motivo, e peça confirmação explícita.
+- Os testes `*.reference.test.ts` (`npm run test:core`) travam os exemplos. Valor esperado só muda com aprovação registrada no histórico da regra.
+
 ## Segredos e ambiente
 
 - **O Claude não lê o `.env`**: o sandbox de `.claude/settings.json` bloqueia, e o hook `.claude/hooks/guard-bash.mjs` também. Nome de variável está no `.env.example`. As sessões do Claude usam o `.env.test` (valores falsos, versionado, via `DOTENV_CONFIG_PATH`).
@@ -114,6 +120,7 @@ A Maipo é **multi-tenant** (migração concluída): toda tabela de negócio tem
 ## Pergunte antes de
 
 - Adicionar uma dependência
+- Mudar qualquer coisa que altere um resultado de margem, preço, imposto ou DRE (regras de [`CORE_BUSINESS_RULES.md`](docs/CORE_BUSINESS_RULES.md)), ou um valor esperado de teste de referência
 - Mudar a estrutura de pastas ou as convenções deste arquivo
 - Desligar uma regra de lint/TS ou pular um teste
 - Mexer em autenticação, headers de segurança, CSP, CORS ou variáveis de ambiente

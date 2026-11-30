@@ -2,6 +2,12 @@
 
 Documentação de arquitetura e processos do projeto. O README na raiz cobre setup, deploy e operação; aqui ficam decisões de design e planos de evolução.
 
+## Regras de negócio protegidas
+
+| Documento | Conteúdo |
+|-----------|----------|
+| [Regras críticas do negócio](CORE_BUSINESS_RULES.md) | Fonte oficial de margem, preço, imposto e DRE: cada regra com ID, fórmula, exemplo travado por teste e status de validação; divergências entre módulos à espera de decisão |
+
 ## Arquitetura
 
 | Documento | Conteúdo |
@@ -32,4 +38,4 @@ Módulos com README co-localizado (padrão do projeto):
 
 ## Processo
 
-O ERP é multi-tenant (`organizationId` obrigatório em toda tabela de negócio). Ao implementar ou alterar código que toca dados, APIs ou autenticação, seguir as convenções em [tenant-data-model.md](architecture/tenant-data-model.md) — não criar singletons, `organizationId` como primeiro parâmetro em funções novas, `requireOrganization()` em rotas novas. Regras gerais de agentes e contribuidores: [AGENTS.md](../AGENTS.md), com o detalhe por área em [`.claude/rules/`](../.claude/rules/) (UI e design system, segurança, banco).
+O ERP é multi-tenant (`organizationId` obrigatório em toda tabela de negócio). Ao implementar ou alterar código que toca dados, APIs ou autenticação, seguir as convenções em [tenant-data-model.md](architecture/tenant-data-model.md) — não criar singletons, `organizationId` como primeiro parâmetro em funções novas, `requireOrganization()` em rotas novas. Regras gerais de agentes e contribuidores: [AGENTS.md](../AGENTS.md), com o detalhe por área em [`.claude/rules/`](../.claude/rules/) (UI e design system, segurança, banco, núcleo financeiro).

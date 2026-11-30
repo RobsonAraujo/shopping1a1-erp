@@ -1,6 +1,8 @@
 # Estoque automático
 
-Livro de estoque por produto físico. Vendas de todos os canais baixam sozinhas, e o que chega ao Full sai do galpão sozinho (a conta do Full, ver "Entrada no Full"). O usuário registra as entradas de mercadoria e as saídas por perda, avaria ou brinde. O custo por lote (PEPS) troca sozinho quando o lote antigo acaba, e o inventário mensal confere e corrige.
+> Regras protegidas deste módulo: LUC-06 em [`docs/CORE_BUSINESS_RULES.md`](../../../docs/CORE_BUSINESS_RULES.md), a fonte oficial da fórmula. Mudança que altera resultado segue o protocolo de [`.claude/rules/nucleo-financeiro.md`](../../../.claude/rules/nucleo-financeiro.md).
+
+Livro de estoque por produto físico. Vendas de todos os canais baixam sozinhas. O usuário registra as entradas de mercadoria e os envios ao Full: escolhe os produtos e a quantidade, e o Full sobe sozinho no ML quando a mercadoria chega. O custo por lote (PEPS) troca sozinho quando o lote antigo acaba, e o inventário mensal confere e corrige.
 
 Telas: `/dashboard/inventory` (Posição), `/entradas`, `/movimentacoes`, `/inventario`, `/historico` (fechamento mensal, que já existia).
 
@@ -8,13 +10,13 @@ O ícone ao lado do título "Estoque" abre o guia "Como funciona o estoque" (`St
 
 ## Os números de um produto
 
-| Número (no código) | O que é | De onde vem |
-|---|---|---|
-| **Total no galpão** (`own`) | tudo que está fisicamente com o vendedor: Depósito Flex/Agência + não separado | o livro: soma das `StockMovement` com `location = own` (`StockBalance`) |
-| **Depósito Flex/Agência** (`deposit`) | o "estoque no depósito" do ML, ou seja, o que está separado para vender por Flex, Agência e Coleta | ML: `seller_warehouse` em `GET /user-products/{UP}/stock` |
-| **Não separado** (`unseparated`) | o que ainda não foi separado para o depósito | conta: Total no galpão − Depósito Flex/Agência. Ninguém lança. |
-| **Full** | tudo que está com o ML, menos o perdido | ML: `GET /inventories/{id}/stock/fulfillment` |
-| **Total** | Total no galpão + Full | conta |
+| Número (no código)                    | O que é                                                                                            | De onde vem                                                             |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Total no galpão** (`own`)           | tudo que está fisicamente com o vendedor: Depósito Flex/Agência + não separado                     | o livro: soma das `StockMovement` com `location = own` (`StockBalance`) |
+| **Depósito Flex/Agência** (`deposit`) | o "estoque no depósito" do ML, ou seja, o que está separado para vender por Flex, Agência e Coleta | ML: `seller_warehouse` em `GET /user-products/{UP}/stock`               |
+| **Não separado** (`unseparated`)      | o que ainda não foi separado para o depósito                                                       | conta: Total no galpão − Depósito Flex/Agência. Ninguém lança.          |
+| **Full**                              | tudo que está com o ML, menos o perdido                                                            | ML: `GET /inventories/{id}/stock/fulfillment`                           |
+| **Total**                             | Total no galpão + Full                                                                             | conta                                                                   |
 
 - Os nomes e as explicações que as telas mostram ficam em `stock-labels.ts` (uma fonte só para Posição, gaveta, guia, extrato e inventário).
 - Antes de dez/2026 a tela chamava o Total no galpão de "Em casa", o Não separado de "Galpão" e o depósito de "Depósito".
@@ -56,19 +58,19 @@ Passos de cada rodada:
 
 Cada evento vira o seguinte:
 
-| Evento | Total no galpão | Lote |
-|---|---|---|
-| Venda paga, saiu de casa | −qtd | consome |
-| Venda paga, saiu do Full | — (o ML cuida) | consome |
-| Cancelada antes do envio | estorna | devolve ao lote de origem (se aberto) |
-| Cancelada depois do envio ou devolvida | pendência "devolução a conferir" | conforme a decisão |
-| **Entrou no Full** (`full_inbound`, automático pela conta do Full) | −qtd | — (só muda de lugar) |
-| Desfazer uma entrada no Full (`full_inbound` com +qtd, origem `manual`) | +qtd | — |
-| **Voltou do Full** (`full_return`, na gaveta do produto) | +qtd | — |
-| Envio ao Full registrado à mão (`full_transfer`, só histórico até nov/2026) | −qtd | — |
-| Registrar saída: perda, avaria, brinde… (`manual_out`) | −qtd | consome |
-| Entrada de mercadoria | +qtd | cria lote |
-| Ajuste, inventário | ±qtd | consome ou devolve |
+| Evento                                                                      | Total no galpão                  | Lote                                  |
+| --------------------------------------------------------------------------- | -------------------------------- | ------------------------------------- |
+| Venda paga, saiu de casa                                                    | −qtd                             | consome                               |
+| Venda paga, saiu do Full                                                    | — (o ML cuida)                   | consome                               |
+| Cancelada antes do envio                                                    | estorna                          | devolve ao lote de origem (se aberto) |
+| Cancelada depois do envio ou devolvida                                      | pendência "devolução a conferir" | conforme a decisão                    |
+| **Entrou no Full** (`full_inbound`, automático pela conta do Full)          | −qtd                             | — (só muda de lugar)                  |
+| Desfazer uma entrada no Full (`full_inbound` com +qtd, origem `manual`)     | +qtd                             | —                                     |
+| **Voltou do Full** (`full_return`, na gaveta do produto)                    | +qtd                             | —                                     |
+| Envio ao Full registrado à mão (`full_transfer`, só histórico até nov/2026) | −qtd                             | —                                     |
+| Registrar saída: perda, avaria, brinde… (`manual_out`)                      | −qtd                             | consome                               |
+| Entrada de mercadoria                                                       | +qtd                             | cria lote                             |
+| Ajuste, inventário                                                          | ±qtd                             | consome ou devolve                    |
 
 - Tudo idempotente pela chave única de `StockMovement`. O saldo é recalculado (não incrementado) a cada escrita, com o livro travado (`pg_advisory_xact_lock`) só durante as gravações: as chamadas ao ML ficam fora das transações.
 - Durante a viagem até o Full (despachado, o ML ainda não recebeu), a mercadoria continua no Total no galpão: o Total fica certo, e o galpão físico tem menos até o ML receber. No inventário, ela vai em "A caminho do Full".

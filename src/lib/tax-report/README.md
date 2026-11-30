@@ -1,5 +1,7 @@
 # Relatório Tributário Mensal
 
+> Regras protegidas deste módulo: TRI-01 a TRI-12 em [`docs/CORE_BUSINESS_RULES.md`](../../../docs/CORE_BUSINESS_RULES.md), a fonte oficial da fórmula. Mudança que altera resultado segue o protocolo de [`.claude/rules/nucleo-financeiro.md`](../../../.claude/rules/nucleo-financeiro.md).
+
 Módulo de apuração fiscal por venda (Mercado Livre) para **Lucro Real** — PIS/COFINS não-cumulativo e ICMS/DIFAL.
 
 ## Base legal (resumo)
