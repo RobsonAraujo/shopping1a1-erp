@@ -12,7 +12,7 @@ Todo deploy de **produção** na Vercel roda, nesta ordem:
 
 - **Preview e local** pulam o passo 2. Preview nunca migra o banco.
 - Se a migration **falha**, o deploy falha e o **código antigo continua no ar**.
-- O CLI usa `DIRECT_URL` (pooler do Supabase em **modo sessão**, porta 5432) quando `VERCEL_ENV=production`. O app em runtime usa `DATABASE_URL` (pooler em **modo transação**, porta 6543). Ver [`prisma.config.ts`](../../prisma.config.ts).
+- O CLI usa `DATABASE_URL_DIRECT_URL` (pooler do Supabase em **modo sessão**, porta 5432) quando `VERCEL_ENV=production`. O app em runtime usa `DATABASE_URL` (pooler em **modo transação**, porta 6543). Ver [`prisma.config.ts`](../../prisma.config.ts).
 - A URL de produção só existe nas Environment Variables da Vercel: não fica no `.env` local nem passa pelo Claude.
 
 O Claude **nunca** roda migration contra produção: o hook `.claude/hooks/guard-bash.mjs` bloqueia `migrate deploy`, `migrate resolve`, `db push`, `migrate reset` e URLs de banco que não sejam localhost.
@@ -52,7 +52,7 @@ Destrutiva = `DROP`, remover coluna, mudar tipo com perda, `DELETE`/`UPDATE` em 
 1. Confirmar o backup no painel do Supabase (**Database → Backups**; PITR se o plano tiver).
 2. Se não houver backup recente, fazer `pg_dump` das tabelas afetadas, no **seu** terminal, com a URL de sessão:
    ```bash
-   pg_dump "<DIRECT_URL>" --table=nome_da_tabela --data-only > tmp/backup-nome_da_tabela.sql
+   pg_dump "<DATABASE_URL_DIRECT_URL>" --table=nome_da_tabela --data-only > tmp/backup-nome_da_tabela.sql
    ```
 3. Só então fazer merge e deploy.
 
@@ -67,9 +67,9 @@ No log do build da Vercel, a linha do `[migrate-on-deploy]` precisa terminar em 
 3. Se a migration **não chegou a aplicar nada** (erro de conexão, por exemplo): corrigir a causa e fazer redeploy.
 4. Se ela **aplicou parcialmente**, o Prisma marca a migration como falha e bloqueia as próximas. No seu terminal:
    ```bash
-   DATABASE_URL="<DIRECT_URL>" npx prisma migrate status
+   DATABASE_URL="<DATABASE_URL_DIRECT_URL>" npx prisma migrate status
    # desfazer à mão o que foi aplicado (SQL no Supabase SQL Editor), depois:
-   DATABASE_URL="<DIRECT_URL>" npx prisma migrate resolve --rolled-back <nome_da_migration>
+   DATABASE_URL="<DATABASE_URL_DIRECT_URL>" npx prisma migrate resolve --rolled-back <nome_da_migration>
    ```
    Corrigir o SQL **numa migration nova** (ou na mesma, se ela nunca terminou em nenhum banco) e fazer redeploy.
 5. O Prisma não tem "down migration": desfazer algo que já foi aplicado com sucesso é sempre uma migration nova.
@@ -78,8 +78,8 @@ No log do build da Vercel, a linha do `[migrate-on-deploy]` precisa terminar em 
 
 1. No seu terminal, ver o que está pendente em produção:
    ```bash
-   DATABASE_URL="<DIRECT_URL>" npx prisma migrate status
+   DATABASE_URL="<DATABASE_URL_DIRECT_URL>" npx prisma migrate status
    ```
    O primeiro deploy depois de ligar vai aplicar **todas** de uma vez. Conferir se todas são compatíveis com o código que está no ar.
-2. Vercel → Settings → Environment Variables: adicionar `DIRECT_URL` (Supabase → Connect → Session pooler, porta 5432) **só em Production**.
+2. Vercel → Settings → Environment Variables: adicionar `DATABASE_URL_DIRECT_URL` (Supabase → Connect → Session pooler, porta 5432) **só em Production**.
 3. Conferir que o `DATABASE_URL` de **Preview** não aponta para o banco de produção. Se apontar, um preview com código de outra branch lê e grava em produção. O ideal é um projeto ou branch do Supabase só para preview.

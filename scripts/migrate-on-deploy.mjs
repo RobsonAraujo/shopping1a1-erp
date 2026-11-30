@@ -21,11 +21,11 @@ if (process.env.VERCEL_ENV !== "production") {
   process.exit(0);
 }
 
-if (!process.env.DIRECT_URL) {
+if (!process.env.DATABASE_URL_DIRECT_URL) {
   console.warn(
-    "[migrate-on-deploy] DIRECT_URL não definido — usando DATABASE_URL. " +
+    "[migrate-on-deploy] DATABASE_URL_DIRECT_URL não definido — usando DATABASE_URL. " +
       "No Supabase, o pooler em modo transação (6543) não serve para migration: " +
-      "defina DIRECT_URL (pooler em modo sessão, 5432) nas env vars de Production.",
+      "defina DATABASE_URL_DIRECT_URL (pooler em modo sessão, 5432) nas env vars de Production.",
   );
 }
 

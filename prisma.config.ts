@@ -9,13 +9,13 @@ import { defineConfig } from "prisma/config";
  *
  * Em produção (Supabase), o `DATABASE_URL` da Vercel é o pooler em modo
  * transação (porta 6543), que não serve para `migrate deploy` (advisory locks).
- * Por isso a migration do deploy usa `DIRECT_URL` (pooler em modo sessão,
- * porta 5432) — mas só quando `VERCEL_ENV=production`: um `DIRECT_URL` esquecido
+ * Por isso a migration do deploy usa `DATABASE_URL_DIRECT_URL` (pooler em modo sessão,
+ * porta 5432) — mas só quando `VERCEL_ENV=production`: um `DATABASE_URL_DIRECT_URL` esquecido
  * no `.env` local nunca faz um `prisma migrate dev` rodar contra produção.
  * Ver docs/operations/production-migrations.md.
  */
 const migrationUrl =
-  (process.env["VERCEL_ENV"] === "production" && process.env["DIRECT_URL"]) ||
+  (process.env["VERCEL_ENV"] === "production" && process.env["DATABASE_URL_DIRECT_URL"]) ||
   process.env["DATABASE_URL"];
 
 export default defineConfig({
