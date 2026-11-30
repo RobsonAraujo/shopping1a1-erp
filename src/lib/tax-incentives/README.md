@@ -1,5 +1,7 @@
 # Incentivo fiscal de ICMS por NCM
 
+> Regras protegidas deste módulo: TRI-04 em [`docs/CORE_BUSINESS_RULES.md`](../../../docs/CORE_BUSINESS_RULES.md), a fonte oficial da fórmula. Mudança que altera resultado segue o protocolo de [`.claude/rules/nucleo-financeiro.md`](../../../.claude/rules/nucleo-financeiro.md).
+
 Cadastro, em Meus produtos, de um incentivo fiscal de ICMS para as **vendas internas**. Uma venda é interna quando a UF da empresa (`CompanyTaxSettings.originUf`) é a mesma do faturamento do comprador.
 
 ## Regra

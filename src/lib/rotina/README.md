@@ -1,5 +1,7 @@
 # Ações do dia (módulo `rotina`)
 
+> Regras protegidas deste módulo: PRE-03 a PRE-08 e PRE-10 em [`docs/CORE_BUSINESS_RULES.md`](../../../docs/CORE_BUSINESS_RULES.md), a fonte oficial da fórmula. Mudança que altera resultado segue o protocolo de [`.claude/rules/nucleo-financeiro.md`](../../../.claude/rules/nucleo-financeiro.md).
+
 Na tela e no menu o nome é **Ações do dia**, e a página é `/dashboard/acoes`. Os nomes antigos redirecionam para ela: `/dashboard/rotina` ("Rotina") e `/dashboard/central-anuncios` ("Central de anúncios", nome que ainda aparece nos comentários do código como "a Central"). As APIs (`/api/rotina/*`) e o código mantêm o nome interno `rotina`.
 
 Página `/dashboard/acoes`: a lista de trabalho diária de quem cuida dos **anúncios próprios** e do **catálogo**. Não é relatório. Cada linha é uma tarefa ("colocar promoção", "brigar no catálogo") com o **preço mínimo** que mantém a margem que o usuário definiu.

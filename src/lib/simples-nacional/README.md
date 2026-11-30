@@ -1,5 +1,7 @@
 # Tributário — Simples Nacional
 
+> Regras protegidas deste módulo: TRI-13 e TRI-14 em [`docs/CORE_BUSINESS_RULES.md`](../../../docs/CORE_BUSINESS_RULES.md), a fonte oficial da fórmula. Mudança que altera resultado segue o protocolo de [`.claude/rules/nucleo-financeiro.md`](../../../.claude/rules/nucleo-financeiro.md).
+
 Página própria (`/dashboard/simples-nacional`), separada da apuração de Lucro
 Real (`src/lib/tax-report/`). O modelo de tributação do Simples é
 fundamentalmente diferente: um percentual único (DAS) sobre o faturamento

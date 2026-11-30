@@ -11,6 +11,7 @@
     "test": "node --env-file=.env.test --import tsx --test \"src/**/*.test.ts\"",
     "test:dom": "node --env-file=.env.test --experimental-test-module-mocks --import tsx --import ./src/test-setup/jsdom-setup.ts --test \"src/components/**/*.test.tsx\" \"src/hooks/**/*.test.tsx\"",
     "test:components": "npm run test:dom",
+    "test:core": "node --env-file=.env.test --import tsx --test \"src/**/*.reference.test.ts\" src/lib/__tests__/core-business-rules-registry.test.ts",
     "test:all": "npm run test && npm run test:dom",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

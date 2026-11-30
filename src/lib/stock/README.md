@@ -1,5 +1,7 @@
 # Estoque automático
 
+> Regras protegidas deste módulo: LUC-06 em [`docs/CORE_BUSINESS_RULES.md`](../../../docs/CORE_BUSINESS_RULES.md), a fonte oficial da fórmula. Mudança que altera resultado segue o protocolo de [`.claude/rules/nucleo-financeiro.md`](../../../.claude/rules/nucleo-financeiro.md).
+
 Livro de estoque por produto físico. Vendas de todos os canais baixam sozinhas, e o que chega ao Full sai do galpão sozinho (a conta do Full, ver "Entrada no Full"). O usuário registra as entradas de mercadoria e as saídas por perda, avaria ou brinde. O custo por lote (PEPS) troca sozinho quando o lote antigo acaba, e o inventário mensal confere e corrige.
 
 Telas: `/dashboard/inventory` (Posição), `/entradas`, `/movimentacoes`, `/inventario`, `/historico` (fechamento mensal, que já existia).
