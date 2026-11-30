@@ -1,38 +1,90 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(node -e ' *)",
-      "Bash(grep -n \"porSku\\\\|Map<string\\\\|\\\\.set\\(sku\\\\|\\\\.set\\(effectiveSku\\\\|groupBy\\\\|new Map\\(\" \"/Users/robsonaraumocarmo/Documents/Robson - Repos/shopping Um a Um/shopping1a1-erp/src/lib/dre/dre-month-data.ts\" 2>/dev/null || grep -n \"porSku\\\\|Map<string\\\\|\\\\.set\\(sku\\\\|\\\\.set\\(effectiveSku\\\\|groupBy\\\\|new Map\\(\" \"/Users/robsonaraujocarmo/Documents/Robson - Repos/shopping Um a Um/shopping1a1-erp/src/lib/dre/dre-month-data.ts\")",
-      "Read(//Users/robsonaraumocarmo/Documents/Robson - Repos/shopping Um a Um/shopping1a1-erp/src/lib/dre/**)",
-      "Bash(PGPASSWORD=erp psql -h localhost -p 5433 -U erp -d shopping1a1 -c ' *)",
-      "Bash(git ls-tree *)",
-      "Bash(cd \"/Users/robsonaraujocarmo/Documents/Robson - Repos/shopping Um a Um/shopping1a1-erp\" && git show HEAD:prisma/schema.prisma > /tmp/prod_schema.prisma && grep -n \"^model Product \\\\|^model KitItem\\\\|^model ProductSkuAlias\\\\|^model DreProductCostLeveling\\\\|^model Kit \" -A 25 /tmp/prod_schema.prisma | head -140)",
-      "Read(//tmp/**)",
-      "Bash(cp /tmp/prod_schema.prisma /tmp/prod_schema_additive.prisma)",
-      "Bash(python3 -)",
-      "Bash(cd \"/Users/robsonaraujocarmo/Documents/Robson - Repos/shopping Um a Um/shopping1a1-erp\" && sed -n '710,740p' /tmp/prod_schema_additive.prisma)",
-      "Read(//private/tmp/**)",
-      "Bash(npx prisma *)",
-      "Bash(cd \"/Users/robsonaraujocarmo/Documents/Robson - Repos/shopping Um a Um/shopping1a1-erp\" && grep -n \"model WarehouseStock\\\\|model ReplenishmentCycle\\\\|model StockAttentionAcknowledgement\" -A 20 /tmp/prod_schema_additive.prisma | grep -n \"listing Listing\\\\|model \")",
-      "Bash(git check-ignore *)",
-      "Bash(mv /tmp/staging_migration_holdback/20260902023947_product_identity_is_ml_item_id prisma/migrations/)",
-      "Bash(DATABASE_URL=\"postgresql://erp:erp@localhost:5433/shopping1a1_prod_staging?schema=public\" npx prisma migrate deploy)",
-      "Bash(PGPASSWORD=erp psql -h localhost -p 5433 -U erp -d shopping1a1_prod_staging -c \"\\\\d products\")",
-      "Bash(PGPASSWORD=erp psql -h localhost -p 5433 -U erp -d shopping1a1_prod_staging -c \"\\\\d kit_items\")",
-      "Bash(PGPASSWORD=erp psql -h localhost -p 5433 -U erp -d shopping1a1_prod_staging -c \"SELECT count\\(*\\) FROM products;\")",
-      "Bash(npx eslint *)",
-      "Bash(node --env-file=.env --import tsx --test src/lib/tax-report/aggregation/tests/agregador-por-sku.test.ts)",
-      "Bash(cd \"/Users/robsonaraujocarmo/Documents/Robson - Repos/shopping Um a Um/shopping1a1-erp\" && rm src/components/home/DashboardAttentionPanel.tsx src/components/home/DashboardAttentionPurchasePanel.tsx src/components/home/AttentionPanelCollapseToggle.tsx src/components/compras/SupplierGroupHeader.tsx && git status --short | head -20)",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/)",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/dre-mercado-livre)",
-      "Bash(npm run *)",
-      "Bash(node --env-file=.env --experimental-test-module-mocks --import tsx --import ./src/test-setup/jsdom-setup.ts --test src/hooks/__tests__/use-before-unload-guard.test.tsx)",
-      "Bash(echo \"exit=$?\")",
-      "Bash(grep -nE \"title|beta|R\\\\\\\\$|grátis|trial\" src/app/precos/page.tsx)",
-      "Bash(grep -rhoE \"https?://[a-z0-9.-]*\\(maipo|shopping1a1|1a1\\)[a-z0-9.-]*\\\\.[a-z]{2,}\" src docs .env.example)"
+  "env": {
+    "DOTENV_CONFIG_PATH": ".env.test"
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": true,
+    "excludedCommands": [
+      "npx prisma migrate *",
+      "psql *",
+      "PGPASSWORD=erp psql *"
     ],
-    "additionalDirectories": [
-      "/Users/robsonaraujocarmo/Documents/Robson - Repos/shopping Um a Um/shopping1a1-erp/src/components/home"
+    "filesystem": {
+      "denyRead": [
+        "./.env",
+        "./.env.local",
+        "./.env.development",
+        "./.env.development.local",
+        "./.env.production",
+        "./.env.production.local",
+        "./.env.test.local",
+        "./.env.staging",
+        "./.vercel"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "registry.npmjs.org",
+        "ui.shadcn.com",
+        "api.mercadolibre.com"
+      ]
+    }
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./.env.development)",
+      "Read(./.env.production)",
+      "Read(./.env.staging)",
+      "Read(./.vercel/**)",
+      "Edit(./.env)",
+      "Edit(./.env.local)",
+      "Edit(./.env.*.local)",
+      "Edit(./.env.development)",
+      "Edit(./.env.production)",
+      "Edit(./.env.staging)",
+      "Edit(./.vercel/**)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ],
+    "allow": [
+      "Bash(npm run lint)",
+      "Bash(npm run test)",
+      "Bash(npm run test:*)",
+      "Bash(npx tsc --noEmit*)",
+      "Bash(npx eslint *)",
+      "Bash(npx prisma generate)",
+      "Bash(npx prisma validate)",
+      "Bash(npx prisma format)",
+      "Bash(npx prisma migrate status)",
+      "Bash(npx prisma migrate dev --create-only *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show *)",
+      "Bash(git ls-tree *)",
+      "Bash(git check-ignore *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.mjs\"",
+            "onFailure": "block",
+            "timeout": 10,
+            "statusMessage": "Checando comando (guard-bash)"
+          }
+        ]
+      }
     ]
   }
 }

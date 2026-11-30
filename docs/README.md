@@ -31,4 +31,4 @@ Módulos com README co-localizado (padrão do projeto):
 
 ## Processo
 
-O ERP é multi-tenant (`organizationId` obrigatório em toda tabela de negócio). Ao implementar ou alterar código que toca dados, APIs ou autenticação, seguir as convenções em [tenant-data-model.md](architecture/tenant-data-model.md) — não criar singletons, `organizationId` como primeiro parâmetro em funções novas, `requireOrganization()` em rotas novas. Regras gerais de agentes e contribuidores: [AGENTS.md](../AGENTS.md).
+O ERP é multi-tenant (`organizationId` obrigatório em toda tabela de negócio). Ao implementar ou alterar código que toca dados, APIs ou autenticação, seguir as convenções em [tenant-data-model.md](architecture/tenant-data-model.md) — não criar singletons, `organizationId` como primeiro parâmetro em funções novas, `requireOrganization()` em rotas novas. Regras gerais de agentes e contribuidores: [AGENTS.md](../AGENTS.md), com o detalhe por área em [`.claude/rules/`](../.claude/rules/) (UI e design system, segurança, banco).
