@@ -3,12 +3,27 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
+/**
+ * URL usada pelo CLI do Prisma (migrate, studio, introspection) — o app em
+ * runtime conecta via `@prisma/adapter-pg` com `DATABASE_URL` (`src/lib/db/db.ts`).
+ *
+ * Em produção (Supabase), o `DATABASE_URL` da Vercel é o pooler em modo
+ * transação (porta 6543), que não serve para `migrate deploy` (advisory locks).
+ * Por isso a migration do deploy usa `DIRECT_URL` (pooler em modo sessão,
+ * porta 5432) — mas só quando `VERCEL_ENV=production`: um `DIRECT_URL` esquecido
+ * no `.env` local nunca faz um `prisma migrate dev` rodar contra produção.
+ * Ver docs/operations/production-migrations.md.
+ */
+const migrationUrl =
+  (process.env["VERCEL_ENV"] === "production" && process.env["DIRECT_URL"]) ||
+  process.env["DATABASE_URL"];
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: migrationUrl,
   },
 });

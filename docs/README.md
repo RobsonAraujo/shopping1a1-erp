@@ -11,6 +11,12 @@ Documentação de arquitetura e processos do projeto. O README na raiz cobre set
 | [Mapa de fontes de dados](architecture/erp-data-sources.md) | Onde cada dado vive, tipos canônicos, APIs existentes e telas |
 | [Home (dashboard configurável)](architecture/home-dashboard.md) | O que carrega num acesso, de onde vem o dado de cada widget, custo por carregamento, invariantes e o que fazer quando apertar |
 
+## Operação
+
+| Documento | Conteúdo |
+|-----------|----------|
+| [Migrations em produção](operations/production-migrations.md) | Migration automática no deploy de produção, expand/contract, backup antes de mudança destrutiva, o que fazer quando falha |
+
 ## Documentação por módulo
 
 Módulos com README co-localizado (padrão do projeto):

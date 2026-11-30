@@ -112,7 +112,8 @@ Copy `.env.example` → `.env`. Full reference is in that file.
 
 | Variable | Dev | Prod | Description |
 |----------|:---:|:---:|-------------|
-| `DATABASE_URL` | ✓ | ✓ | PostgreSQL |
+| `DATABASE_URL` | ✓ | ✓ | PostgreSQL (prod: Supabase transaction pooler, 6543) |
+| `DIRECT_URL` | — | ✓ | Migrations on production deploys (Supabase session pooler, 5432). Production env only |
 | `MERCADOLIBRE_CLIENT_ID` | ✓ | ✓ | ML OAuth |
 | `MERCADOLIBRE_CLIENT_SECRET` | ✓ | ✓ | ML OAuth |
 | `MERCADOLIBRE_REDIRECT_URI` | ✓ | ✓ | OAuth callback (environment URL) |
@@ -142,19 +143,11 @@ Connect the repository and set **Environment Variables** (Production):
 - `ENCRYPTION_KEY` → generate **before** the first prod login
 - `CRON_SECRET`
 
-**Build:** the project runs `prisma generate` on `postinstall`. Migrations do **not** run automatically. After the first deploy, apply the schema:
+- `DIRECT_URL` → Supabase pooler in **session** mode (port 5432), **Production only**
 
-```bash
-DATABASE_URL="postgresql://..." npx prisma migrate deploy
-```
+**Build:** the project runs `prisma generate` on `postinstall`. On **production** deploys, Vercel runs the `vercel-build` script, which applies pending migrations (`prisma migrate deploy` via `DIRECT_URL`) before `next build`. If a migration fails, the deploy fails and the previous version stays live. Preview deploys never migrate.
 
-Or set the Vercel Build Command to:
-
-```
-prisma migrate deploy && next build
-```
-
-(with `DATABASE_URL` already configured on the project).
+Every migration must work with both the old and the new code (expand/contract). Full process, first-time setup and what to do when a migration fails: [docs/operations/production-migrations.md](docs/operations/production-migrations.md).
 
 ### 3. Mercado Livre (prod)
 
