@@ -1,15 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/db/db";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { authorizeBearerSecret } from "@/lib/api/api-auth";
+import { parseJsonBody } from "@/lib/api/api-validation";
 import type { OrganizationStatus } from "@/generated/prisma";
 
-const VALID_STATUSES: OrganizationStatus[] = [
+const VALID_STATUSES = [
   "trialing",
   "active",
   "past_due",
   "canceled",
-];
+] as const satisfies readonly OrganizationStatus[];
+
+const statusBodySchema = z.object({
+  status: z.enum(VALID_STATUSES),
+  note: z.string().optional(),
+});
 
 /**
  * Troca manual do status de pagamento de uma organização — sem gateway de
@@ -30,25 +37,15 @@ export async function PATCH(
 
   const { id } = await params;
 
-  let body: { status?: string; note?: string };
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
-  }
-
-  if (!body.status || !VALID_STATUSES.includes(body.status as OrganizationStatus)) {
-    return NextResponse.json(
-      { error: "invalid_status", allowed: VALID_STATUSES },
-      { status: 400 },
-    );
-  }
+  const parsed = await parseJsonBody(request, statusBodySchema, { errorCode: "invalid_status" });
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
 
   try {
     const organization = await prisma.organization.update({
       where: { id },
       data: {
-        status: body.status as OrganizationStatus,
+        status: body.status,
         statusUpdatedAt: new Date(),
         statusNote: body.note ?? null,
       },

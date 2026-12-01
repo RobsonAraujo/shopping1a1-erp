@@ -10,26 +10,10 @@ import {
   saveTaxReportSimulationSnapshot,
 } from "@/lib/simples-nacional/simulation-snapshot-data";
 import type { GenerateMonthlyReportProgress } from "@/lib/tax-report/service/generate-monthly-report";
+import { parseJsonBody, parseYearMonthQuery } from "@/lib/api/api-validation";
+import { reportGenerationBodySchema } from "@/lib/tax-report/monthly-tax-request";
 
 export const maxDuration = 300;
-
-function parseYearMonth(searchParams: URLSearchParams): {
-  year: number;
-  month: number;
-} | null {
-  const year = Number(searchParams.get("year"));
-  const month = Number(searchParams.get("month"));
-  if (
-    !Number.isInteger(year) ||
-    year < 2000 ||
-    !Number.isInteger(month) ||
-    month < 1 ||
-    month > 12
-  ) {
-    return null;
-  }
-  return { year, month };
-}
 
 export async function GET(request: NextRequest) {
   const auth = await requireOrganization();
@@ -38,20 +22,15 @@ export async function GET(request: NextRequest) {
   }
   const { userId, organizationId } = auth.ctx;
 
-  const parsed = parseYearMonth(request.nextUrl.searchParams);
-  if (!parsed) {
-    return NextResponse.json(
-      { error: "year e month são obrigatórios" },
-      { status: 400 },
-    );
-  }
+  const parsed = parseYearMonthQuery(request.nextUrl.searchParams);
+  if (!parsed.ok) return parsed.response;
 
   try {
     const snapshot = await loadTaxReportSimulationSnapshot(
       organizationId,
       userId,
-      parsed.year,
-      parsed.month,
+      parsed.data.year,
+      parsed.data.month,
     );
     if (!snapshot) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -66,13 +45,6 @@ export async function GET(request: NextRequest) {
   }
 }
 
-type PostBody = {
-  year?: number;
-  month?: number;
-  force?: boolean;
-  stream?: boolean;
-};
-
 function sseLine(data: unknown): string {
   return `data: ${JSON.stringify(data)}\n\n`;
 }
@@ -84,28 +56,10 @@ export async function POST(request: NextRequest) {
   }
   const { token, userId, organizationId } = auth.ctx;
 
-  let body: PostBody = {};
-  try {
-    const text = await request.text();
-    if (text.trim()) body = JSON.parse(text) as PostBody;
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  const year = Number(body.year);
-  const month = Number(body.month);
-  if (
-    !Number.isInteger(year) ||
-    year < 2000 ||
-    !Number.isInteger(month) ||
-    month < 1 ||
-    month > 12
-  ) {
-    return NextResponse.json(
-      { error: "year e month inválidos" },
-      { status: 400 },
-    );
-  }
+  const parsed = await parseJsonBody(request, reportGenerationBodySchema);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
+  const { year, month } = body;
 
   try {
     if (!body.force) {

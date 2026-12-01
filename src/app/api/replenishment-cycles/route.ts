@@ -1,56 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { OperationCycleKind } from "@/generated/prisma/client";
+import { z } from "zod";
 import { loadOperationsBoards } from "@/lib/compras/replenishment-cycle-data";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 
-function kindFromQuery(request: NextRequest): OperationCycleKind | undefined {
-  const raw = request.nextUrl.searchParams.get("kind");
-  return raw === "purchase" || raw === "full" ? raw : undefined;
-}
+/** `?kind=purchase|full` filtra o quadro; qualquer outro valor (ou nenhum) mostra todos. */
+const kindSchema = z.enum(["purchase", "full"]).optional().catch(undefined);
 
-export async function GET(request: NextRequest) {
+/**
+ * GET carrega os quadros; POST é o "Sincronizar" da tela. Hoje os dois fazem a
+ * mesma leitura — só o log e o código de erro mudam.
+ */
+async function respondWithBoards(
+  request: NextRequest,
+  logContext: string,
+  errorCode: string,
+) {
   const auth = await requireOrganization();
   if (!auth.ok) {
     return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
   const { token, userId, organizationId } = auth.ctx;
+  const kind = kindSchema.parse(request.nextUrl.searchParams.get("kind") ?? undefined);
 
   try {
-    const boards = await loadOperationsBoards(
-      token,
-      userId,
-      organizationId,
-      kindFromQuery(request),
-    );
+    const boards = await loadOperationsBoards(token, userId, organizationId, kind);
     return NextResponse.json(boards);
   } catch (e) {
-    logServerError("api/replenishment-cycles GET", e);
-    return NextResponse.json(apiErrorPayload(e, "replenishment_board_failed"), {
-      status: 502,
-    });
+    logServerError(logContext, e);
+    return NextResponse.json(apiErrorPayload(e, errorCode), { status: 502 });
   }
 }
 
-export async function POST(request: NextRequest) {
-  const auth = await requireOrganization();
-  if (!auth.ok) {
-    return NextResponse.json({ error: auth.reason }, { status: auth.status });
-  }
-  const { token, userId, organizationId } = auth.ctx;
+export function GET(request: NextRequest) {
+  return respondWithBoards(
+    request,
+    "api/replenishment-cycles GET",
+    "replenishment_board_failed",
+  );
+}
 
-  try {
-    const boards = await loadOperationsBoards(
-      token,
-      userId,
-      organizationId,
-      kindFromQuery(request),
-    );
-    return NextResponse.json(boards);
-  } catch (e) {
-    logServerError("api/replenishment-cycles POST sync", e);
-    return NextResponse.json(apiErrorPayload(e, "replenishment_sync_failed"), {
-      status: 502,
-    });
-  }
+export function POST(request: NextRequest) {
+  return respondWithBoards(
+    request,
+    "api/replenishment-cycles POST sync",
+    "replenishment_sync_failed",
+  );
 }

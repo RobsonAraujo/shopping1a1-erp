@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   });
   if (!parsedYm.success) {
     return NextResponse.json(
-      { error: "Informe year e month válidos." },
+      { error: "invalid_year_month" },
       { status: 400 },
     );
   }

@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { z } from "zod";
-import { parseJsonBody, parseQuery, yearMonthSchema } from "../api-validation";
+import {
+  parseJsonBody,
+  parseQuery,
+  parseYearMonthQuery,
+  yearMonthQuerySchema,
+  yearMonthSchema,
+} from "../api-validation";
 
 function fakeRequest(body: unknown, { invalidJson = false } = {}): Request {
   return {
@@ -99,5 +105,81 @@ describe("yearMonthSchema", () => {
 
   it("rejects non-integer values", () => {
     assert.equal(yearMonthSchema.safeParse({ year: 2026.5, month: 6 }).success, false);
+  });
+});
+
+/** A validação que 6 rotas faziam à mão antes do `yearMonthQuerySchema`. */
+function legacyYearMonthOk(yearRaw: unknown, monthRaw: unknown): boolean {
+  const year = Number(yearRaw);
+  const month = Number(monthRaw);
+  return !(
+    !Number.isInteger(year) ||
+    year < 2000 ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12
+  );
+}
+
+describe("yearMonthQuerySchema", () => {
+  it("aceita e recusa exatamente o mesmo que a validação manual antiga", () => {
+    const years: unknown[] = [
+      undefined, null, "", "2026", " 2026 ", "2026.0", "2026e0", "0x7E8", "1e3",
+      "1999", "2000", "2100", "2101", "9999", "abc", "Infinity", "-2026", "2026.5",
+      2026, 2026.5, 1999, true, [2026],
+    ];
+    const months: unknown[] = [undefined, null, "", "0", "1", "6", "12", "13", "11.5", "abc", 11, 0, true];
+    for (const year of years) {
+      for (const month of months) {
+        const accepted = yearMonthQuerySchema.safeParse({ year, month }).success;
+        assert.equal(
+          accepted,
+          legacyYearMonthOk(year, month),
+          `year=${JSON.stringify(year)} month=${JSON.stringify(month)}`,
+        );
+      }
+    }
+  });
+
+  it("converte o texto da query em número", () => {
+    const parsed = yearMonthQuerySchema.parse({ year: "2026", month: "11" });
+    assert.deepEqual(parsed, { year: 2026, month: 11 });
+  });
+});
+
+describe("parseYearMonthQuery", () => {
+  it("lê ano e mês da query", () => {
+    const parsed = parseYearMonthQuery(new URLSearchParams("year=2026&month=11"));
+    assert.ok(parsed.ok);
+    assert.deepEqual(parsed.data, { year: 2026, month: 11 });
+  });
+
+  it("responde 400 com o código traduzível invalid_year_month", async () => {
+    const parsed = parseYearMonthQuery(new URLSearchParams("year=2026"));
+    assert.equal(parsed.ok, false);
+    if (parsed.ok) return;
+    assert.equal(parsed.response.status, 400);
+    const body = (await parsed.response.json()) as { error: string };
+    assert.equal(body.error, "invalid_year_month");
+  });
+});
+
+describe("errorCode", () => {
+  it("troca o código do erro de validação quando informado", async () => {
+    const parsed = await parseJsonBody(fakeRequest({ name: "" }), schema, {
+      errorCode: "invalid_fixed_cost",
+    });
+    assert.equal(parsed.ok, false);
+    if (parsed.ok) return;
+    const body = (await parsed.response.json()) as { error: string };
+    assert.equal(body.error, "invalid_fixed_cost");
+  });
+
+  it("sem errorCode, mantém o padrão Validation failed", async () => {
+    const parsed = parseQuery({ name: "" }, schema);
+    assert.equal(parsed.ok, false);
+    if (parsed.ok) return;
+    const body = (await parsed.response.json()) as { error: string };
+    assert.equal(body.error, "Validation failed");
   });
 });

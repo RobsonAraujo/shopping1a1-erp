@@ -6,7 +6,7 @@ import {
 } from "@/lib/tax-report/dre-fixed-cost-import";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { parseJsonBody } from "@/lib/api/api-validation";
+import { parseJsonBody, parseYearMonthQuery } from "@/lib/api/api-validation";
 
 const importSchema = z.object({
   year: z.number().int().min(2000).max(2100),
@@ -20,20 +20,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
 
-  const year = Number(request.nextUrl.searchParams.get("year"));
-  const month = Number(request.nextUrl.searchParams.get("month"));
-  if (
-    !Number.isInteger(year) ||
-    year < 2000 ||
-    !Number.isInteger(month) ||
-    month < 1 ||
-    month > 12
-  ) {
-    return NextResponse.json(
-      { error: "year e month são obrigatórios" },
-      { status: 400 },
-    );
-  }
+  const parsedQuery = parseYearMonthQuery(request.nextUrl.searchParams);
+  if (!parsedQuery.ok) return parsedQuery.response;
+  const { year, month } = parsedQuery.data;
 
   try {
     const items = await loadDreFixedCostSuggestions(

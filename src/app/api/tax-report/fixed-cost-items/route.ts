@@ -6,7 +6,7 @@ import {
 } from "@/lib/tax-report/tax-fixed-cost-data";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { parseJsonBody } from "@/lib/api/api-validation";
+import { parseJsonBody, parseYearMonthQuery } from "@/lib/api/api-validation";
 
 const createFixedCostItemSchema = z
   .object({
@@ -30,20 +30,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
 
-  const year = Number(request.nextUrl.searchParams.get("year"));
-  const month = Number(request.nextUrl.searchParams.get("month"));
-  if (
-    !Number.isInteger(year) ||
-    year < 2000 ||
-    !Number.isInteger(month) ||
-    month < 1 ||
-    month > 12
-  ) {
-    return NextResponse.json(
-      { error: "year e month são obrigatórios" },
-      { status: 400 },
-    );
-  }
+  const parsedQuery = parseYearMonthQuery(request.nextUrl.searchParams);
+  if (!parsedQuery.ok) return parsedQuery.response;
+  const { year, month } = parsedQuery.data;
 
   try {
     const items = await loadTaxFixedCostItemsWithMonthValue(
@@ -67,7 +56,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
 
-  const parsedBody = await parseJsonBody(request, createFixedCostItemSchema);
+  const parsedBody = await parseJsonBody(request, createFixedCostItemSchema, {
+    errorCode: "invalid_fixed_cost",
+  });
   if (!parsedBody.ok) return parsedBody.response;
   const { name, recurring, amount, year, month } = parsedBody.data;
 

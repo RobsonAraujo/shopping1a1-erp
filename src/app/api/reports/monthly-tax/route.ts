@@ -11,33 +11,14 @@ import {
   loadTaxReportScreen,
   previewTaxReportRecompute,
 } from "@/lib/tax-report/service/tax-report-screen";
-import type {
-  ManualFiscalOverride,
-  TaxReportSavedSummary,
-} from "@/lib/tax-report/types";
+import type { TaxReportSavedSummary } from "@/lib/tax-report/types";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
+import { parseJsonBody, parseYearMonthQuery } from "@/lib/api/api-validation";
+import { monthlyTaxPostBodySchema } from "@/lib/tax-report/monthly-tax-request";
 import { stripTransacoesForResponse } from "@/lib/tax-report/strip-transacoes-for-response";
 
 export const maxDuration = 300;
-
-function parseYearMonth(searchParams: URLSearchParams): {
-  year: number;
-  month: number;
-} | null {
-  const year = Number(searchParams.get("year"));
-  const month = Number(searchParams.get("month"));
-  if (
-    !Number.isInteger(year) ||
-    year < 2000 ||
-    !Number.isInteger(month) ||
-    month < 1 ||
-    month > 12
-  ) {
-    return null;
-  }
-  return { year, month };
-}
 
 export async function GET(request: NextRequest) {
   const auth = await requireOrganization();
@@ -46,20 +27,15 @@ export async function GET(request: NextRequest) {
   }
   const { userId, organizationId } = auth.ctx;
 
-  const parsed = parseYearMonth(request.nextUrl.searchParams);
-  if (!parsed) {
-    return NextResponse.json(
-      { error: "year e month são obrigatórios" },
-      { status: 400 },
-    );
-  }
+  const parsed = parseYearMonthQuery(request.nextUrl.searchParams);
+  if (!parsed.ok) return parsed.response;
 
   try {
     const screen = await loadTaxReportScreen({
       organizationId,
       sellerId: userId,
-      year: parsed.year,
-      month: parsed.month,
+      year: parsed.data.year,
+      month: parsed.data.month,
     });
     if (!screen) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -78,20 +54,6 @@ export async function GET(request: NextRequest) {
   }
 }
 
-type PostBody = {
-  year?: number;
-  month?: number;
-  force?: boolean;
-  stream?: boolean;
-  /**
-   * `recompute` = recalcular sobre as vendas já salvas (cadastro, nivelamento,
-   * configuração e custos fixos atuais), sem chamar o ML. `preview` = o mesmo
-   * cálculo sem gravar nada (antes → depois, inclusive do imposto do DRE).
-   */
-  mode?: "recompute" | "preview";
-  overrides?: Record<string, ManualFiscalOverride>;
-};
-
 function sseLine(data: unknown): string {
   return `data: ${JSON.stringify(data)}\n\n`;
 }
@@ -103,28 +65,10 @@ export async function POST(request: NextRequest) {
   }
   const { token, userId, organizationId } = auth.ctx;
 
-  let body: PostBody = {};
-  try {
-    const text = await request.text();
-    if (text.trim()) body = JSON.parse(text) as PostBody;
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  const year = Number(body.year);
-  const month = Number(body.month);
-  if (
-    !Number.isInteger(year) ||
-    year < 2000 ||
-    !Number.isInteger(month) ||
-    month < 1 ||
-    month > 12
-  ) {
-    return NextResponse.json(
-      { error: "year e month inválidos" },
-      { status: 400 },
-    );
-  }
+  const parsed = await parseJsonBody(request, monthlyTaxPostBodySchema);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
+  const { year, month } = body;
 
   try {
     if (body.mode === "preview") {
