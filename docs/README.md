@@ -22,6 +22,7 @@ Documentação de arquitetura e processos do projeto. O README na raiz cobre set
 | Documento | Conteúdo |
 |-----------|----------|
 | [Migrations em produção](operations/production-migrations.md) | Migration automática no deploy de produção, expand/contract, backup antes de mudança destrutiva, o que fazer quando falha |
+| [Débito técnico](tech-debt.md) | O que ficou para depois, priorizado (P0–P3), com onde está e quando fazer; o que toca o núcleo financeiro vem marcado |
 
 ## Documentação por módulo
 

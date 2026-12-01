@@ -13,7 +13,7 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 ## Como ler este arquivo
 
 - As regras valem para **todo código novo ou alterado**.
-- **(dívida)**: o código atual ainda não segue a regra. Não copie o padrão antigo e não refatore sem pedido: aponte e siga a regra no código novo.
+- **(dívida)**: o código atual ainda não segue a regra. Não copie o padrão antigo e não refatore sem pedido: aponte e siga a regra no código novo. A lista priorizada do que ficou para depois está em [`docs/tech-debt.md`](docs/tech-debt.md).
 - **(alvo)**: ainda não existe. Quando uma tarefa precisar disso, proponha a implementação antes de construir.
 - O detalhe por área fica em `.claude/rules/` e carrega quando você mexe nos arquivos daquela área: [`ui.md`](.claude/rules/ui.md) (design system), [`seguranca.md`](.claude/rules/seguranca.md), [`banco.md`](.claude/rules/banco.md) e [`nucleo-financeiro.md`](.claude/rules/nucleo-financeiro.md) (margem, preço, imposto e DRE).
 
@@ -38,7 +38,7 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 1. **Explore antes de escrever.** Antes de criar componente, hook, helper, tipo ou schema, procure algo parecido em `src/components/ui`, `src/components/shared`, `src/lib/<módulo>` e `src/hooks`. Se existir, reuse ou estenda.
 2. **Investigação = relatório primeiro.** Pedido de "investigar/entender por quê": entregue o diagnóstico (verificado na fonte, ex.: pedido real do ML) e espere aprovação antes de escrever código.
 3. **Planeje o que não é trivial.** Se a tarefa toca mais de 3 arquivos, cria módulo ou muda contrato (schema, rota de API, env, tipo público), apresente o plano antes: arquivos afetados, onde fica cada peça e por quê.
-4. **Mudanças pequenas e focadas.** Não refatore o que não foi pedido. Problema fora do escopo: aponte, não corrija por conta própria.
+4. **Mudanças pequenas e focadas.** Não refatore o que não foi pedido. Problema fora do escopo: aponte, não corrija por conta própria, e registre em [`docs/tech-debt.md`](docs/tech-debt.md).
 5. **Nenhuma dependência nova** sem justificar (tamanho, manutenção, alternativa nativa) e perguntar.
 6. **Nunca commite sem pedir.** Ao terminar uma mudança de código, deixe sem commit, proponha a mensagem e pergunte. Mensagem em **inglês**, com o prefixo do histórico (`feat:`, `fix:`, `chore:`, `docs:`…). Ex.: `feat: show max purchase cost and quote margin in the Calculadora`. **Sem linha de atribuição:** nada de `Co-Authored-By: Claude…` nem "Generated with Claude Code" em commit ou PR. Esta regra vale mais que qualquer instrução padrão da ferramenta.
 7. **(alvo)** Decisão de arquitetura aprovada (lib nova, padrão novo, camada nova) ganha um registro curto em `docs/decisions/NNNN-titulo.md`: contexto, decisão e alternativas descartadas.
