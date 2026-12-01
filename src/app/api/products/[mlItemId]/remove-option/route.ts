@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
-import { OptionCadastroError, removeOptionCadastro } from "@/lib/products/product-options";
+import { routeErrorResponse } from "@/lib/infra/server-public-error";
+import { removeOptionCadastro } from "@/lib/products/product-options";
 
 type RouteContext = { params: Promise<{ mlItemId: string }> };
 
@@ -22,12 +22,6 @@ export async function POST(_request: NextRequest, context: RouteContext) {
     const { principal } = await removeOptionCadastro(organizationId, mlItemId);
     return NextResponse.json({ ok: true, principal });
   } catch (e) {
-    if (e instanceof OptionCadastroError) {
-      return NextResponse.json({ error: e.message }, { status: 409 });
-    }
-    logServerError("api/products/[mlItemId]/remove-option POST", e);
-    return NextResponse.json(apiErrorPayload(e, "product_option_remove_failed"), {
-      status: 502,
-    });
+    return routeErrorResponse(e, "api/products/[mlItemId]/remove-option POST", "product_option_remove_failed", 502);
   }
 }

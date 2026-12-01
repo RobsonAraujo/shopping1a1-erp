@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOrganization } from "@/lib/api/api-auth";
-import {
-  DreReconciliationError,
-  discardReconciliationImport,
-  getReconciliationReview,
-} from "@/lib/dre/reconciliation/reconciliation-data";
-import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
+import { discardReconciliationImport, getReconciliationReview } from "@/lib/dre/reconciliation/reconciliation-data";
+import { routeErrorResponse } from "@/lib/infra/server-public-error";
 
 /** Revisão de um import salvo (sem novo upload) contra o DRE atual. */
 export async function GET(
@@ -24,14 +20,7 @@ export async function GET(
     });
     return NextResponse.json(review);
   } catch (error) {
-    if (error instanceof DreReconciliationError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    logServerError("api/dre/reconciliation GET", error);
-    return NextResponse.json(
-      apiErrorPayload(error, "dre_reconciliation_review_failed"),
-      { status: 502 },
-    );
+    return routeErrorResponse(error, "api/dre/reconciliation GET", "dre_reconciliation_review_failed", 502);
   }
 }
 
@@ -51,13 +40,6 @@ export async function DELETE(
     });
     return NextResponse.json({ year: result.year });
   } catch (error) {
-    if (error instanceof DreReconciliationError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    logServerError("api/dre/reconciliation DELETE", error);
-    return NextResponse.json(
-      apiErrorPayload(error, "dre_reconciliation_discard_failed"),
-      { status: 502 },
-    );
+    return routeErrorResponse(error, "api/dre/reconciliation DELETE", "dre_reconciliation_discard_failed", 502);
   }
 }

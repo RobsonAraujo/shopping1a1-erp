@@ -62,7 +62,13 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
    - `src/components/<módulo>/`: UI. Não calcula regra de negócio (chama a função pura de `lib/`) e nunca importa Prisma.
    - Integração externa atrás de um módulo só: Mercado Livre via `lib/mercadolibre`, error tracking via `lib/infra/error-tracking.ts`, Excel/PDF pelas funções `export-*`.
 5. **Dependência por parâmetro quando ajuda o teste:** relógio como `now: Date = new Date()` (padrão de `date-range.ts`), funções injetáveis (padrão de `persist-seller-tokens.ts`, que recebe `decrypt`).
-6. **Erros:** nada de `catch {}` vazio. A `lib` lança `Error` com `cause`; a fronteira (route handler) captura, loga com `logServerError` e responde com mensagem genérica. Função que pode falhar na fronteira retorna união discriminada `{ ok: true, … } | { ok: false, … }` (padrão de `requireOrganization` e `parseJsonBody`).
+6. **Erros** (o lint cobra `no-empty` e `preserve-caught-error`):
+   - Nada de `catch {}` vazio. Ignorar de propósito exige um comentário dizendo por quê; se a falha esconde um carregamento real, registre (`logServerError` no servidor, `logClientError` no navegador), mesmo mantendo a tela como está. Cancelamento (`isAbortError`) não é falha.
+   - Relançar sempre com a causa: `throw new XError("…", { cause: error })`.
+   - **Erro esperado do domínio** (validação, conflito de estado) é uma classe que estende `UserFacingError` (`lib/api/user-facing-error.ts`), com mensagem em português escrita para o usuário e `status` 4xx.
+   - **Na rota**, o `catch` termina em `return routeErrorResponse(error, "contexto", "codigo_generico", status)` (`lib/infra/server-public-error.ts`): `UserFacingError` volta com a mensagem dele, sem log; o resto é registrado e vira código genérico, sem detalhe interno.
+   - **Todo código que uma rota devolve tem tradução** em `lib/api/api-client-error.ts`; o teste `api-error-coverage` quebra se faltar. Erro de validação: `parseJsonBody`/`parseQuery` com `{ errorCode }` quando uma mensagem específica ajuda o usuário.
+   - Função que pode falhar na fronteira retorna união discriminada `{ ok: true, … } | { ok: false, … }` (padrão de `requireOrganization` e `parseJsonBody`).
 7. **Legibilidade:** funções pequenas, early return, sem mutar argumentos. Comentário explica o *porquê*, não o *quê*. Sem código morto, sem `console.log` commitado, sem TODO sem contexto. Ao remover uma feature, remova todas as referências (código, copy, links, docs).
 8. **Tamanho:** arquivo idealmente com menos de 300 linhas. **(dívida)** `DreYearTable.tsx` (2988), `ProductsClient.tsx` (1616), `InventoryHistoryReportEditor.tsx` (1454) e outros passam disso: não aumente esses arquivos, extraia a parte nova.
 9. **TypeScript:** sem `any` (use `unknown` + narrowing), sem `@ts-ignore`; `@ts-expect-error` só com comentário explicando.
@@ -80,7 +86,7 @@ A Maipo é **multi-tenant** (migração concluída): toda tabela de negócio tem
 - **Valide toda entrada** na fronteira com Zod (`parseJsonBody`, `parseQuery`): body, query, params, uploads. Tipo TypeScript não valida nada em runtime.
 - **Autorização em toda rota e query:** sessão **e** acesso àquele recurso (`where: { id, organizationId }`, contra IDOR). O proxy (`src/proxy.ts`) não substitui essa checagem.
 - **Nunca logue nem envie ao Bugsink** tokens, cookies ou dados de comprador (nome, CPF/CNPJ, endereço, telefone, e-mail). Vale para log, commit, resposta do Claude e serviço externo (LGPD).
-- Erro para o cliente é genérico (`apiErrorPayload`); o detalhe fica no log do servidor.
+- Erro para o cliente é genérico ou uma frase de `UserFacingError` (`routeErrorResponse`); o detalhe técnico fica no log do servidor.
 - Mudança com implicação de segurança: **diga explicitamente** na resposta.
 
 ## Núcleo financeiro (protegido; detalhe em `.claude/rules/nucleo-financeiro.md`)

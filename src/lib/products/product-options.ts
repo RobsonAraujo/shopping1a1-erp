@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/db";
 import { getItemSku } from "@/lib/mercadolibre/item-sku";
+import { UserFacingError } from "@/lib/api/user-facing-error";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import { listingTypeLabelFromId } from "@/lib/pricing/financial-margin";
 import {
@@ -126,9 +127,10 @@ export async function linkAfterCadastro(organizationId: string, items: ItemBody[
   await alignStockPrimaries(organizationId);
 }
 
-export class OptionCadastroError extends Error {
+/** Conflito com o estado do cadastro da opção de venda (409). */
+export class OptionCadastroError extends UserFacingError {
   constructor(message: string) {
-    super(message);
+    super(message, { status: 409 });
     this.name = "OptionCadastroError";
   }
 }

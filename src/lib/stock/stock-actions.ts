@@ -228,8 +228,9 @@ export async function createStockEntry(input: {
         ownById.get(item.id) ?? 0,
       );
     }
-  } catch {
+  } catch (error) {
     // O card continua no Kanban; quem conclui à mão é o usuário.
+    console.warn("[stock] não foi possível concluir o ciclo de compra no Kanban", error);
   }
 
   return { entryId: entry.id };

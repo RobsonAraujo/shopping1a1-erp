@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { fetchMe } from "@/lib/mercadolibre/api";
 import { requireOrganization } from "@/lib/api/api-auth";
+import { logServerError } from "@/lib/infra/server-public-error";
 
 export async function GET() {
   const auth = await requireOrganization();
@@ -11,7 +12,8 @@ export async function GET() {
   try {
     const me = await fetchMe(auth.ctx.token);
     return NextResponse.json(me);
-  } catch {
+  } catch (error) {
+    logServerError("api/ml/me GET", error);
     return NextResponse.json(
       { error: "Failed to load profile" },
       { status: 502 },

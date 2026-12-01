@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { OperationCycleKind } from "@/generated/prisma/client";
 import type { MovedCycleRow } from "@/lib/compras/replenishment-cycle-data";
-import { readApiError } from "@/lib/api/api-client-error";
+import { logClientError, readApiError } from "@/lib/api/api-client-error";
 import {
   isDefaultKanbanAppearance,
   kanbanAppearanceStorageKey,
@@ -81,9 +81,10 @@ export function useKanbanBoard(kind: OperationCycleKind, initial: KanbanBoardIni
       if (!res.ok) return;
       const json = (await res.json()) as { columns: KanbanColumnRow[] };
       setColumns(json.columns);
-    } catch {
-      // silencioso — a próxima ação do usuário (ou um reload manual da
-      // página) tenta de novo; não vale a pena um estado de erro pra isso.
+    } catch (error) {
+      // Sem estado de erro na tela: a próxima ação do usuário (ou um reload
+      // manual da página) tenta de novo. Só registra a falha.
+      logClientError("kanban columns load", error);
     }
   }, [kind]);
 

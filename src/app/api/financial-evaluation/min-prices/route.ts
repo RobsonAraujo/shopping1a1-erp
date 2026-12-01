@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   const targetMarginPercent = Number(targetMarginParam);
   if (!Number.isFinite(targetMarginPercent)) {
     return NextResponse.json(
-      { error: "targetMarginPercent is required" },
+      { error: "invalid_target_margin" },
       { status: 400 },
     );
   }

@@ -16,7 +16,7 @@ import {
 } from "@/lib/compras/kanban-columns-data";
 import { readSession } from "@/lib/mercadolibre/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
-import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
+import { logServerError, publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import { DEFAULT_KANBAN_APPEARANCE } from "@/lib/kanban/kanban-column-colors";
 import type { KanbanBoardNoteView } from "@/lib/kanban/kanban-notes";
 import { loadKanbanBoardNotesOrEmpty } from "@/lib/kanban/kanban-notes-data";
@@ -101,8 +101,9 @@ export default async function OperacoesFullPage() {
   let settings = DEFAULT_SETTINGS;
   try {
     settings = await settingsPromise;
-  } catch {
+  } catch (error) {
     // Cai no fundo padrão; o fetch pesado dos cards segue em paralelo.
+    logServerError("dashboard/operacoes-full settings", error);
   }
 
   return (

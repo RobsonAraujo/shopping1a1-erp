@@ -1,4 +1,5 @@
 import type { FullShipmentSource } from "@/generated/prisma/client";
+import { UserFacingError } from "@/lib/api/user-facing-error";
 
 export type FullShipmentRecord = {
   id: string;
@@ -30,7 +31,7 @@ export type FullShipmentWriteInput = {
   mlChargeDetailId?: string | null;
 };
 
-export class FullShipmentValidationError extends Error {
+export class FullShipmentValidationError extends UserFacingError {
   constructor(message: string) {
     super(message);
     this.name = "FullShipmentValidationError";

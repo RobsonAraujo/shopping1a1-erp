@@ -6,8 +6,7 @@ import {
   listFullShipmentsForPeriod,
   listImportedBillingPeriods,
 } from "@/lib/envios-full/full-shipment-data";
-import { FullShipmentValidationError } from "@/lib/envios-full/full-shipment";
-import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
+import { apiErrorPayload, logServerError, routeErrorResponse } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
 
@@ -80,12 +79,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ shipment }, { status: 201 });
   } catch (e) {
-    if (e instanceof FullShipmentValidationError) {
-      return NextResponse.json({ error: e.message }, { status: 400 });
-    }
-    logServerError("api/full-shipments POST", e);
-    return NextResponse.json(apiErrorPayload(e, "full_shipment_create_failed"), {
-      status: 502,
-    });
+    return routeErrorResponse(e, "api/full-shipments POST", "full_shipment_create_failed", 502);
   }
 }

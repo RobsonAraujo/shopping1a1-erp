@@ -56,8 +56,9 @@ export async function buildPmaAlertRows(
     try {
       const salePriceInfo = await fetchItemSalePrice(accessToken, item.id, item.price);
       currentPrice = salePriceInfo.amount;
-    } catch {
+    } catch (error) {
       // mantém item.price como fallback quando a consulta de preço promocional falha
+      console.warn(`[pma-alerts] preço promocional indisponível (${item.id})`, error);
     }
 
     if (currentPrice >= pmaPrice) return;

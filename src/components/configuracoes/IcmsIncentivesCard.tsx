@@ -16,7 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { readApiError } from "@/lib/api/api-client-error";
+import { logClientError, readApiError } from "@/lib/api/api-client-error";
 import { formatFinancialPercent } from "@/lib/pricing/financial-margin";
 import { formatYmdBr } from "@/lib/format-date";
 import { formatNcm } from "@/lib/tax-incentives/ncm";
@@ -52,8 +52,9 @@ export function IcmsIncentivesCard() {
         if (!res.ok) return;
         const json = (await res.json()) as IcmsIncentiveScreenData;
         if (!cancelled) setData(json);
-      } catch {
+      } catch (error) {
         // Lista fica vazia; o resto da página segue funcionando.
+        logClientError("icms-incentives load", error);
       }
     })();
     return () => {

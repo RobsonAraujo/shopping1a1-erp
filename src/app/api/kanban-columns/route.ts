@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   const kindParam = request.nextUrl.searchParams.get("kind");
   const parsedKind = kindSchema.safeParse(kindParam);
   if (!parsedKind.success) {
-    return NextResponse.json({ error: "kind inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid_board_kind" }, { status: 400 });
   }
 
   try {

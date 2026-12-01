@@ -6,11 +6,8 @@ import {
 } from "@/lib/dre/dre-calculations";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
-import {
-  DreReconciliationError,
-  confirmReconciliationImport,
-} from "@/lib/dre/reconciliation/reconciliation-data";
-import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
+import { confirmReconciliationImport } from "@/lib/dre/reconciliation/reconciliation-data";
+import { routeErrorResponse } from "@/lib/infra/server-public-error";
 
 const confirmSchema = z.object({
   /** Linhas divergentes aceitas; as que já conferem entram sempre. */
@@ -44,13 +41,6 @@ export async function POST(
     });
     return NextResponse.json({ year: result.year });
   } catch (error) {
-    if (error instanceof DreReconciliationError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    logServerError("api/dre/reconciliation/confirm POST", error);
-    return NextResponse.json(
-      apiErrorPayload(error, "dre_reconciliation_confirm_failed"),
-      { status: 502 },
-    );
+    return routeErrorResponse(error, "api/dre/reconciliation/confirm POST", "dre_reconciliation_confirm_failed", 502);
   }
 }

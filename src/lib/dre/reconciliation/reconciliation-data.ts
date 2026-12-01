@@ -2,6 +2,7 @@ import { Prisma } from "@/generated/prisma";
 import { loadTaxCompanyConfig } from "@/lib/tax-report/tax-config-data";
 import type { DreReconciliationImport } from "@/generated/prisma";
 import { prisma } from "@/lib/db/db";
+import { UserFacingError } from "@/lib/api/user-facing-error";
 import {
   applyReconciliationToPayload,
   applyRestoreLineFromSync,
@@ -52,7 +53,7 @@ import type {
 type ImportRow = DreReconciliationImport;
 
 /** Erro de regra com mensagem pronta para o usuário (rota responde 400). */
-export class DreReconciliationError extends Error {
+export class DreReconciliationError extends UserFacingError {
   constructor(message: string) {
     super(message);
     this.name = "DreReconciliationError";

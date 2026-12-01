@@ -212,11 +212,68 @@ const API_ERROR_MESSAGES: Record<string, string> = {
   "Failed to load profile":
     "Não foi possível carregar os dados do seu perfil no Mercado Livre.",
   "Product not found": "Não encontramos este produto.",
+  // Validação de entrada (`parseJsonBody`/`parseQuery`; `errorCode` quando a rota quer algo específico)
+  "Validation failed": "Confira os dados preenchidos e tente de novo.",
+  invalid_year_month: "Escolha um mês e ano válidos.",
+  invalid_fixed_cost: "Confira o valor e o mês do custo fixo.",
+  invalid_status: "Status inválido.",
+  invalid_board_kind: "Tipo de quadro inválido. Atualize a página.",
+  invalid_item_ids: "Escolha ao menos um anúncio.",
+  invalid_target_margin: "Informe a margem desejada.",
+  invalid_wholesale_levels: "Escolha as faixas de atacado (1, 2 ou 3).",
+  // Fornecedores e produtos
+  suppliers_load_failed: "Não foi possível carregar os fornecedores.",
+  supplier_create_failed: "Não foi possível cadastrar o fornecedor.",
+  supplier_update_failed: "Não foi possível atualizar o fornecedor.",
+  supplier_delete_failed: "Não foi possível excluir o fornecedor.",
+  assigned_products_load_failed: "Não foi possível carregar os produtos deste fornecedor.",
+  unassigned_products_load_failed: "Não foi possível carregar os produtos sem fornecedor.",
+  product_supplier_update_failed: "Não foi possível trocar o fornecedor do produto.",
+  product_status_update_failed: "Não foi possível mudar o status do produto.",
+  products_bulk_import_failed: "Não foi possível importar os produtos.",
+  // Quadros (Compras e Operações Full)
+  kanban_columns_load_failed: "Não foi possível carregar as colunas do quadro.",
+  kanban_column_create_failed: "Não foi possível criar a coluna.",
+  kanban_column_update_failed: "Não foi possível atualizar a coluna.",
+  kanban_column_delete_failed: "Não foi possível excluir a coluna.",
+  kanban_columns_reorder_failed: "Não foi possível reordenar as colunas.",
+  kanban_board_settings_update_failed: "Não foi possível salvar as configurações do quadro.",
+  replenishment_move_failed: "Não foi possível mover o card. Tente de novo.",
+  // Configurações e Home
+  operational_settings_load_failed: "Não foi possível carregar as configurações de operação.",
+  operational_settings_save_failed: "Não foi possível salvar as configurações de operação.",
+  dre_display_settings_load_failed: "Não foi possível carregar as preferências de exibição do DRE.",
+  dre_display_settings_update_failed: "Não foi possível salvar as preferências de exibição do DRE.",
+  dashboard_layout_failed: "Não foi possível carregar ou salvar a organização da sua Home. Tente de novo.",
+  catalog_losing_failed: "Não foi possível carregar os anúncios que estão perdendo no catálogo.",
+  // Tributário, incentivo de ICMS, Simples Nacional e estoque
+  tax_incentives_load_failed: "Não foi possível carregar os incentivos de ICMS.",
+  tax_incentive_save_failed: "Não foi possível salvar o incentivo de ICMS.",
+  tax_incentive_delete_failed: "Não foi possível excluir o incentivo de ICMS.",
+  tax_dre_fixed_costs_failed: "Não foi possível carregar os custos fixos do DRE.",
+  tax_dre_fixed_costs_import_failed: "Não foi possível trazer os custos fixos do DRE.",
+  rbt12_load_failed: "Não foi possível carregar a receita dos últimos 12 meses (RBT12).",
+  simulacao_load_failed: "Não foi possível carregar a simulação do Simples Nacional.",
+  manual_snapshot_failed: "Não foi possível salvar o fechamento do estoque do mês.",
+  no_valid_token: "Sua conexão com o Mercado Livre expirou. Entre novamente.",
 };
+
+/**
+ * `true` se o código tem mensagem própria para o usuário. Usado pelo teste que
+ * garante que toda rota devolve só códigos traduzidos.
+ */
+export function hasApiErrorMessage(code: string): boolean {
+  return Object.hasOwn(API_ERROR_MESSAGES, code);
+}
 
 export function logClientError(context: string, error: unknown): void {
   console.error(`[user-feedback:${context}]`, error);
   captureError(error, { context });
+}
+
+/** `true` quando a busca foi cancelada de propósito (`AbortController`): não é falha e não vai para o log. */
+export function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError";
 }
 
 function looksTechnical(message: string): boolean {

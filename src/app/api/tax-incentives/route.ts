@@ -2,11 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
-import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
-import {
-  IcmsIncentiveInputError,
-  upsertIcmsIncentive,
-} from "@/lib/tax-incentives/icms-incentive-data";
+import { apiErrorPayload, logServerError, routeErrorResponse } from "@/lib/infra/server-public-error";
+import { upsertIcmsIncentive } from "@/lib/tax-incentives/icms-incentive-data";
 import { loadIcmsIncentiveScreen } from "@/lib/tax-incentives/icms-incentive-screen";
 
 export async function GET() {
@@ -70,12 +67,6 @@ export async function PUT(request: NextRequest) {
     );
     return NextResponse.json({ rule, ...(await loadIcmsIncentiveScreen(organizationId)) });
   } catch (e) {
-    if (e instanceof IcmsIncentiveInputError) {
-      return NextResponse.json({ error: e.message }, { status: 400 });
-    }
-    logServerError("api/tax-incentives PUT", e);
-    return NextResponse.json(apiErrorPayload(e, "tax_incentive_save_failed"), {
-      status: 502,
-    });
+    return routeErrorResponse(e, "api/tax-incentives PUT", "tax_incentive_save_failed", 502);
   }
 }

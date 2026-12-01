@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { importFullCollectChargesFromBilling } from "@/lib/envios-full/full-shipment-data";
-import { FullShipmentValidationError } from "@/lib/envios-full/full-shipment";
 import { MlApiFetchError } from "@/lib/mercadolibre/fetch-with-retry";
-import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
+import { routeErrorResponse } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody, yearMonthSchema } from "@/lib/api/api-validation";
 
@@ -38,12 +37,6 @@ export async function POST(request: NextRequest) {
         { status: 502 },
       );
     }
-    if (e instanceof FullShipmentValidationError) {
-      return NextResponse.json({ error: e.message }, { status: 400 });
-    }
-    logServerError("api/full-shipments/import-ml POST", e);
-    return NextResponse.json(apiErrorPayload(e, "full_shipments_import_failed"), {
-      status: 502,
-    });
+    return routeErrorResponse(e, "api/full-shipments/import-ml POST", "full_shipments_import_failed", 502);
   }
 }

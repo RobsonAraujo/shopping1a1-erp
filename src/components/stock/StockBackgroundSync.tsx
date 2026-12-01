@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { consumeSSEStream } from "@/hooks/use-sse-stream";
+import { isAbortError, logClientError } from "@/lib/api/api-client-error";
 import type { StockStreamEvent } from "@/lib/stock/stock-events";
 import type { StockSyncRunResult } from "@/lib/stock/stock-sync";
 
@@ -87,8 +88,9 @@ export function StockBackgroundSync() {
         await consumeSSEStream<StockStreamEvent<StockSyncRunResult>>(res, (event) => {
           if (event.type === "done") result = event.result;
         });
-      } catch {
-        // Silencioso: é segundo plano; a próxima navegação tenta de novo.
+      } catch (error) {
+        // Segundo plano: sem erro na tela, a próxima navegação tenta de novo.
+        if (!isAbortError(error)) logClientError("stock background sync", error);
       } finally {
         running.current = false;
         window.dispatchEvent(new CustomEvent(STOCK_SYNC_DONE_EVENT));

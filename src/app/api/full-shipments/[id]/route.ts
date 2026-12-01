@@ -4,8 +4,7 @@ import {
   deleteFullShipment,
   updateFullShipment,
 } from "@/lib/envios-full/full-shipment-data";
-import { FullShipmentValidationError } from "@/lib/envios-full/full-shipment";
-import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
+import { apiErrorPayload, logServerError, routeErrorResponse } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
 
@@ -38,13 +37,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     );
     return NextResponse.json({ shipment });
   } catch (e) {
-    if (e instanceof FullShipmentValidationError) {
-      return NextResponse.json({ error: e.message }, { status: 400 });
-    }
-    logServerError("api/full-shipments/[id] PATCH", e);
-    return NextResponse.json(apiErrorPayload(e, "full_shipment_update_failed"), {
-      status: 502,
-    });
+    return routeErrorResponse(e, "api/full-shipments/[id] PATCH", "full_shipment_update_failed", 502);
   }
 }
 

@@ -28,7 +28,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   if (itemIds.length === 0) {
     return NextResponse.json(
-      { error: "itemIds query parameter is required" },
+      { error: "invalid_item_ids" },
       { status: 400 },
     );
   }

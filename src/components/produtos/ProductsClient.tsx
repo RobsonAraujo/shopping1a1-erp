@@ -62,7 +62,7 @@ import {
   MaskedMoneyField,
   MaskedPercentField,
 } from "@/components/shared/FinancialCostInputFields";
-import { readApiError } from "@/lib/api/api-client-error";
+import { logClientError, readApiError } from "@/lib/api/api-client-error";
 import { filterByItemListSearch } from "@/lib/item-list-search";
 import type { ProductView } from "@/lib/products/product-data";
 import { requestProductActive } from "@/lib/products/product-status-client";
@@ -877,8 +877,9 @@ export function ProductsClient() {
         if (!res.ok) return;
         const json = (await res.json()) as IcmsIncentiveScreenData;
         if (!cancelled) setIncentives(json);
-      } catch {
+      } catch (error) {
         // Sem incentivos carregados: o switch fica desabilitado.
+        logClientError("products icms incentives load", error);
       }
     })();
     return () => {

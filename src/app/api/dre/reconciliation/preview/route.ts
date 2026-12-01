@@ -2,10 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { readSingleFileField } from "@/lib/api/api-validation";
-import { ReconciliationParseError } from "@/lib/dre/reconciliation/types";
 import { parseReconciliationWorkbook } from "@/lib/dre/reconciliation/xlsx-parser";
 import { createPendingReconciliationImport } from "@/lib/dre/reconciliation/reconciliation-data";
-import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
+import { routeErrorResponse } from "@/lib/infra/server-public-error";
 import { isFutureCalendarMonth } from "@/lib/mercadolibre/revenue-periods";
 
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -58,13 +57,6 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json(result);
   } catch (error) {
-    if (error instanceof ReconciliationParseError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    logServerError("api/dre/reconciliation/preview POST", error);
-    return NextResponse.json(
-      apiErrorPayload(error, "dre_reconciliation_preview_failed"),
-      { status: 502 },
-    );
+    return routeErrorResponse(error, "api/dre/reconciliation/preview POST", "dre_reconciliation_preview_failed", 502);
   }
 }

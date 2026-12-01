@@ -2,8 +2,8 @@ export class MlApiFetchError extends Error {
   readonly status: number;
   readonly url: string;
 
-  constructor(message: string, status: number, url: string) {
-    super(message);
+  constructor(message: string, status: number, url: string, options?: { cause?: unknown }) {
+    super(message, options);
     this.name = "MlApiFetchError";
     this.status = status;
     this.url = url;
@@ -61,10 +61,12 @@ export async function fetchWithRetry(
       }
       const canRetryTimeout = attempt < maxAttempts - 1;
       if (!canRetryTimeout) {
+        // A causa diz se foi timeout, DNS ou conexão recusada.
         throw new MlApiFetchError(
           `Mercado Livre API não respondeu em ${timeoutMs}ms`,
           0,
           url,
+          { cause: error },
         );
       }
       const delay =

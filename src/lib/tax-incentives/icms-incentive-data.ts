@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/db";
 import { normalizeNcm } from "@/lib/tax-incentives/ncm";
+import { UserFacingError } from "@/lib/api/user-facing-error";
 import type {
   IcmsIncentiveAppliesTo,
   IcmsIncentiveIndex,
@@ -104,7 +105,12 @@ export type IcmsIncentiveProductExclusion = {
   excluded: boolean;
 };
 
-export class IcmsIncentiveInputError extends Error {}
+export class IcmsIncentiveInputError extends UserFacingError {
+  constructor(message: string) {
+    super(message);
+    this.name = "IcmsIncentiveInputError";
+  }
+}
 
 export function validateIcmsIncentiveInput(
   input: IcmsIncentiveWriteInput,

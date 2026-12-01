@@ -59,7 +59,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const parsedResult = postBodySchema.safeParse(rawBody);
   if (!parsedResult.success) {
     return NextResponse.json(
-      { error: "levels deve conter 1, 2 e/ou 3" },
+      { error: "invalid_wholesale_levels" },
       { status: 400 },
     );
   }

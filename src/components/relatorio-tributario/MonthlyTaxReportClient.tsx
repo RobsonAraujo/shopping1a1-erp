@@ -44,7 +44,7 @@ import { TaxRecalcConfirmDialog } from "@/components/relatorio-tributario/TaxRec
 import { useTaxRecalcConfirm } from "@/components/relatorio-tributario/use-tax-recalc-confirm";
 import { ItemListSearch } from "@/components/shared/ItemListSearch";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
-import { readApiError } from "@/lib/api/api-client-error";
+import { isAbortError, logClientError, readApiError } from "@/lib/api/api-client-error";
 import { reportsConfig } from "@/config/reports";
 import { useSSEStream } from "@/hooks/use-sse-stream";
 import { useBeforeUnloadGuard } from "@/hooks/use-before-unload-guard";
@@ -179,8 +179,9 @@ export function MonthlyTaxReportClient({
       if (!res.ok) return;
       const data = (await res.json()) as { items: TaxFixedCostItemRow[] };
       setFixedCostItems(data.items);
-    } catch {
-      // silencioso — não bloqueia a tela principal do relatório
+    } catch (error) {
+      // Não bloqueia a tela principal do relatório; trocar de mês cancela a busca.
+      if (!isAbortError(error)) logClientError("tax-report fixed costs load", error);
     }
   }, [year, month]);
 

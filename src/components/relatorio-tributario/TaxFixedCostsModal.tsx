@@ -40,7 +40,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { MaskedMoneyField } from "@/components/shared/FinancialCostInputFields";
-import { readApiError } from "@/lib/api/api-client-error";
+import { logClientError, readApiError } from "@/lib/api/api-client-error";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
 import { FIXED_COST_CREDIT_RATE } from "@/lib/tax-report/fixed-cost-credit";
 import type { DreFixedCostSuggestion } from "@/lib/tax-report/dre-fixed-cost-import";
@@ -129,8 +129,9 @@ export function TaxFixedCostsModal({
       const data = (await res.json()) as { items: DreFixedCostSuggestion[] };
       setDreItems(data.items);
       setDreSelected(new Set());
-    } catch {
-      // silencioso — a sugestão do DRE é só um atalho de cadastro
+    } catch (error) {
+      // Sem erro na tela: a sugestão do DRE é só um atalho de cadastro.
+      logClientError("tax-report dre fixed cost suggestions", error);
     }
   }, [year, month]);
 

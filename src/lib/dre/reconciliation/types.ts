@@ -1,3 +1,4 @@
+import { UserFacingError } from "@/lib/api/user-facing-error";
 import type { DreEditableLineKey, DreLineBreakdownItem } from "@/lib/dre/dre-calculations";
 
 export type ParsedFeeDetail = {
@@ -62,7 +63,7 @@ export type ReconciliationParseWarning = {
   message: string;
 };
 
-export class ReconciliationParseError extends Error {
+export class ReconciliationParseError extends UserFacingError {
   readonly code: string;
 
   constructor(code: string, message: string) {

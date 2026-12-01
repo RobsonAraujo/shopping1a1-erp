@@ -37,6 +37,10 @@ const eslintConfig = defineConfig([
       "no-console": ["error", { allow: ["info", "warn", "error"] }],
       // Confirmação é AlertDialog; feedback é toast/UserFeedback.
       "no-alert": "error",
+      // Regra 6 do AGENTS.md: nada de catch vazio (um comentário dizendo por
+      // que ignorar é aceito) e erro relançado guarda a causa original.
+      "no-empty": ["error", { allowEmptyCatch: false }],
+      "preserve-caught-error": "error",
     },
   },
   {

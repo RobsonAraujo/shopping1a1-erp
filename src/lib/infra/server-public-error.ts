@@ -1,3 +1,5 @@
+import { NextResponse } from "next/server";
+import { UserFacingError } from "@/lib/api/user-facing-error";
 import { captureError } from "@/lib/infra/error-tracking";
 
 /**
@@ -28,6 +30,26 @@ export function apiErrorPayload(error: unknown, genericCode: string): { error: s
     return { error: error.message };
   }
   return { error: genericCode };
+}
+
+/**
+ * Resposta de erro padrão de um route handler, para usar no `catch`:
+ * - `UserFacingError` (erro esperado do domínio): volta a mensagem dele com o
+ *   status da classe (4xx), sem log — não é falha;
+ * - qualquer outro: `logServerError` + código genérico (`apiErrorPayload`), sem
+ *   vazar detalhe interno.
+ */
+export function routeErrorResponse(
+  error: unknown,
+  context: string,
+  genericCode: string,
+  status = 500,
+): NextResponse {
+  if (error instanceof UserFacingError) {
+    return NextResponse.json({ error: error.message }, { status: error.status });
+  }
+  logServerError(context, error);
+  return NextResponse.json(apiErrorPayload(error, genericCode), { status });
 }
 
 /** Query string `error=` em redirects (OAuth, etc.). */
