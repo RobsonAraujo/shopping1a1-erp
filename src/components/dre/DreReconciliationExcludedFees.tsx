@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { formatYmdBrOrDash } from "@/lib/format-date";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
 import type {
   ExcludedFeeReason,
@@ -17,12 +18,6 @@ const REASON_TEXT: Record<ExcludedFeeReason, string> = {
   unrecognized:
     "Tarifa que o DRE não reconhece. Se for custo da operação, lance à mão na linha certa.",
 };
-
-function formatYmdBr(ymd: string | null): string {
-  if (!ymd) return "—";
-  const [year, month, day] = ymd.split("-");
-  return year && month && day ? `${day}/${month}/${year}` : ymd;
-}
 
 /**
  * Cobranças da planilha que ficaram fora das linhas do DRE (juros, DIFAL no
@@ -106,7 +101,7 @@ export function DreReconciliationExcludedFees({
                           <tr key={`${sample.rowIndex}:${sample.feeId ?? ""}`}>
                             <td className="px-2 py-1 tabular-nums">{sample.rowIndex}</td>
                             <td className="px-2 py-1 tabular-nums">
-                              {formatYmdBr(sample.operationDate)}
+                              {formatYmdBrOrDash(sample.operationDate)}
                             </td>
                             <td className="px-2 py-1">
                               <span className="block tabular-nums">{sample.operationId}</span>
@@ -123,7 +118,7 @@ export function DreReconciliationExcludedFees({
                               </span>
                               {sample.closingDate ? (
                                 <span className="block text-[var(--muted-foreground)]">
-                                  fecha {formatYmdBr(sample.closingDate)}
+                                  fecha {formatYmdBrOrDash(sample.closingDate)}
                                 </span>
                               ) : null}
                             </td>

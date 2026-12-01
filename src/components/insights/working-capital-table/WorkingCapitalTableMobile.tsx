@@ -1,10 +1,7 @@
 import { Badge } from "@/components/ui/badge";
+import { formatMoneyBRL } from "@/lib/format-money";
 import { Card } from "@/components/ui/card";
 import type { WorkingCapitalTableProps } from "@/components/insights/working-capital-table/types";
-
-function fmtBrl(n: number): string {
-  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 function fmtUnits(n: number): string {
   return n.toLocaleString("pt-BR");
@@ -27,7 +24,7 @@ export function WorkingCapitalTableMobile({ rows }: WorkingCapitalTableProps) {
               </div>
               <div className="shrink-0 text-right">
                 <div className="text-base font-semibold text-[var(--foreground)]">
-                  {fmtBrl(row.effectiveCapital)}
+                  {formatMoneyBRL(row.effectiveCapital)}
                 </div>
                 <div className="text-xs text-[var(--muted-foreground)]">
                   {row.installments}x
@@ -43,7 +40,7 @@ export function WorkingCapitalTableMobile({ rows }: WorkingCapitalTableProps) {
               <div>
                 <div className="text-[var(--muted-foreground)]">Custo unit.</div>
                 <div className="flex items-center gap-1">
-                  {fmtBrl(row.unitCost)}
+                  {formatMoneyBRL(row.unitCost)}
                   <Badge variant="muted" className="px-1 py-0 text-[9px]">
                     {row.hasIcmsSt ? "compra+ST" : "NF"}
                   </Badge>
@@ -51,7 +48,7 @@ export function WorkingCapitalTableMobile({ rows }: WorkingCapitalTableProps) {
               </div>
               <div>
                 <div className="text-[var(--muted-foreground)]">Subtotal</div>
-                <div>{fmtBrl(row.grossCapital)}</div>
+                <div>{formatMoneyBRL(row.grossCapital)}</div>
               </div>
             </div>
           </Card>

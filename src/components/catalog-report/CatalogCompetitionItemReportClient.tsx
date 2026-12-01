@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { reportsConfig } from "@/config/reports";
 import { catalogStatusLabel } from "@/lib/catalog-report/catalog-status-label";
+import { formatMoneyBRL } from "@/lib/format-money";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
@@ -203,10 +204,6 @@ function TimelineEntryRow({
   );
 }
 
-function formatMoney(value: number): string {
-  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
 export function CatalogCompetitionItemReportClient({ itemId }: { itemId: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -372,12 +369,12 @@ export function CatalogCompetitionItemReportClient({ itemId }: { itemId: string 
                   compact
                   sellerPriceLabel={
                     data.item.catalogSellerPrice !== null
-                      ? formatMoney(data.item.catalogSellerPrice)
+                      ? formatMoneyBRL(data.item.catalogSellerPrice)
                       : null
                   }
                   priceToWinLabel={
                     data.item.catalogPriceToWin !== null
-                      ? formatMoney(data.item.catalogPriceToWin)
+                      ? formatMoneyBRL(data.item.catalogPriceToWin)
                       : null
                   }
                 />

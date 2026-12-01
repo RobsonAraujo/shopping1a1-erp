@@ -1,11 +1,8 @@
 "use client";
 
 import { SortableTh } from "@/components/ui/sortable-th";
+import { formatIcmsRate } from "./format";
 import type { IcmsRatesTableViewProps } from "./types";
-
-function pct(value: number): string {
-  return `${(value * 100).toFixed(2)}%`;
-}
 
 export function IcmsRatesDesktop({ rows, sort, onSortChange }: IcmsRatesTableViewProps) {
   return (
@@ -32,10 +29,10 @@ export function IcmsRatesDesktop({ rows, sort, onSortChange }: IcmsRatesTableVie
               className="border-b border-[var(--border)] hover:bg-[var(--muted)]/30"
             >
               <td className="py-2 pr-3 font-medium">{row.uf}</td>
-              <td className="py-2 pr-3 tabular-nums">{pct(row.aliquotaBase)}</td>
-              <td className="py-2 pr-3 tabular-nums">{pct(row.fcp)}</td>
+              <td className="py-2 pr-3 tabular-nums">{formatIcmsRate(row.aliquotaBase)}</td>
+              <td className="py-2 pr-3 tabular-nums">{formatIcmsRate(row.fcp)}</td>
               <td className="py-2 tabular-nums font-medium">
-                {pct(row.aliquotaBase + row.fcp)}
+                {formatIcmsRate(row.aliquotaBase + row.fcp)}
               </td>
             </tr>
           ))}

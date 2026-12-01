@@ -51,6 +51,7 @@ import { useBeforeUnloadGuard } from "@/hooks/use-before-unload-guard";
 import { lastDaysYmdRange, todayYmdLocal } from "@/lib/date-range";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
 import { filterByItemListSearch } from "@/lib/item-list-search";
+import { formatYmdBr } from "@/lib/format-date";
 import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
 import {
   TAX_REPORT_MONTH_NAMES,
@@ -71,11 +72,6 @@ const ERROR_TITLE = {
   recalc: "Não foi possível recalcular o relatório",
   dre: "Não foi possível atualizar o DRE",
 } as const;
-
-function formatYmdBr(ymd: string): string {
-  const [y, m, d] = ymd.split("-");
-  return `${d}/${m}/${y}`;
-}
 
 /**
  * Data e hora no fuso do relatório. Sem fuso fixo, o servidor (UTC em

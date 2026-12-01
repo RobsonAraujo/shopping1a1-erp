@@ -1,10 +1,7 @@
 import { Badge } from "@/components/ui/badge";
+import { formatMoneyBRL } from "@/lib/format-money";
 import { SortableTh } from "@/components/ui/sortable-th";
 import type { WorkingCapitalTableDesktopProps } from "@/components/insights/working-capital-table/types";
-
-function fmtBrl(n: number): string {
-  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 function fmtUnits(n: number): string {
   return n.toLocaleString("pt-BR");
@@ -48,20 +45,20 @@ export function WorkingCapitalTableDesktop({ rows, sort, onSortChange }: Working
               </td>
               <td className="py-2 pr-3 text-right">
                 <div className="flex items-center justify-end gap-1">
-                  {fmtBrl(row.unitCost)}
+                  {formatMoneyBRL(row.unitCost)}
                   <Badge variant="muted" className="px-1 py-0 text-[9px]">
                     {row.hasIcmsSt ? "compra+ST" : "NF"}
                   </Badge>
                 </div>
               </td>
               <td className="py-2 pr-3 text-right text-[var(--muted-foreground)]">
-                {fmtBrl(row.grossCapital)}
+                {formatMoneyBRL(row.grossCapital)}
               </td>
               <td className="py-2 pr-3 text-right text-[var(--muted-foreground)]">
                 {row.installments}x
               </td>
               <td className="py-2 text-right font-medium text-[var(--foreground)]">
-                {fmtBrl(row.effectiveCapital)}
+                {formatMoneyBRL(row.effectiveCapital)}
               </td>
             </tr>
           ))}

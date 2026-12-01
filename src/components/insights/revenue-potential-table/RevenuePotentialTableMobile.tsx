@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { formatMoneyBRL } from "@/lib/format-money";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ImageOff, RotateCcw, Undo2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -11,10 +12,6 @@ import type {
   RevenuePotentialTableProps,
   SortKey,
 } from "@/components/insights/revenue-potential-table/types";
-
-function fmtBrl(n: number): string {
-  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "gap", label: "Gap" },
@@ -132,7 +129,7 @@ export function RevenuePotentialTableMobile({
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border)] pt-3 text-xs">
                 <div>
                   <div className="text-[var(--muted-foreground)]">Preço</div>
-                  <div>{fmtBrl(row.price)}</div>
+                  <div>{formatMoneyBRL(row.price)}</div>
                 </div>
                 <div>
                   <div className="text-[var(--muted-foreground)]">Média/dia</div>
@@ -175,16 +172,16 @@ export function RevenuePotentialTableMobile({
                 </div>
                 <div>
                   <div className="text-[var(--muted-foreground)]">Potencial/mês</div>
-                  <div className="font-medium">{fmtBrl(row.effectivePotential)}</div>
+                  <div className="font-medium">{formatMoneyBRL(row.effectivePotential)}</div>
                 </div>
                 <div>
                   <div className="text-[var(--muted-foreground)]">Atual/mês</div>
-                  <div>{fmtBrl(row.currentMonthlyRevenue)}</div>
+                  <div>{formatMoneyBRL(row.currentMonthlyRevenue)}</div>
                 </div>
                 <div className="col-span-2">
                   <div className="text-[var(--muted-foreground)]">Gap</div>
                   <div className="font-medium text-emerald-700">
-                    {fmtBrl(row.effectiveGap)}
+                    {formatMoneyBRL(row.effectiveGap)}
                   </div>
                 </div>
               </div>

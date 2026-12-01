@@ -688,10 +688,7 @@ export function RotinaPriceSimulator({
           Este produto já tem a opção {listingTypeShortLabel(activeType) ?? "deste tipo"}:{" "}
           {meta.existingOption.mlItemId}
           {meta.existingOption.salePrice !== null
-            ? `, a ${meta.existingOption.salePrice.toLocaleString("pt-BR", {
-                style: "currency",
-                currency: "BRL",
-              })} hoje`
+            ? `, a ${formatMoney(meta.existingOption.salePrice)} hoje`
             : ""}
           . A simulação abaixo é deste anúncio como{" "}
           {listingTypeShortLabel(activeType) ?? "o outro tipo"}.

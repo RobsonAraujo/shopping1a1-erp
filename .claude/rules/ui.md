@@ -17,7 +17,7 @@ paths:
    ```
    Depois de adicionar:
    - **nunca** deixe o CLI sobrescrever um arquivo que já existe em `ui/` (responda "não" se ele perguntar; o `--dry-run` mostra antes);
-   - confira se ele não adicionou variáveis ao `globals.css` nem mexeu em `lib/utils.ts`. Se mexeu, desfaça e use os tokens existentes;
+   - confira se ele não adicionou variáveis ao `globals.css` nem mexeu em `lib/utils.ts`. Se mexeu, desfaça: os tokens que o shadcn usa (`bg-primary`, `border-input`…) já existem;
    - importe `cn` de `@/lib/utils`;
    - troque as cores para os tokens do projeto (seção Cores).
 3. **Só o que o shadcn não oferece** é feito à mão, compondo os primitivos acima e os tokens.
@@ -52,7 +52,8 @@ paths:
 
 ## Cores e tom
 
-- Cores **só** pelos tokens de `src/app/globals.css` (`bg-[var(--card)]`, `text-[var(--muted-foreground)]`, `--primary`, `--destructive`, `--overdue*`…) ou pelas classes de `src/lib/ui/tone.ts`.
+- Cores **só** pelos tokens de `src/app/globals.css` (`--primary`, `--muted-foreground`, `--destructive`, `--overdue*`…) ou pelas classes de `src/lib/ui/tone.ts`.
+- Os tokens existem nos dois formatos e geram a mesma cor: `bg-primary` = `bg-[var(--primary)]`, `text-muted-foreground` = `text-[var(--muted-foreground)]` (mapeados no `@theme inline` do `globals.css`, por isso os componentes do shadcn funcionam sem adaptação). Em código novo, prefira a forma curta; não converta o código antigo em massa.
 - `tone.ts` tem duas famílias que não se misturam: `CategoryTone` (`CATEGORY_*`) nomeia um grupo e nunca significa bom ou ruim; `StatusTone` (`STATUS_PILL_CLASS`) diz como algo está indo. Valor positivo ou negativo: `valueToneClass`.
 - Sem hex e sem paleta crua do Tailwind (`text-emerald-600`, `bg-rose-50`) em código novo. Cor nova vira token em `globals.css` ou entrada em `tone.ts`. **(dívida)** ~500 classes de paleta crua e hex em 17 arquivos: não copie.
 

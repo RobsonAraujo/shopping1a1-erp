@@ -38,6 +38,7 @@ import type {
   IcmsIncentiveAppliesTo,
   IcmsIncentiveScreenData,
 } from "@/lib/tax-incentives/types";
+import { formatYmdBr } from "@/lib/format-date";
 import { taxReportPath } from "@/lib/tax-report/routes";
 import { cn } from "@/lib/utils";
 
@@ -67,17 +68,12 @@ function appliesToSuffix(appliesTo: IcmsIncentiveAppliesTo): string {
   return appliesTo === "contribuinte" ? ", só para comprador contribuinte" : "";
 }
 
-function formatYmd(ymd: string): string {
-  const [year, month, day] = ymd.split("-");
-  return `${day}/${month}/${year}`;
-}
-
 function validityLabel(rule: Pick<IcmsIncentiveRuleView, "validFrom" | "validTo">): string | null {
   if (rule.validFrom && rule.validTo) {
-    return `de ${formatYmd(rule.validFrom)} a ${formatYmd(rule.validTo)}`;
+    return `de ${formatYmdBr(rule.validFrom)} a ${formatYmdBr(rule.validTo)}`;
   }
-  if (rule.validFrom) return `a partir de ${formatYmd(rule.validFrom)}`;
-  if (rule.validTo) return `até ${formatYmd(rule.validTo)}`;
+  if (rule.validFrom) return `a partir de ${formatYmdBr(rule.validFrom)}`;
+  if (rule.validTo) return `até ${formatYmdBr(rule.validTo)}`;
   return null;
 }
 

@@ -47,11 +47,13 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 ## Princípios de código
 
 1. **Não repita código: regra dos dois.** Um padrão que aparece pela segunda vez vira função ou componente, e isso faz parte da tarefa. Antes de escrever um helper, procure:
-   - formatação e datas: `lib/format-money.ts` (`formatMoneyBRL`, `formatMoneyBRLOrDash`), `lib/date-range.ts`, `lib/report-timezone.ts`
+   - formatação: `lib/format-money.ts` (`formatMoneyBRL`, `formatMoneyBRLOrDash`), `formatFinancialPercent` de `lib/pricing/financial-margin.ts` (% com 2 casas e vírgula), `lib/format-date.ts` (`formatYmdBr`, `formatYmdBrOrDash`: texto `AAAA-MM-DD` → `DD/MM/AAAA`, sem `new Date`)
+   - datas e períodos: `lib/date-range.ts`, `lib/report-timezone.ts`
    - API: `lib/api/api-validation.ts` (`parseJsonBody`, `parseQuery`), `lib/api/api-client-error.ts` (`readApiError`, `formatApiErrorMessage`)
    - hooks: `useApiResource`, `useWidgetFetch`, `useTableSort`, `usePersistedJson`, `useIsMobile`, `useBeforeUnloadGuard`
    - classes: `cn` de `lib/utils.ts`; tons: `lib/ui/tone.ts`
-   - **(dívida)** `formatMoney` duplicado em `lib/rotina/format.ts` e em `CatalogCompetitionItemReportClient.tsx` (use `formatMoneyBRL`); 49 arquivos formatam data à mão com `toLocaleDateString` → **(alvo)** `lib/format-date.ts`; % formatado solto em vários componentes → **(alvo)** promover o `formatPercent` de `lib/rotina/format.ts` para `lib/`.
+   - Nunca formate % com `toFixed` (usa ponto e arredonda o float, não o decimal): use `formatFinancialPercent`. O `formatPercent` de `lib/rotina/format.ts` corta zeros e é do módulo.
+   - **(dívida)** datas com hora ou mês por extenso ainda são formatadas à mão em alguns componentes (`toLocaleDateString` com opções diferentes): ao mexer, crie ou reuse a função em `lib/format-date.ts`.
 2. **Sem abstração especulativa.** Extraia no segundo uso real, não "para o futuro". Não junte duas coisas diferentes com flags (mais de 3 props booleanas é sinal de dividir ou usar `variant`). Sem API sem consumidor (veja o comentário de `useApiResource`).
 3. **Uma fonte de verdade.** Tipos derivados da origem (`z.infer`, tipos gerados do Prisma, `typeof` de um `as const`), nunca redigitados à mão. Limites e constantes de negócio em `src/config/`, sem número mágico solto. Um conceito, um nome: siga os nomes que já existem (`mlItemId`, `organizationId`, "Ações do dia"…).
 4. **Camadas, cada uma com uma responsabilidade:**

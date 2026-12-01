@@ -1,3 +1,4 @@
+import { formatMoneyBRL } from "@/lib/format-money";
 import { roundMoney } from "@/lib/pricing/financial-margin";
 import {
   ANEXO_I_FAIXAS,
@@ -87,7 +88,7 @@ export function avaliarProximidadeLimite(rbt12: number): {
   if (limiteProximo <= margemFaixa * 0.1 || limiteProximo <= 50_000) {
     return {
       tone: "warning",
-      mensagem: `Faltam ${roundMoney(Math.max(0, limiteProximo)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} de RBT12 para a próxima faixa ou o sublimite.`,
+      mensagem: `Faltam ${formatMoneyBRL(roundMoney(Math.max(0, limiteProximo)))} de RBT12 para a próxima faixa ou o sublimite.`,
     };
   }
 

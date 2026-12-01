@@ -25,12 +25,8 @@ import {
 import { findSkuInReport, canonicalSkuFromReport } from "@/lib/tax-report/find-sku-in-report";
 import { calcularSkuVendasPorUf } from "@/lib/tax-report/sku-vendas-por-uf";
 import type { SkuAggregation, TaxReportPayload } from "@/lib/tax-report/types";
+import { formatYmdBr } from "@/lib/format-date";
 import { TaxReportSkuUfBreakdown } from "@/components/relatorio-tributario/TaxReportSkuUfBreakdown";
-
-function formatYmdBr(ymd: string): string {
-  const [y, m, d] = ymd.split("-");
-  return `${d}/${m}/${y}`;
-}
 
 type MonthlyTaxReportSkuClientProps = {
   year: number;

@@ -6,16 +6,12 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { MonthlyTaxReportSkuClient } from "@/components/relatorio-tributario/MonthlyTaxReportSkuClient";
 import { Button } from "@/components/ui/button";
 import { parseTaxReportSkuPeriodParams, taxReportPath } from "@/lib/tax-report/routes";
+import { formatYmdBr } from "@/lib/format-date";
 
 type PageProps = {
   params: Promise<{ sku: string }>;
   searchParams: Promise<{ from?: string; to?: string }>;
 };
-
-function formatYmdBr(ymd: string): string {
-  const [y, m, d] = ymd.split("-");
-  return `${d}/${m}/${y}`;
-}
 
 export async function generateMetadata({
   params,

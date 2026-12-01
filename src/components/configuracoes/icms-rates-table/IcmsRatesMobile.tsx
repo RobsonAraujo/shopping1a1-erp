@@ -1,10 +1,7 @@
 "use client";
 
 import type { IcmsRateRow } from "@/lib/tax-report/types";
-
-function pct(value: number): string {
-  return `${(value * 100).toFixed(2)}%`;
-}
+import { formatIcmsRate } from "./format";
 
 export function IcmsRatesMobile({ rows }: { rows: IcmsRateRow[] }) {
   return (
@@ -17,11 +14,11 @@ export function IcmsRatesMobile({ rows }: { rows: IcmsRateRow[] }) {
           <div className="min-w-0">
             <p className="text-sm font-semibold">{row.uf}</p>
             <p className="mt-0.5 text-xs text-[var(--muted-foreground)] tabular-nums">
-              Base {pct(row.aliquotaBase)} · FCP {pct(row.fcp)}
+              Base {formatIcmsRate(row.aliquotaBase)} · FCP {formatIcmsRate(row.fcp)}
             </p>
           </div>
           <span className="shrink-0 text-sm font-semibold tabular-nums">
-            {pct(row.aliquotaBase + row.fcp)}
+            {formatIcmsRate(row.aliquotaBase + row.fcp)}
           </span>
         </div>
       ))}

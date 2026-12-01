@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { formatMoneyBRL } from "@/lib/format-money";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown, ImageOff, RotateCcw, Undo2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -9,10 +10,6 @@ import type {
   SortKey,
   SortDir,
 } from "@/components/insights/revenue-potential-table/types";
-
-function fmtBrl(n: number): string {
-  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 function SortableTh({
   label,
@@ -184,7 +181,7 @@ export function RevenuePotentialTableDesktop({
                 </Badge>
               </td>
               <td className="py-2 pr-3 text-right text-[var(--muted-foreground)]">
-                {fmtBrl(row.price)}
+                {formatMoneyBRL(row.price)}
               </td>
               <td className="py-2 pr-3">
                 <div className="flex items-center justify-end gap-1">
@@ -225,13 +222,13 @@ export function RevenuePotentialTableDesktop({
                 </div>
               </td>
               <td className="py-2 pr-3 text-right font-medium">
-                {fmtBrl(row.effectivePotential)}
+                {formatMoneyBRL(row.effectivePotential)}
               </td>
               <td className="py-2 pr-3 text-right text-[var(--muted-foreground)]">
-                {fmtBrl(row.currentMonthlyRevenue)}
+                {formatMoneyBRL(row.currentMonthlyRevenue)}
               </td>
               <td className="py-2 pr-3 text-right font-medium text-emerald-700">
-                {fmtBrl(row.effectiveGap)}
+                {formatMoneyBRL(row.effectiveGap)}
               </td>
               <td className="py-2 text-right">
                 <button

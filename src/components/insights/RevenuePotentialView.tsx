@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { formatMoneyBRL } from "@/lib/format-money";
 import { AlertTriangle, RotateCcw, Target, Wallet, TrendingUp, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -47,10 +48,6 @@ type StoredState = {
 };
 
 const EMPTY_STORED_STATE: StoredState = { overrides: {}, excluded: {} };
-
-function fmtBrl(n: number): string {
-  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 // Ordena sempre pelos valores originais (não pelos editados), para que
 // alterar a média/dia de um produto não reordene a tabela embaixo do cursor.
@@ -217,7 +214,7 @@ export function RevenuePotentialView({ rows }: { rows: RevenuePotentialRow[] }) 
     {
       key: "potencial",
       label: "Potencial mensal",
-      value: fmtBrl(totals.totalPotential),
+      value: formatMoneyBRL(totals.totalPotential),
       tone: "text-[var(--primary)]",
       iconTone: "bg-[var(--primary)]/10 text-[var(--primary)]",
       icon: TrendingUp,
@@ -225,7 +222,7 @@ export function RevenuePotentialView({ rows }: { rows: RevenuePotentialRow[] }) 
     {
       key: "atual",
       label: "Faturamento atual estimado",
-      value: fmtBrl(totals.totalCurrent),
+      value: formatMoneyBRL(totals.totalCurrent),
       tone: "text-[var(--muted-foreground)]",
       iconTone: "bg-[var(--muted)] text-[var(--muted-foreground)]",
       icon: Wallet,
@@ -233,7 +230,7 @@ export function RevenuePotentialView({ rows }: { rows: RevenuePotentialRow[] }) 
     {
       key: "gap",
       label: "Oportunidade (gap)",
-      value: fmtBrl(totals.totalGap),
+      value: formatMoneyBRL(totals.totalGap),
       tone: "text-emerald-600 dark:text-emerald-400",
       iconTone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
       icon: Target,

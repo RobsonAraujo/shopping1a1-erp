@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { formatMoneyBRL } from "@/lib/format-money";
 import Link from "next/link";
 import { RotateCcw } from "lucide-react";
 import { FormInput } from "@/components/ui/form-input";
@@ -33,10 +34,6 @@ export const WORKING_CAPITAL_DEFAULT_STORED_STATE: StoredState = {
   installmentsBySupplier: {},
 };
 const DEFAULT_STORED_STATE = WORKING_CAPITAL_DEFAULT_STORED_STATE;
-
-function fmtBrl(n: number): string {
-  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 export function WorkingCapitalCard({ rows }: { rows: WorkingCapitalInputRow[] }) {
   const [stored, setStored] = usePersistedJson<StoredState>(
@@ -131,7 +128,7 @@ export function WorkingCapitalCard({ rows }: { rows: WorkingCapitalInputRow[] })
           Capital necessário para {periodDays} dias
         </div>
         <div className="mt-1 text-3xl font-bold tracking-tight text-[var(--primary)]">
-          {fmtBrl(totalCapital)}
+          {formatMoneyBRL(totalCapital)}
         </div>
       </div>
 

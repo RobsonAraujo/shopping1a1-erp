@@ -18,22 +18,18 @@ import {
 } from "@/components/ui/alert-dialog";
 import { readApiError } from "@/lib/api/api-client-error";
 import { formatFinancialPercent } from "@/lib/pricing/financial-margin";
+import { formatYmdBr } from "@/lib/format-date";
 import { formatNcm } from "@/lib/tax-incentives/ncm";
 import type { IcmsIncentiveScreenData } from "@/lib/tax-incentives/types";
 
 type Rule = IcmsIncentiveScreenData["rules"][number];
 
-function formatYmd(ymd: string): string {
-  const [year, month, day] = ymd.split("-");
-  return `${day}/${month}/${year}`;
-}
-
 function ruleDetails(rule: Rule): string {
   const parts = [
     rule.appliesTo === "contribuinte" ? "só contribuinte" : "todas as vendas internas",
   ];
-  if (rule.validFrom) parts.push(`desde ${formatYmd(rule.validFrom)}`);
-  if (rule.validTo) parts.push(`até ${formatYmd(rule.validTo)}`);
+  if (rule.validFrom) parts.push(`desde ${formatYmdBr(rule.validFrom)}`);
+  if (rule.validTo) parts.push(`até ${formatYmdBr(rule.validTo)}`);
   parts.push(rule.productCount === 1 ? "1 produto" : `${rule.productCount} produtos`);
   return parts.join(" · ");
 }

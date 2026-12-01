@@ -138,7 +138,7 @@ function MemoriaDivider() {
 }
 
 function pct(value: number): string {
-  return `${value.toFixed(2)}%`;
+  return formatFinancialPercent(value);
 }
 
 function money(value: number): string {
