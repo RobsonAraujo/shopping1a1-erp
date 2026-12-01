@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CirclePlay, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,13 +24,14 @@ import { countLineView } from "@/lib/stock/stock-count-view";
 import { STOCK_COUNT_IN_TRANSIT } from "@/lib/stock/stock-labels";
 import type { StockCountDetail } from "@/lib/stock/stock-counts";
 import { StockCountApproveDialog } from "@/components/stock/StockCountApproveDialog";
-import { StockCountLineRow, type CountLineDraft } from "@/components/stock/StockCountLineRow";
+import { StockCountLineRow } from "@/components/stock/StockCountLineRow";
 import { StockCountOpenNotice } from "@/components/stock/StockCountOpenNotice";
+import { StockCountRecountDialog } from "@/components/stock/StockCountRecountDialog";
 import { StockCountSummaryCards } from "@/components/stock/StockCountSummaryCards";
+import { parseCounted, useStockCountAutosave } from "@/components/stock/use-stock-count-autosave";
 import { startTutorial } from "@/components/tutorials/tutorial-store";
 import { formatDateTime, formatUnits } from "@/components/stock/stock-format";
 
-type Draft = Record<string, CountLineDraft>;
 type View = "all" | "pending" | "diff";
 type ConfirmAction = "cancel" | "delete";
 
@@ -48,36 +49,19 @@ const IN_TRANSIT_HELP = (
   </div>
 );
 
-function parseCounted(raw: string): number | null {
-  return raw.trim() === "" ? null : Math.max(0, Math.floor(Number(raw) || 0));
-}
-
 export function StockCountDetailView({ count, companyName }: { count: StockCountDetail; companyName: string }) {
   const router = useRouter();
   const editable = count.status === "counting";
-  const [draft, setDraft] = useState<Draft>(() =>
-    Object.fromEntries(
-      count.lines.map((l) => [
-        l.stockItemId,
-        {
-          counted: l.countedQty == null ? "" : String(l.countedQty),
-          inTransit: l.inTransitQty == null ? "" : String(l.inTransitQty),
-          note: l.note ?? "",
-        },
-      ]),
-    ),
-  );
-  // Hora da contagem de cada linha: vem do servidor e é atualizada a cada salvamento.
-  const [countedAt, setCountedAt] = useState<Record<string, string | null>>(() =>
-    Object.fromEntries(count.lines.map((l) => [l.stockItemId, l.countedAt])),
-  );
-  const [dirty, setDirty] = useState<Set<string>>(new Set());
-  const [saving, setSaving] = useState(false);
+  const autosave = useStockCountAutosave(count);
+  const { draft, countedAt, saving } = autosave;
   const [view, setView] = useState<View>("all");
   const [confirm, setConfirm] = useState<ConfirmAction | null>(null);
   const [approveOpen, setApproveOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [recountId, setRecountId] = useState<string | null>(null);
   const inputs = useRef(new Map<string, HTMLInputElement>());
+  // Depois do Recontar, o foco vai para o campo da linha, pronto para a nova contagem.
+  const focusAfterRecount = useRef<string | null>(null);
 
   const lines = useMemo(
     () =>
@@ -121,65 +105,31 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
     view === "pending" ? l.counted == null : view === "diff" ? Boolean(l.diff) || l.settlesAtApproval : true,
   );
 
-  // Salva sozinho 1,2 s depois da última digitação.
-  useEffect(() => {
-    if (!editable || dirty.size === 0) return;
-    const id = window.setTimeout(() => void save(), 1200);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dirty, draft, editable]);
-
-  async function save(): Promise<boolean> {
-    if (dirty.size === 0) return true;
-    const ids = [...dirty];
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/stock/counts/${count.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lines: ids.map((id) => ({
-            stockItemId: id,
-            countedQty: parseCounted(draft[id].counted),
-            inTransitQty: parseCounted(draft[id].inTransit),
-            note: draft[id].note.trim() || null,
-          })),
-        }),
-      });
-      if (!res.ok) {
-        toast.error(await readApiError(res, "stock_action_failed"));
-        return false;
-      }
-      const json = (await res.json()) as { countedAt?: Record<string, string | null> };
-      if (json.countedAt) setCountedAt((prev) => ({ ...prev, ...json.countedAt }));
-      setDirty((prev) => {
-        const next = new Set(prev);
-        for (const id of ids) next.delete(id);
-        return next;
-      });
-      return true;
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  function edit(id: string, patch: Partial<CountLineDraft>) {
-    setDraft((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
-    setDirty((prev) => new Set(prev).add(id));
-  }
+  const recountLine = recountId ? lines.find((l) => l.stockItemId === recountId) : undefined;
 
   function focusNext(index: number) {
     const next = visible[index + 1];
     if (next) inputs.current.get(next.stockItemId)?.focus();
   }
 
+  async function confirmRecount() {
+    if (!recountId) return;
+    // Marca antes: o diálogo pode fechar assim que o campo limpa, antes desta função continuar.
+    focusAfterRecount.current = recountId;
+    if (await autosave.recount(recountId)) {
+      setRecountId(null);
+      return;
+    }
+    focusAfterRecount.current = null;
+  }
+
   async function openApprove() {
-    if (await save()) setApproveOpen(true);
+    if (await autosave.save()) setApproveOpen(true);
   }
 
   /** Sai da contagem sem aprovar: salva o que falta e o inventário fica em andamento. */
   async function finishLater() {
-    if (!(await save())) return;
+    if (!(await autosave.save())) return;
     toast.success("Contagem salva. O inventário fica em andamento até você aprovar.");
     router.push("/dashboard/inventory/inventario");
   }
@@ -281,9 +231,16 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
         <StockCountSummaryCards summary={summary} total={count.lines.length} />
         {editable ? (
           <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-            {saving ? "Salvando…" : dirty.size > 0 ? "Alterações não salvas…" : "Tudo salvo."} A contagem salva sozinha:
-            pode sair e voltar depois. Deixe em branco o que não foi contado: em branco é diferente de 0. Enter pula para o
-            próximo produto. Para recontar, apague e digite de novo: a hora da contagem muda.
+            {autosave.failed
+              ? "Não salvou: aperte Enter no campo para tentar de novo."
+              : saving
+                ? "Salvando…"
+                : autosave.hasPending
+                  ? "Alterações não salvas…"
+                  : "Tudo salvo."}{" "}
+            A contagem salva sozinha: pode sair e voltar depois. Deixe em branco o que não foi contado: em branco é
+            diferente de 0. Enter salva e pula para o próximo produto. Vai contar um produto de novo? Use Recontar, ao
+            lado da hora: a hora passa a ser a da nova contagem.
           </p>
         ) : null}
       </Card>
@@ -315,7 +272,7 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
                     <PlanningInfoTrigger content={EXPECTED_HINT} label="O que é Esperado no galpão" className="-my-1 h-6 w-6" />
                   </span>
                 </th>
-                <th className="w-28 py-2.5 pr-3 text-right font-medium">Contado</th>
+                <th className="w-36 py-2.5 pr-3 text-right font-medium">Contado</th>
                 <th data-tour="count-col-transit" className="w-28 py-2.5 pr-3 text-right font-medium">
                   <span className="inline-flex items-center gap-0.5">
                     {STOCK_COUNT_IN_TRANSIT.label}
@@ -334,7 +291,10 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
                   draft={draft[l.stockItemId]}
                   status={count.status}
                   editable={editable}
-                  onEdit={(patch) => edit(l.stockItemId, patch)}
+                  saveState={autosave.lineSaveState(l.stockItemId)}
+                  onEdit={(patch) => autosave.edit(l.stockItemId, patch)}
+                  onSaveNow={autosave.saveNow}
+                  onRecount={() => setRecountId(l.stockItemId)}
                   registerInput={(node) => {
                     if (node) inputs.current.set(l.stockItemId, node);
                     else inputs.current.delete(l.stockItemId);
@@ -355,6 +315,23 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
       </Card>
 
       {approveOpen ? <StockCountApproveDialog countId={count.id} onClose={() => setApproveOpen(false)} /> : null}
+
+      <StockCountRecountDialog
+        target={
+          recountLine?.counted != null
+            ? { title: recountLine.title, counted: recountLine.counted, countedAt: recountLine.countedAt }
+            : null
+        }
+        onCancel={() => setRecountId(null)}
+        onConfirm={confirmRecount}
+        onCloseAutoFocus={(event) => {
+          const id = focusAfterRecount.current;
+          if (!id) return;
+          event.preventDefault();
+          focusAfterRecount.current = null;
+          inputs.current.get(id)?.focus();
+        }}
+      />
 
       <AlertDialog open={confirm != null} onOpenChange={(o) => !o && setConfirm(null)}>
         <AlertDialogContent>

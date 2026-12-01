@@ -45,12 +45,12 @@ export const estoqueInventario = {
       target: "count-input",
       title: "Contado",
       body: [
-        "Digite o que encontrou logo depois de contar. A hora fica marcada embaixo (\"às 14:32\"): é a hora em que o produto congela.",
-        "Em branco é \"não contado\", diferente de 0, e não ajusta nada. Enter pula para o próximo.",
+        "Digite o que encontrou logo depois de contar. A hora fica marcada embaixo (\"às 14:32\"): é a hora em que o produto congela. Na primeira digitação, aparece \"salvando…\" até a hora chegar.",
+        "Em branco é \"não contado\", diferente de 0, e não ajusta nada. Enter salva na hora e pula para o próximo.",
       ],
       example:
         "Contou 12 e digitou às 14:32: o produto congela às 14:32. Viu que eram 13? Corrija para 13, e a hora continua 14:32.",
-      rule: "Para recontar, apague e digite de novo: a hora muda. Corrigir um número digitado errado mantém a hora.",
+      rule: "Vai contar de novo mais tarde? Use Recontar, ao lado da hora: ele apaga a contagem e a hora, e a nova contagem marca a hora nova. Assim, o que vendeu no meio do caminho não sai duas vezes. Só digitou errado? Troque o número: a hora continua.",
     },
     {
       target: "count-col-transit",

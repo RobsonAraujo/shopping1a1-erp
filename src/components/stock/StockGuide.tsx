@@ -359,7 +359,7 @@ function StockGuideContent() {
             <>
               <Strong>Cada produto congela na hora em que você digita a contagem dele.</Strong> O que saiu do galpão
               antes já está no que você contou; o que vender depois baixa normalmente. Por isso, digite cada produto
-              logo depois de contar (no celular, ou uma folha por fornecedor). Para recontar, apague e digite de novo.
+              logo depois de contar (no celular, ou uma folha por fornecedor). Para contar de novo, use Recontar, ao lado da hora.
             </>,
             <>
               <Strong>{STOCK_COUNT_IN_TRANSIT.label}:</Strong> {STOCK_COUNT_IN_TRANSIT.what}{" "}

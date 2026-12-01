@@ -112,7 +112,7 @@ Conta só o galpão (Depósito Flex/Agência + não separado). O Full nunca entr
 
 - **Criar** (`stock-counts.ts`) guarda a abertura e, por produto, o Total no galpão e o "a enviar" (vendido do galpão, ainda não despachado: está na prateleira). É o "Esperado" da folha.
 - **Folha em PDF** (`stock-count-pdf.ts`): pode ser cega. A diferença não vai no papel.
-- **Contar** (`stock-count-lines.ts`): a hora da primeira digitação de cada linha é a hora da contagem (`countedAt`). Corrigir o número mantém a hora; apagar e digitar de novo marca a hora nova.
+- **Contar** (`stock-count-lines.ts`): a hora da primeira digitação de cada linha é a hora da contagem (`countedAt`). Corrigir o número mantém a hora. O **Recontar** (ao lado da hora) apaga a contagem e a hora no servidor na hora, e a próxima digitação marca a hora nova. Apagar pelo teclado só zera a hora se o campo em branco chegar a ser salvo: a tela salva depois de 1,2 s sem digitar, ou na hora com Enter ou ao sair do campo, uma gravação por vez (`components/stock/use-stock-count-autosave.ts`).
 - **Aprovar** (`stock-count-approval.ts`, regra pura em `stock-count-timing.ts`):
   1. sincroniza as vendas (toda venda até agora precisa estar no livro);
   2. lê no ML a hora em que saiu cada envio que pode ter estado na prateleira (`status_history.date_shipped`, que só o formato antigo de `/shipments/{id}` traz);

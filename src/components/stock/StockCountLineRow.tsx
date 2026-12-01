@@ -1,10 +1,13 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { FormInput } from "@/components/ui/form-input";
 import { formatMoneyBRL } from "@/lib/format-money";
 import type { CountLineView } from "@/lib/stock/stock-count-view";
 import type { StockCountDetailLine } from "@/lib/stock/stock-counts";
 import { formatSignedUnits, formatTime, formatUnits } from "@/components/stock/stock-format";
+import type { CountLineSaveState } from "@/components/stock/use-stock-count-autosave";
 import { cn } from "@/lib/utils";
 
 /** O que está digitado numa linha (texto do input; em branco = não contado). */
@@ -13,13 +16,62 @@ export type CountLineDraft = { counted: string; inTransit: string; note: string 
 export type CountLineShown = StockCountDetailLine &
   CountLineView & { counted: number | null; countedAt: string | null; value: number | null };
 
+/** Embaixo do Contado: "salvando…" até a primeira hora chegar, depois a hora da contagem e o Recontar. */
+function CountedAtSlot({
+  line: l,
+  saveState,
+  editable,
+  onRecount,
+}: {
+  line: CountLineShown;
+  saveState: CountLineSaveState;
+  editable: boolean;
+  onRecount: () => void;
+}) {
+  const slot = "mt-0.5 flex items-center justify-end gap-1 text-[11px] text-[var(--muted-foreground)]";
+  if (saveState === "failed") {
+    return <span className={cn(slot, "text-[var(--destructive)]")}>não salvou</span>;
+  }
+  // Só na primeira contagem: corrigir o número mantém a hora, então ela continua à mostra.
+  if (saveState === "saving" && l.counted != null && !l.countedAt) {
+    return (
+      <span className={slot}>
+        <Loader2 className="size-3 animate-spin motion-reduce:animate-none" aria-hidden />
+        salvando…
+      </span>
+    );
+  }
+  if (l.counted == null) return null;
+  return (
+    <span className={slot}>
+      {l.countedAt ? <span>às {formatTime(l.countedAt)}</span> : null}
+      {editable ? (
+        <>
+          {l.countedAt ? <span aria-hidden>·</span> : null}
+          <Button
+            variant="link"
+            aria-label={`Recontar ${l.title}`}
+            onClick={onRecount}
+            className="h-auto p-0 text-[11px] font-normal sm:h-auto"
+          >
+            Recontar
+          </Button>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
 /** Uma linha da contagem: produto, esperado, contado (com a hora), a caminho do Full, diferença e observação. */
 export function StockCountLineRow({
   line: l,
   draft,
   status,
   editable,
+  saveState,
   onEdit,
+  onSaveNow,
+  onRecount,
   registerInput,
   onEnter,
 }: {
@@ -27,7 +79,11 @@ export function StockCountLineRow({
   draft: CountLineDraft;
   status: "counting" | "approved" | "cancelled";
   editable: boolean;
+  saveState: CountLineSaveState;
   onEdit: (patch: Partial<CountLineDraft>) => void;
+  /** Enter ou sair do Contado: salva sem esperar a pausa na digitação. */
+  onSaveNow: () => void;
+  onRecount: () => void;
   registerInput: (node: HTMLInputElement | null) => void;
   onEnter: () => void;
 }) {
@@ -65,20 +121,18 @@ export function StockCountLineRow({
           disabled={!editable}
           value={draft.counted}
           onChange={(e) => onEdit({ counted: e.target.value })}
+          onBlur={onSaveNow}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
+              onSaveNow();
               onEnter();
             }
           }}
           className="ml-auto w-24 space-y-0"
           inputClassName="h-9 text-right tabular-nums sm:h-9"
         />
-        {l.counted != null && l.countedAt ? (
-          <span className="mt-0.5 block text-right text-[11px] text-[var(--muted-foreground)]">
-            às {formatTime(l.countedAt)}
-          </span>
-        ) : null}
+        <CountedAtSlot line={l} saveState={saveState} editable={editable} onRecount={onRecount} />
       </td>
       <td className="py-2 pr-3">
         <FormInput
