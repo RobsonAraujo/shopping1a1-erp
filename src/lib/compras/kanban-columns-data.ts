@@ -6,10 +6,12 @@ import {
   PURCHASE_BOARD_COLUMNS,
   PURCHASE_STATUS_LABELS,
 } from "@/lib/compras/replenishment-cycle";
+import { withoutInactiveProductCycles } from "@/lib/compras/board-visible-cycles";
 import {
   parseKanbanAppearance,
   type KanbanAppearance,
 } from "@/lib/kanban/kanban-column-colors";
+import { loadInactiveProductMlItemIds } from "@/lib/products/product-resolver";
 
 export type KanbanColumnRow = {
   id: string;
@@ -207,12 +209,48 @@ export type DeleteKanbanColumnResult =
   | { ok: true }
   | { ok: false; error: "locked" | "not_found" | "needs_destination" };
 
-/** Exclui uma coluna não travada **vazia**. Com cards, devolve
+/** Leituras de `countColumnBoardCycles`, por parâmetro para o teste trocar
+ * por falsos sem banco. */
+export type ColumnBoardCyclesDeps = {
+  findOpenCycleItemIds(organizationId: string, columnId: string): Promise<string[]>;
+  loadInactiveIds(organizationId: string, mlItemIds: string[]): Promise<Set<string>>;
+};
+
+const defaultColumnBoardCyclesDeps: ColumnBoardCyclesDeps = {
+  async findOpenCycleItemIds(organizationId, columnId) {
+    const rows = await prisma.replenishmentCycle.findMany({
+      where: { organizationId, columnId, status: { not: "completed" } },
+      select: { mlItemId: true },
+    });
+    return rows.map((row) => row.mlItemId);
+  },
+  loadInactiveIds: (organizationId, mlItemIds) =>
+    loadInactiveProductMlItemIds(organizationId, mlItemIds),
+};
+
+/** Quantos cards a coluna tem **no board**: os ciclos abertos nela, menos os
+ * de produto desativado (o board não mostra esses, então o usuário não teria
+ * como movê-los e a coluna ficaria impossível de excluir). */
+export async function countColumnBoardCycles(
+  organizationId: string,
+  columnId: string,
+  deps: ColumnBoardCyclesDeps = defaultColumnBoardCyclesDeps,
+): Promise<number> {
+  const itemIds = await deps.findOpenCycleItemIds(organizationId, columnId);
+  if (itemIds.length === 0) return 0;
+  const inactiveIds = await deps.loadInactiveIds(organizationId, itemIds);
+  const cycles = itemIds.map((mlItemId) => ({ mlItemId }));
+  return withoutInactiveProductCycles(cycles, inactiveIds).length;
+}
+
+/** Exclui uma coluna não travada **vazia no board**. Com cards, devolve
  * `needs_destination`: quem chama realoca antes com `relocateColumnCycles`
  * (em `replenishment-cycle-data.ts`), que aplica a mesma regra de status do
  * drag — mover cards pra coluna final sem passar por ela deixava o status
- * inconsistente. Ciclos já completados que ainda apontam pra coluna ficam
- * com `columnId` nulo (`onDelete: SetNull`). */
+ * inconsistente. Ciclos que ainda apontam pra coluna e não aparecem no board
+ * (já completados, ou de produto desativado) ficam com `columnId` nulo
+ * (`onDelete: SetNull`); se o produto for reativado, o card volta na
+ * primeira coluna. */
 export async function deleteKanbanColumn(
   organizationId: string,
   id: string,
@@ -221,9 +259,7 @@ export async function deleteKanbanColumn(
   if (!column) return { ok: false, error: "not_found" };
   if (column.isLocked) return { ok: false, error: "locked" };
 
-  const cardCount = await prisma.replenishmentCycle.count({
-    where: { organizationId, columnId: id, status: { not: "completed" } },
-  });
+  const cardCount = await countColumnBoardCycles(organizationId, id);
   if (cardCount > 0) return { ok: false, error: "needs_destination" };
 
   await prisma.$transaction(async (tx) => {

@@ -28,6 +28,7 @@ import {
   type OperationsSummaryCounts,
   type ReplenishmentSnapshot,
 } from "@/lib/compras/replenishment-cycle";
+import { withoutInactiveProductCycles } from "@/lib/compras/board-visible-cycles";
 import {
   firstColumn,
   lastColumn,
@@ -1478,9 +1479,16 @@ export async function loadOperationsSummaryFromDb(
 ): Promise<OperationsSummaryCounts> {
   const cycles = await prisma.replenishmentCycle.findMany({
     where: { organizationId, status: { not: "completed" } },
-    select: { kind: true, status: true },
+    select: { kind: true, status: true, mlItemId: true },
   });
-  return summarizeOperationsCounts(cycles);
+  if (cycles.length === 0) return summarizeOperationsCounts(cycles);
+  // Mesmo recorte do board: ciclo de produto desativado não vira card, então
+  // não pode inflar o número do Início.
+  const inactiveIds = await loadInactiveProductMlItemIds(
+    organizationId,
+    cycles.map((cycle) => cycle.mlItemId),
+  );
+  return summarizeOperationsCounts(withoutInactiveProductCycles(cycles, inactiveIds));
 }
 
 export type MovedCycleRow = {
