@@ -280,7 +280,7 @@ export function StockPositionView({
                     sortKey="full"
                     sort={sort}
                     onSortChange={onSortChange}
-                    hint={<HeaderHint text={`${STOCK_NUMBERS.full.hint} Embaixo, o que está à venda.`} />}
+                    hint={<HeaderHint text={`${STOCK_NUMBERS.full.hint} O número de baixo é o que está à venda (os 35 do exemplo).`} />}
                   />
                   <SortableTh
                     label={STOCK_NUMBERS.total.label}

@@ -38,6 +38,8 @@ export const estoquePosicao = {
         "O que está nos armazéns do Mercado Livre, inclusive o que ainda está andando de um armazém para outro.",
         "As vendas Full saem de lá: não mexem no seu galpão.",
       ],
+      example:
+        "35 à venda + 5 andando entre armazéns = 40 no Full. Uma venda Full deixa 39 no Full, e o galpão continua igual.",
     },
     {
       section: "Os números",
@@ -58,6 +60,8 @@ export const estoquePosicao = {
         "O \"estoque no depósito\" que o Mercado Livre mostra: o que está separado para vender por Flex, Agência e Coleta.",
         "A Maipo só lê esse número. Quem muda é você, no Mercado Livre, e o ML desconta sozinho a cada venda.",
       ],
+      example:
+        "Você deixou 10 no depósito no ML. Saem 2 vendas Flex: o ML passa a mostrar 8 no depósito, e a Maipo tira 2 do Total no galpão. O Não separado continua 20.",
     },
     {
       section: "Os números",
@@ -77,6 +81,8 @@ export const estoquePosicao = {
         "Toda venda, de todos os canais, baixa sozinha enquanto alguém usa a Maipo, no máximo a cada 10 minutos. Venda cancelada antes do envio volta sozinha.",
         "Quer ver na hora? Use \"Sincronizar agora\".",
       ],
+      example:
+        "Às 10h sai uma venda Flex de 2 unidades. Por volta das 10h10, o Total no galpão já está 2 menor, sem ninguém lançar nada.",
       rule: "Se ninguém abrir a Maipo por uns dias, nada se perde: a próxima leitura pega tudo desde a última.",
     },
     {
@@ -111,6 +117,8 @@ export const estoquePosicao = {
         "O lançamento do dia a dia: quando a mercadoria chega no galpão, registre os produtos, a quantidade e, se mudou, o custo da nota.",
         "O custo atual já vem preenchido.",
       ],
+      example:
+        "Restam 20 unidades a R$ 39,44 e chega uma entrada de 50 a R$ 39,46. As 20 primeiras vendas saem a R$ 39,44; da 21ª em diante, a R$ 39,46.",
       rule: "Custo novo só passa a valer quando o estoque no custo antigo acaba (o primeiro que entra é o primeiro que sai). Na troca, a Maipo atualiza o cadastro e registra o nivelamento no DRE sozinha.",
     },
     {
@@ -121,6 +129,8 @@ export const estoquePosicao = {
         "Para perda, avaria, brinde, uso interno ou devolução ao fornecedor: a mercadoria sai do estoque de vez, com o custo do lote vigente.",
         "Envio ao Full não entra aqui: esse a Maipo faz sozinha.",
       ],
+      example:
+        "2 unidades quebraram no galpão: Registrar saída → Avaria → 2. O Total no galpão cai 2, e o custo delas sai do lote vigente.",
     },
     {
       section: "Você faz",
@@ -130,6 +140,8 @@ export const estoquePosicao = {
         "Clique na linha para ver os lotes de custo, as últimas movimentações e as ações do produto.",
         "Lá dá para ajustar o saldo (com motivo) e definir o prazo de compra, que o Compras usa para dizer até quando comprar.",
       ],
+      example:
+        "Você pediu ao ML a retirada de 16 unidades do Full. Quando elas chegarem no galpão, abra o produto → Voltou do Full → 16: o Total no galpão sobe 16.",
       rule: "Voltou do Full: quando uma retirada do Full chega de volta no galpão, abra o produto e use \"Voltou do Full\". É o único movimento do Full que você registra.",
     },
     {
@@ -141,6 +153,8 @@ export const estoquePosicao = {
         "Venda sem produto: um anúncio que a Maipo ainda não conhece. Você liga ao produto certo e a venda baixa.",
         "Devolução a conferir: venda cancelada depois do envio ou devolvida. Você diz se voltou boa (volta para o estoque), avariada ou não voltou.",
       ],
+      example:
+        "Vendeu 1 unidade de um anúncio novo que a Maipo ainda não conhece. A venda aparece aqui; você escolhe o produto certo e ela baixa do estoque.",
       rule: "Numa devolução, nada volta para o estoque sozinho: alguém precisa ver o produto.",
     },
     {
@@ -151,6 +165,8 @@ export const estoquePosicao = {
         "Você conta o galpão, digita o que encontrou e aprova: a Maipo corrige o estoque.",
         "Cada produto congela na hora em que você digita a contagem dele, então dá para contar com o dia andando. Na primeira contagem, um tour curto mostra o passo a passo.",
       ],
+      example:
+        "Você contou 20 de um produto às 9h. Às 14h saíram 5 vendas. Depois de aprovar, fica 15, sem descontar nada duas vezes.",
     },
     {
       section: "Ajuda",

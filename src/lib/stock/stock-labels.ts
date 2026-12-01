@@ -11,23 +11,23 @@ import type { StockMovementType } from "@/generated/prisma";
 export const STOCK_NUMBERS = {
   own: {
     label: "Total no galpão",
-    hint: "Tudo que está fisicamente com vocês: o separado para o Depósito Flex/Agência mais o não separado. É o livro da Maipo: muda com entradas, vendas que saem do galpão, saídas e ajustes.",
+    hint: "Tudo que está fisicamente com vocês: o separado para o Depósito Flex/Agência mais o não separado. É o livro da Maipo: muda com entradas, vendas que saem do galpão, saídas e ajustes. Exemplo: 10 separados no depósito + 20 não separados = 30 no galpão.",
   },
   unseparated: {
     label: "Não separado",
-    hint: "O que ainda não foi separado para o Depósito Flex/Agência: Total no galpão menos o depósito. Ninguém digita, é conta.",
+    hint: "O que ainda não foi separado para o Depósito Flex/Agência: Total no galpão menos o depósito. Ninguém digita, é conta. Exemplo: 30 no galpão − 10 no depósito = 20 não separados.",
   },
   deposit: {
     label: "Depósito Flex/Agência",
-    hint: "O \"estoque no depósito\" que o Mercado Livre mostra: o que está separado para vender por Flex, Agência e Coleta. Vem do ML, que desconta a cada venda.",
+    hint: "O \"estoque no depósito\" que o Mercado Livre mostra: o que está separado para vender por Flex, Agência e Coleta. Vem do ML, que desconta a cada venda. Exemplo: você deixou 10 no depósito no ML; saem 2 vendas Flex, e o ML passa a mostrar 8.",
   },
   full: {
     label: "Full",
-    hint: "Tudo que está com o Mercado Livre nos centros dele: o que está à venda e o que ainda não está (em transferência, retirada, sem cobertura fiscal…). Perdidas pelo ML ficam fora. Vem do ML: as vendas Full baixam lá, e o que chega ao Full sai do galpão sozinho, sem registrar envio.",
+    hint: "Tudo que está com o Mercado Livre nos centros dele: o que está à venda e o que ainda não está (em transferência, retirada, sem cobertura fiscal…). Perdidas pelo ML ficam fora. Vem do ML: as vendas Full baixam lá, e o que chega ao Full sai do galpão sozinho, sem registrar envio. Exemplo: 35 à venda + 5 em transferência = 40 no Full.",
   },
   total: {
     label: "Total",
-    hint: "Total no galpão mais o Full.",
+    hint: "Total no galpão mais o Full. Exemplo: 30 no galpão + 40 no Full = 70.",
   },
 } as const;
 

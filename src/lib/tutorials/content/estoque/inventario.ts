@@ -48,6 +48,8 @@ export const estoqueInventario = {
         "Digite o que encontrou logo depois de contar. A hora fica marcada embaixo (\"às 14:32\"): é a hora em que o produto congela.",
         "Em branco é \"não contado\", diferente de 0, e não ajusta nada. Enter pula para o próximo.",
       ],
+      example:
+        "Contou 12 e digitou às 14:32: o produto congela às 14:32. Viu que eram 13? Corrija para 13, e a hora continua 14:32.",
       rule: "Para recontar, apague e digite de novo: a hora muda. Corrigir um número digitado errado mantém a hora.",
     },
     {
@@ -64,11 +66,15 @@ export const estoqueInventario = {
         "Contado (mais o que está a caminho do Full) menos o esperado. Negativo é falta; positivo é sobra.",
         "Produto que vendeu depois que o inventário foi aberto mostra \"na aprovação\": a conta final sai pela hora em que você contou.",
       ],
+      example:
+        "Esperado 22 e contou 20: −2 (faltam 2). Contou 23: +1 (sobrou 1). Contou 22: bateu.",
     },
     {
       target: "count-filters",
       title: "Filtros",
       body: ["\"Não contados\" mostra o que ainda falta. \"Com diferença\" ajuda a recontar antes de aprovar."],
+      example:
+        "Terminou de contar 200 produtos e 6 não bateram? Use \"Com diferença\" e reconte só esses 6, em vez de procurar na lista inteira.",
     },
     {
       target: "count-print",
@@ -77,6 +83,8 @@ export const estoqueInventario = {
         "Imprima a folha para a prancheta. Ela pode ser cega, sem o esperado, para a contagem não ser influenciada.",
         "Depois digite por fornecedor, logo após contar cada parte, para a hora da contagem ficar certa.",
       ],
+      example:
+        "Imprima a folha do fornecedor A, conte as prateleiras dele e digite logo em seguida, antes de passar para o fornecedor B.",
     },
     {
       target: "count-finish-later",
@@ -84,6 +92,8 @@ export const estoqueInventario = {
       body: [
         "A contagem salva sozinha. \"Terminar depois\" volta para a lista, e o inventário fica em andamento até você aprovar.",
       ],
+      example:
+        "Contou metade hoje? Aperte \"Terminar depois\" e continue amanhã de onde parou: o que já foi digitado fica guardado.",
       rule: "Enquanto ele estiver aberto, os produtos dele não entram em outro inventário.",
     },
     {
@@ -93,6 +103,8 @@ export const estoqueInventario = {
         "A Maipo lê as vendas do dia, mostra os ajustes finais e só grava quando você confirmar.",
         "A diferença cai no Não separado: o Depósito Flex/Agência é do Mercado Livre e não muda. Se o galpão ficar abaixo do depósito, a Maipo avisa para baixar o depósito no ML.",
       ],
+      example:
+        "O esperado era 30 (10 no depósito + 20 não separados) e você contou 25: o Não separado cai para 15, e o depósito continua 10. Se tivesse contado 8, menos que os 10 do depósito, a Maipo avisaria para baixar o depósito no ML.",
       rule: "Aprovado vira registro e não dá para editar. Errou? Faça um ajuste no produto.",
     },
     {
