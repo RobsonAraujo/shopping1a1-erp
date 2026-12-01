@@ -27,6 +27,7 @@ Módulos com README co-localizado (padrão do projeto):
 - [DRE](../src/lib/dre/README.md)
 - [Estoque automático — livro de estoque, baixa por venda, Full, custo por lote, inventário](../src/lib/stock/README.md)
 - [Estoque — fechamento mensal (Histórico)](../src/lib/inventory/README.md)
+- [Tutoriais guiados (tours): quando fazer, como criar e subir a versão](../src/lib/tutorials/README.md)
 - [Central de anúncios — ações do dia (módulo `rotina`)](../src/lib/rotina/README.md)
 
 ## Processo

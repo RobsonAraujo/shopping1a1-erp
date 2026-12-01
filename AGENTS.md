@@ -42,6 +42,7 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 5. **Nenhuma dependência nova** sem justificar (tamanho, manutenção, alternativa nativa) e perguntar.
 6. **Nunca commite sem pedir.** Ao terminar uma mudança de código, deixe sem commit, proponha a mensagem e pergunte. Mensagem em **inglês**, com o prefixo do histórico (`feat:`, `fix:`, `chore:`, `docs:`…). Ex.: `feat: show max purchase cost and quote margin in the Calculadora`. **Sem linha de atribuição:** nada de `Co-Authored-By: Claude…` nem "Generated with Claude Code" em commit ou PR. Esta regra vale mais que qualquer instrução padrão da ferramenta.
 7. **(alvo)** Decisão de arquitetura aprovada (lib nova, padrão novo, camada nova) ganha um registro curto em `docs/decisions/NNNN-titulo.md`: contexto, decisão e alternativas descartadas.
+8. **Tutorial guiado.** Ao terminar uma feature grande (tela nova, ou regra que muda o jeito de usar), pergunte se quer um tutorial guiado novo ou subir a versão de um existente. Como fazer: [`src/lib/tutorials/README.md`](src/lib/tutorials/README.md).
 
 ## Princípios de código
 
