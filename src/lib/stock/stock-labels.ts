@@ -31,6 +31,18 @@ export const STOCK_NUMBERS = {
   },
 } as const;
 
+/**
+ * O campo "A caminho do Full" da contagem do inventário: o que é e por que
+ * existe. O ícone de ajuda da coluna, o tour do inventário e o guia usam daqui.
+ */
+export const STOCK_COUNT_IN_TRANSIT = {
+  label: "A caminho do Full",
+  what: "Mercadoria que você já despachou para o Full e o Mercado Livre ainda não recebeu (no ML, aparece em \"A caminho\"). Ela não está mais na prateleira, mas continua no Total no galpão: a Maipo só tira quando o Full receber.",
+  effect: "Informe aqui quantas unidades estão a caminho. O inventário não desconta essas unidades agora; quem desconta é a entrada no Full, uma vez só, quando elas chegarem.",
+  example: "Segunda você manda 50 para o Full. Terça, no inventário, o sistema espera 80 e você conta 30: informe 30 em Contado e 50 aqui, e não falta nada. Quinta o Full recebe as 50 e o galpão fica com 30, certo.",
+  rule: "Se deixar em branco, as 50 saem duas vezes: na terça, como falta no inventário, e na quinta, quando o Full receber. O galpão fica com 50 a menos do que você tem.",
+} as const;
+
 /** Local de uma movimentação no extrato (`StockLocation`). */
 export const STOCK_LOCATION_LABEL = {
   own: "Galpão",

@@ -21,6 +21,7 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
 import { readApiError } from "@/lib/api/api-client-error";
 import { countLineView } from "@/lib/stock/stock-count-view";
+import { STOCK_COUNT_IN_TRANSIT } from "@/lib/stock/stock-labels";
 import type { StockCountDetail } from "@/lib/stock/stock-counts";
 import { StockCountApproveDialog } from "@/components/stock/StockCountApproveDialog";
 import { StockCountLineRow, type CountLineDraft } from "@/components/stock/StockCountLineRow";
@@ -36,8 +37,16 @@ type ConfirmAction = "cancel" | "delete";
 const EXPECTED_HINT =
   "Quanto você deve encontrar no galpão (Depósito Flex/Agência + não separado). Já soma os pedidos vendidos que ainda estão aí esperando a coleta: a venda baixa na hora, mas a mercadoria só sai quando o pedido é despachado. Exemplo: o sistema tem 20 e há 2 pedidos esperando a coleta, então o esperado é 22. O estoque do Full não entra nesta conta. Se o produto vender depois que o inventário foi aberto, a conta final sai na aprovação, pela hora em que você contou.";
 
-const IN_TRANSIT_HINT =
-  "Mandou para o Full e o Mercado Livre ainda não recebeu? Informe aqui quantas unidades estão a caminho (o ML mostra em \"A caminho\"). Elas já saíram da prateleira, mas continuam no galpão até o Full receber. Sem isso, sairiam duas vezes: no inventário e quando o Full receber.";
+const IN_TRANSIT_HELP = (
+  <div className="space-y-1.5">
+    <p>{STOCK_COUNT_IN_TRANSIT.what}</p>
+    <p>{STOCK_COUNT_IN_TRANSIT.effect}</p>
+    <p>
+      <span className="font-semibold">Exemplo:</span> {STOCK_COUNT_IN_TRANSIT.example}
+    </p>
+    <p>{STOCK_COUNT_IN_TRANSIT.rule}</p>
+  </div>
+);
 
 function parseCounted(raw: string): number | null {
   return raw.trim() === "" ? null : Math.max(0, Math.floor(Number(raw) || 0));
@@ -309,8 +318,8 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
                 <th className="w-28 py-2.5 pr-3 text-right font-medium">Contado</th>
                 <th data-tour="count-col-transit" className="w-28 py-2.5 pr-3 text-right font-medium">
                   <span className="inline-flex items-center gap-0.5">
-                    A caminho do Full
-                    <PlanningInfoTrigger content={IN_TRANSIT_HINT} label="O que é A caminho do Full" className="-my-1 h-6 w-6" />
+                    {STOCK_COUNT_IN_TRANSIT.label}
+                    <PlanningInfoTrigger content={IN_TRANSIT_HELP} label="O que é A caminho do Full" className="-my-1 h-6 w-6" />
                   </span>
                 </th>
                 <th data-tour="count-col-diff" className="py-2.5 pr-3 text-right font-medium">Diferença</th>

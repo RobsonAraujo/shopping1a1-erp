@@ -1,3 +1,4 @@
+import { STOCK_COUNT_IN_TRANSIT } from "@/lib/stock/stock-labels";
 import type { TutorialDefinition } from "@/lib/tutorials/tutorial-types";
 
 /**
@@ -51,13 +52,10 @@ export const estoqueInventario = {
     },
     {
       target: "count-col-transit",
-      title: "A caminho do Full",
-      body: [
-        "Já despachou mercadoria para o Full e o Mercado Livre ainda não recebeu? Informe aqui quantas unidades estão a caminho (o ML mostra em \"A caminho\").",
-        "Elas já saíram da prateleira, mas continuam no galpão até o Full receber.",
-      ],
-      example: "Contou 30 e há 50 a caminho do Full: 30 + 50 = 80, igual ao esperado.",
-      rule: "Sem isso, essas unidades sairiam duas vezes: no inventário e de novo quando o Full receber.",
+      title: STOCK_COUNT_IN_TRANSIT.label,
+      body: [STOCK_COUNT_IN_TRANSIT.what, STOCK_COUNT_IN_TRANSIT.effect],
+      example: STOCK_COUNT_IN_TRANSIT.example,
+      rule: STOCK_COUNT_IN_TRANSIT.rule,
     },
     {
       target: "count-col-diff",

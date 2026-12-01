@@ -120,6 +120,12 @@ Conta só o galpão (Depósito Flex/Agência + não separado). O Full nunca entr
   - Venda que saiu antes da contagem não desconta de novo; a que saiu depois baixa normalmente.
   - Para "na hora da contagem", venda e estorno valem pela hora do pedido; entrada, saída e ajuste, pela hora em que foram lançados (a data digitada pode ser retroativa).
   - A tela mostra uma prévia (`GET /api/stock/counts/[id]/preview`) antes de gravar. A aprovação confere que a contagem não mudou no meio (`count_changed`).
+- **A caminho do Full** (`StockCountLine.inTransitQty`): mercadoria já despachada para o Full que o ML ainda não recebeu.
+  - Ela não está mais na prateleira, mas continua no Total no galpão até a conta do Full ver a entrada.
+  - Informada na contagem, ela soma ao contado: o inventário não a desconta agora, e a entrada no Full desconta uma vez só.
+  - Exemplo: o sistema espera 80, você conta 30 e informa 50 a caminho → sem ajuste. Quando o Full recebe as 50, o galpão vai a 30.
+  - Em branco, as 50 sairiam duas vezes (falta no inventário e entrada no Full).
+  - A explicação que a tela mostra fica em `STOCK_COUNT_IN_TRANSIT` (`stock-labels.ts`).
 - A diferença cai inteira no Não separado: o Depósito Flex/Agência é do ML e não muda. Se o galpão ficar abaixo dele, a prévia avisa para baixar o depósito no ML.
 - Linha contada antes de dez/2026 não tem hora: vale a abertura.
 - O que não foi contado (em branco) não ajusta.

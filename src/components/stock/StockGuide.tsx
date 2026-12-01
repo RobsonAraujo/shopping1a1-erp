@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useReplayTutorial } from "@/components/tutorials/tutorial-store";
-import { STOCK_NUMBERS } from "@/lib/stock/stock-labels";
+import { STOCK_COUNT_IN_TRANSIT, STOCK_NUMBERS } from "@/lib/stock/stock-labels";
 
 /**
  * "Como funciona o estoque": ícone discreto no topo das telas do Estoque que
@@ -360,6 +360,13 @@ function StockGuideContent() {
               <Strong>Cada produto congela na hora em que você digita a contagem dele.</Strong> O que saiu do galpão
               antes já está no que você contou; o que vender depois baixa normalmente. Por isso, digite cada produto
               logo depois de contar (no celular, ou uma folha por fornecedor). Para recontar, apague e digite de novo.
+            </>,
+            <>
+              <Strong>{STOCK_COUNT_IN_TRANSIT.label}:</Strong> {STOCK_COUNT_IN_TRANSIT.what}{" "}
+              {STOCK_COUNT_IN_TRANSIT.effect}
+              <span className="mt-1.5 block rounded-lg bg-[var(--muted)]/40 p-2.5 text-xs">
+                <Strong>Exemplo:</Strong> {STOCK_COUNT_IN_TRANSIT.example} {STOCK_COUNT_IN_TRANSIT.rule}
+              </span>
             </>,
             <>
               Ao <Strong>aprovar</Strong>, a Maipo lê as vendas do dia, mostra os ajustes finais e grava. A diferença
