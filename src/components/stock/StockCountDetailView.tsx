@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Printer, Trash2 } from "lucide-react";
+import { CheckCircle2, CirclePlay, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -26,6 +26,7 @@ import { StockCountApproveDialog } from "@/components/stock/StockCountApproveDia
 import { StockCountLineRow, type CountLineDraft } from "@/components/stock/StockCountLineRow";
 import { StockCountOpenNotice } from "@/components/stock/StockCountOpenNotice";
 import { StockCountSummaryCards } from "@/components/stock/StockCountSummaryCards";
+import { startTutorial } from "@/components/tutorials/tutorial-store";
 import { formatDateTime, formatUnits } from "@/components/stock/stock-format";
 
 type Draft = Record<string, CountLineDraft>;
@@ -206,11 +207,13 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
   return (
     <div className="space-y-4">
       {editable ? (
-        <StockCountOpenNotice
-          counts={[{ id: count.id, referenceAt: count.referenceAt, supplierName: count.supplierName }]}
-          showWhatToCount
-          linkToCount={false}
-        />
+        <div data-tour="count-notice">
+          <StockCountOpenNotice
+            counts={[{ id: count.id, referenceAt: count.referenceAt, supplierName: count.supplierName }]}
+            showWhatToCount
+            linkToCount={false}
+          />
+        </div>
       ) : null}
       <Card className="rounded-2xl p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -220,6 +223,10 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
               <Badge variant={count.status === "approved" ? "success" : count.status === "cancelled" ? "muted" : "warning"}>
                 {count.status === "approved" ? "Aprovado" : count.status === "cancelled" ? "Cancelado" : "Em contagem"}
               </Badge>
+              <Button variant="ghost" size="sm" onClick={() => startTutorial("estoque-inventario")}>
+                <CirclePlay aria-hidden />
+                Ver o tour
+              </Button>
             </div>
             <p className="mt-1 text-sm text-[var(--muted-foreground)]">
               {count.supplierName ?? "Todos os fornecedores"} · {formatUnits(count.lines.length)} produtos
@@ -228,7 +235,7 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => void printSheet()}>
+            <Button variant="outline" data-tour="count-print" onClick={() => void printSheet()}>
               <Printer aria-hidden />
               Imprimir folha
             </Button>
@@ -247,10 +254,14 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
                 <Button variant="ghost" onClick={() => setConfirm("cancel")}>
                   Cancelar inventário
                 </Button>
-                <Button variant="outline" onClick={() => void finishLater()} disabled={saving}>
+                <Button variant="outline" data-tour="count-finish-later" onClick={() => void finishLater()} disabled={saving}>
                   Terminar depois
                 </Button>
-                <Button onClick={() => void openApprove()} disabled={summary.counted === 0 || saving}>
+                <Button
+                  data-tour="count-approve"
+                  onClick={() => void openApprove()}
+                  disabled={summary.counted === 0 || saving}
+                >
                   <CheckCircle2 aria-hidden />
                   Aprovar ajustes
                 </Button>
@@ -268,17 +279,19 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
         ) : null}
       </Card>
 
-      <SegmentedTabs
-        tabs={[
-          { id: "all", label: "Todos" },
-          { id: "pending", label: "Não contados" },
-          { id: "diff", label: "Com diferença" },
-        ]}
-        value={view}
-        onValueChange={setView}
-        baseId="count-view"
-        ariaLabel="Filtrar linhas"
-      />
+      <div data-tour="count-filters" className="w-fit">
+        <SegmentedTabs
+          tabs={[
+            { id: "all", label: "Todos" },
+            { id: "pending", label: "Não contados" },
+            { id: "diff", label: "Com diferença" },
+          ]}
+          value={view}
+          onValueChange={setView}
+          baseId="count-view"
+          ariaLabel="Filtrar linhas"
+        />
+      </div>
 
       <Card className="overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
@@ -287,20 +300,20 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
               <tr>
                 <th className="w-12 px-4 py-2.5 text-right font-medium">Nº</th>
                 <th className="py-2.5 pr-3 font-medium">Produto</th>
-                <th className="py-2.5 pr-3 text-right font-medium">
+                <th data-tour="count-col-expected" className="py-2.5 pr-3 text-right font-medium">
                   <span className="inline-flex items-center gap-0.5">
                     Esperado no galpão
                     <PlanningInfoTrigger content={EXPECTED_HINT} label="O que é Esperado no galpão" className="-my-1 h-6 w-6" />
                   </span>
                 </th>
                 <th className="w-28 py-2.5 pr-3 text-right font-medium">Contado</th>
-                <th className="w-28 py-2.5 pr-3 text-right font-medium">
+                <th data-tour="count-col-transit" className="w-28 py-2.5 pr-3 text-right font-medium">
                   <span className="inline-flex items-center gap-0.5">
                     A caminho do Full
                     <PlanningInfoTrigger content={IN_TRANSIT_HINT} label="O que é A caminho do Full" className="-my-1 h-6 w-6" />
                   </span>
                 </th>
-                <th className="py-2.5 pr-3 text-right font-medium">Diferença</th>
+                <th data-tour="count-col-diff" className="py-2.5 pr-3 text-right font-medium">Diferença</th>
                 <th className="py-2.5 pr-3 font-medium">Observação</th>
               </tr>
             </thead>

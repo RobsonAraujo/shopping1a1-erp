@@ -6,6 +6,7 @@ import {
   Ban,
   Bot,
   CircleHelp,
+  CirclePlay,
   ClipboardList,
   Coins,
   Hand,
@@ -24,6 +25,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useReplayTutorial } from "@/components/tutorials/tutorial-store";
 import { STOCK_NUMBERS } from "@/lib/stock/stock-labels";
 
 /**
@@ -65,6 +67,7 @@ export function StockGuideButton() {
   const [open, setOpen] = useState(false);
   // No servidor conta como "visto": o pontinho só aparece no navegador, sem piscar.
   const seen = useSyncExternalStore(subscribeSeen, readSeen, () => true);
+  const replayTutorial = useReplayTutorial();
 
   function openGuide() {
     setOpen(true);
@@ -80,6 +83,7 @@ export function StockGuideButton() {
               variant="ghost"
               size="icon-sm"
               aria-label="Como funciona o estoque"
+              data-tour="stock-guide"
               onClick={openGuide}
               className="relative text-[var(--muted-foreground)] hover:text-[var(--foreground)] [&_svg]:size-[18px]"
             >
@@ -101,6 +105,18 @@ export function StockGuideButton() {
               O que a Maipo faz sozinha, o que fica com você e como o custo troca. Nada muda no Mercado Livre: a
               Maipo só lê.
             </SheetDescription>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-2 self-start"
+              onClick={() => {
+                setOpen(false);
+                replayTutorial("estoque-posicao");
+              }}
+            >
+              <CirclePlay aria-hidden />
+              Fazer o tour guiado
+            </Button>
           </SheetHeader>
           <SheetBody className="space-y-7 pb-6">
             <StockGuideContent />

@@ -73,7 +73,7 @@ export function StockSyncBar(props: StockSyncBarProps) {
   const busy = stream.running || backgroundBusy || props.running;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+    <div data-tour="stock-sync" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
       <TooltipProvider delayDuration={200}>
         <Tooltip>
           <TooltipTrigger asChild>

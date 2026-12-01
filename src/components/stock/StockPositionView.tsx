@@ -2,7 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 import Image from "next/image";
-import { AlertTriangle, ArrowRight, Info } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { FormSelect } from "@/components/ui/form-select";
@@ -15,12 +15,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { ItemListSearch } from "@/components/shared/ItemListSearch";
-import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
 import { useTableSort } from "@/hooks/use-table-sort";
 import { formatMoneyBRL, formatMoneyBRLOrDash } from "@/lib/format-money";
 import { STOCK_NUMBERS } from "@/lib/stock/stock-labels";
 import type { StockPositionRow, StockReviewRow } from "@/lib/stock/stock-page-data";
 import { StockItemSheet } from "@/components/stock/StockItemSheet";
+import { StockAlertIcons } from "@/components/stock/StockAlertIcons";
+import { StockKpiCard } from "@/components/stock/StockKpiCard";
 import { StockReviewsPanel } from "@/components/stock/StockReviewsPanel";
 import { formatUnits, listingTypeLabel } from "@/components/stock/stock-format";
 import { cn } from "@/lib/utils";
@@ -35,13 +36,6 @@ const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: "full", label: "No Full" },
   { id: "own_only", label: "Só no galpão" },
 ];
-
-const ALERT_TEXT = {
-  deposit_exceeds_own:
-    "O Mercado Livre está anunciando no Depósito Flex/Agência mais do que existe no galpão. Risco de vender sem ter.",
-  negative_own: "Saiu mais do que entrou: o Total no galpão ficou negativo. Falta lançar uma entrada ou fazer um ajuste.",
-  ml_unread: "Não foi possível ler este produto no Mercado Livre na última sincronização.",
-} as const;
 
 function sortValue(row: StockPositionRow, key: SortKey): string | number {
   switch (key) {
@@ -58,61 +52,6 @@ function sortValue(row: StockPositionRow, key: SortKey): string | number {
     case "value":
       return row.stockValue ?? Number.NEGATIVE_INFINITY;
   }
-}
-
-function Kpi({
-  label,
-  value,
-  hint,
-  info,
-  tone,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  /** Explicação do número (ícone de ajuda: passar o mouse ou tocar). */
-  info?: string;
-  tone?: "attention";
-}) {
-  return (
-    <Card
-      className={cn(
-        "rounded-2xl p-4",
-        tone === "attention" && "border-amber-500/30 bg-amber-500/[0.06]",
-      )}
-    >
-      <p className="flex items-center gap-0.5 text-xs font-medium text-[var(--muted-foreground)]">
-        {label}
-        {info ? <PlanningInfoTrigger content={info} label={`O que é ${label}`} className="-my-1 h-6 w-6" /> : null}
-      </p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-[var(--foreground)]">{value}</p>
-      <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">{hint}</p>
-    </Card>
-  );
-}
-
-function AlertIcons({ row }: { row: StockPositionRow }) {
-  const shown = row.alerts.filter((a) => a !== "ml_unread");
-  const unread = row.alerts.includes("ml_unread");
-  if (shown.length === 0 && !unread) return null;
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="inline-flex" onClick={(e) => e.stopPropagation()}>
-          {shown.length > 0 ? (
-            <AlertTriangle className="size-3.5 text-amber-600" aria-label="Alerta" />
-          ) : (
-            <Info className="size-3.5 text-[var(--muted-foreground)]" aria-label="Aviso" />
-          )}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent className="max-w-xs text-xs">
-        {[...shown, ...(unread ? (["ml_unread"] as const) : [])].map((a) => (
-          <p key={a}>{ALERT_TEXT[a]}</p>
-        ))}
-      </TooltipContent>
-    </Tooltip>
-  );
 }
 
 function ListingChips({ row }: { row: StockPositionRow }) {
@@ -219,13 +158,15 @@ export function StockPositionView({
     <TooltipProvider delayDuration={200}>
       <div className="space-y-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Kpi
+          <StockKpiCard
+            tourId="stock-kpi-own"
             label={STOCK_NUMBERS.own.label}
             info={STOCK_NUMBERS.own.hint}
             value={`${formatUnits(totals.own)} un`}
             hint={`${STOCK_NUMBERS.unseparated.label} ${formatUnits(totals.unseparated)} · ${STOCK_NUMBERS.deposit.label} ${formatUnits(totals.deposit)}`}
           />
-          <Kpi
+          <StockKpiCard
+            tourId="stock-kpi-full"
             label="No Full"
             info={STOCK_NUMBERS.full.hint}
             value={`${formatUnits(totals.full)} un`}
@@ -235,7 +176,8 @@ export function StockPositionView({
                 : "tudo à venda"
             }
           />
-          <Kpi
+          <StockKpiCard
+            tourId="stock-kpi-value"
             label="Valor em estoque"
             value={formatMoneyBRL(totals.value)}
             hint={
@@ -244,7 +186,8 @@ export function StockPositionView({
                 : "pelo custo do lote vigente"
             }
           />
-          <Kpi
+          <StockKpiCard
+            tourId="stock-kpi-attention"
             label="Precisa de você"
             value={formatUnits(attention)}
             hint={attention > 0 ? "pendências e alertas abaixo" : "nada pendente"}
@@ -313,7 +256,7 @@ export function StockPositionView({
                 <tr className="[&>th]:pt-3 [&>th]:align-bottom">
                   <SortableTh label="Produto" sortKey="title" sort={sort} onSortChange={onSortChange} align="left" className="pl-4" />
                   <SortableTh
-                    label={STOCK_NUMBERS.unseparated.label}
+                    label={<span data-tour="stock-col-unseparated">{STOCK_NUMBERS.unseparated.label}</span>}
                     sortKey="unseparated"
                     sort={sort}
                     onSortChange={onSortChange}
@@ -321,7 +264,7 @@ export function StockPositionView({
                   />
                   <SortableTh
                     label={
-                      <span className="leading-tight">
+                      <span className="leading-tight" data-tour="stock-col-deposit">
                         Depósito
                         <br />
                         Flex/Agência
@@ -333,7 +276,7 @@ export function StockPositionView({
                     hint={<HeaderHint text={STOCK_NUMBERS.deposit.hint} />}
                   />
                   <SortableTh
-                    label={STOCK_NUMBERS.full.label}
+                    label={<span data-tour="stock-col-full">{STOCK_NUMBERS.full.label}</span>}
                     sortKey="full"
                     sort={sort}
                     onSortChange={onSortChange}
@@ -363,6 +306,7 @@ export function StockPositionView({
                         </tr>
                       ) : null}
                       <tr
+                        data-tour="stock-row"
                         className="cursor-pointer border-b border-[var(--border)] last:border-b-0 hover:bg-[var(--accent)]/40"
                         onClick={() => setSelected(row)}
                       >
@@ -384,7 +328,7 @@ export function StockPositionView({
                                 <span className="truncate font-medium text-[var(--foreground)]" title={row.title}>
                                   {row.title}
                                 </span>
-                                <AlertIcons row={row} />
+                                <StockAlertIcons row={row} />
                                 {row.openReviews > 0 ? (
                                   <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[10px]">pendência</Badge>
                                 ) : null}
@@ -434,6 +378,7 @@ export function StockPositionView({
           {sortedRows.map((row) => (
             <Card
               key={row.stockItemId}
+              data-tour="stock-card"
               role="button"
               tabIndex={0}
               onClick={() => setSelected(row)}
@@ -455,7 +400,7 @@ export function StockPositionView({
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5">
                     <span className="line-clamp-2 text-sm font-medium">{row.title}</span>
-                    <AlertIcons row={row} />
+                    <StockAlertIcons row={row} />
                   </p>
                   <p className="text-xs text-[var(--muted-foreground)]">
                     {row.sku ?? "Sem SKU"} · {row.supplierName}
@@ -463,7 +408,7 @@ export function StockPositionView({
                   <ListingChips row={row} />
                 </div>
               </div>
-              <div className="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
+              <div data-tour="stock-card-numbers" className="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
                 {[
                   [STOCK_NUMBERS.unseparated.label, row.unseparated],
                   [STOCK_NUMBERS.deposit.label, row.deposit],

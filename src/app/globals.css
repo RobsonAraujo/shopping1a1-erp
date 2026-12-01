@@ -29,6 +29,8 @@
   --radius: 0.75rem;
   --surface-muted: #eef0f6;
   --text-muted: #5c6378;
+  /** Escurecimento em volta do destaque do tutorial guiado */
+  --scrim: rgb(15 18 31 / 0.55);
 }
 
 @theme inline {

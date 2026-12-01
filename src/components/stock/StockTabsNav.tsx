@@ -26,6 +26,7 @@ export function StockTabsNav({ active, pendingCount = 0 }: { active: StockTab; p
           <Link
             key={tab.id}
             href={tab.href}
+            data-tour={`stock-tab-${tab.id}`}
             aria-current={selected ? "page" : undefined}
             className={cn(
               "inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",

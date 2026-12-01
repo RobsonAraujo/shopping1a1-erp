@@ -134,7 +134,7 @@ export function StockReviewsPanel({ reviews, items }: { reviews: StockReviewRow[
   }, [reviews]);
   if (sorted.length === 0) return null;
   return (
-    <Card id="pendencias" className="overflow-hidden rounded-2xl">
+    <Card id="pendencias" data-tour="stock-reviews" className="overflow-hidden rounded-2xl">
       <div className="border-b border-[var(--border)] px-4 py-3">
         <h2 className="text-sm font-semibold">
           Precisa de você <span className="text-[var(--muted-foreground)]">· {sorted.length}</span>

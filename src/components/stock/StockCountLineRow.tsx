@@ -55,7 +55,7 @@ export function StockCountLineRow({
           </span>
         ) : null}
       </td>
-      <td className="py-2 pr-3">
+      <td data-tour="count-input" className="py-2 pr-3">
         <FormInput
           ref={registerInput}
           type="number"

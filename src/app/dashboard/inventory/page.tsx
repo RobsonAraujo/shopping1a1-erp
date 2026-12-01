@@ -13,9 +13,11 @@ import { StockPageHeader } from "@/components/stock/StockPageHeader";
 import { StockPositionView } from "@/components/stock/StockPositionView";
 import { StockSyncBar } from "@/components/stock/StockSyncBar";
 import { StockTabsNav } from "@/components/stock/StockTabsNav";
+import { TutorialAutoStart } from "@/components/tutorials/TutorialAutoStart";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { loadOpenStockCounts } from "@/lib/stock/stock-counts";
+import { loadSeenTutorialVersion } from "@/lib/tutorials/tutorial-views-data";
 import {
   loadOpenStockReviews,
   loadStockOverview,
@@ -47,17 +49,19 @@ function PositionSkeleton() {
   );
 }
 
-async function PositionSection({ organizationId }: { organizationId: string }) {
+async function PositionSection({ organizationId, mlUserId }: { organizationId: string; mlUserId: number }) {
   let data: [
     Awaited<ReturnType<typeof loadStockOverview>>,
     Awaited<ReturnType<typeof loadOpenStockReviews>>,
     Awaited<ReturnType<typeof loadOpenStockCounts>>,
+    number | null,
   ];
   try {
     data = await Promise.all([
       loadStockOverview(organizationId),
       loadOpenStockReviews(organizationId),
       loadOpenStockCounts(organizationId),
+      loadSeenTutorialVersion(organizationId, mlUserId, "estoque-posicao"),
     ]);
   } catch (e) {
     const msg = publicPageLoadMessage(
@@ -67,7 +71,7 @@ async function PositionSection({ organizationId }: { organizationId: string }) {
     );
     return <UserFeedback title="Não foi possível carregar o estoque">{msg}</UserFeedback>;
   }
-  const [overview, reviews, openCounts] = data;
+  const [overview, reviews, openCounts, seenTourVersion] = data;
   if (!overview) return null;
   const exitItems = overview.rows.map((r) => ({
     stockItemId: r.stockItemId,
@@ -81,8 +85,10 @@ async function PositionSection({ organizationId }: { organizationId: string }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <StockSyncBar {...overview.sync} />
         <div className="flex flex-wrap gap-2">
-          <StockExitButton items={exitItems} />
-          <Button asChild>
+          <div data-tour="stock-exit-button">
+            <StockExitButton items={exitItems} />
+          </div>
+          <Button asChild data-tour="stock-entry-button">
             <Link href="/dashboard/inventory/entradas?nova=1">
               <Plus aria-hidden />
               Registrar entrada
@@ -91,6 +97,10 @@ async function PositionSection({ organizationId }: { organizationId: string }) {
         </div>
       </div>
       <StockPositionView rows={overview.rows} reviews={reviews} />
+      {/* O tour começa com a tela já carregada (as âncoras existem). */}
+      <Suspense fallback={null}>
+        <TutorialAutoStart tutorialKey="estoque-posicao" seenVersion={seenTourVersion} />
+      </Suspense>
     </div>
   );
 }
@@ -120,7 +130,7 @@ export default async function InventoryPage() {
       <StockPageHeader subtitle="Galpão (Depósito Flex/Agência e não separado) e Full de cada produto. As vendas e o que chega ao Full baixam sozinhos; você registra as entradas de mercadoria." />
       <StockTabsNav active="posicao" pendingCount={reviews.length} />
       <Suspense fallback={<PositionSkeleton />}>
-        <PositionSection organizationId={organizationId} />
+        <PositionSection organizationId={organizationId} mlUserId={orgContext.mlUserId} />
       </Suspense>
     </div>
   );

@@ -7,6 +7,7 @@ import { MobileDashboardMenu } from "@/components/shared/MobileDashboardMenu";
 import { AccountBlockedNotice } from "@/components/shared/AccountBlockedNotice";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { StockBackgroundSync } from "@/components/stock/StockBackgroundSync";
+import { TutorialHost } from "@/components/tutorials/TutorialHost";
 
 export default async function DashboardLayout({
   children,
@@ -55,6 +56,8 @@ export default async function DashboardLayout({
             {children}
             {/* Estoque sem cron: lê as vendas novas em segundo plano enquanto alguém usa o ERP. */}
             <StockBackgroundSync />
+            {/* Tutorial guiado: as páginas e o "Fazer o tour" começam; o host mostra. */}
+            <TutorialHost />
           </>
         ) : orgContext.status === "blocked" ? (
           <AccountBlockedNotice organization={orgContext.organization} />

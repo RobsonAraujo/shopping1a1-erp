@@ -42,8 +42,34 @@ model Organization {
   mlSellers        OrganizationMlSeller[]
   dashboardLayout  DashboardLayout?
   kanbanBoardNotes KanbanBoardNote[]
+  tutorialViews    TutorialView[]
 
   @@map("organizations")
+}
+
+enum TutorialOutcome {
+  /// Foi até o fim e escolheu "Pode sumir".
+  completed
+  /// Pulou e escolheu "Pode sumir".
+  skipped
+}
+
+/// Tutorial guiado já visto por um login (conta do ML). Aparece sozinho uma
+/// vez por versão; subir a versão do tutorial (mudança grande) mostra de novo.
+/// "Mostrar de novo na próxima vez" não grava nada. Ver
+/// `src/lib/tutorials/README.md`.
+model TutorialView {
+  organizationId String          @map("organization_id")
+  mlUserId       BigInt          @map("ml_user_id")
+  tutorialKey    String          @map("tutorial_key")
+  version        Int
+  outcome        TutorialOutcome
+  seenAt         DateTime        @default(now()) @map("seen_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, mlUserId, tutorialKey, version])
+  @@map("tutorial_views")
 }
 
 /// Pessoa com acesso ao ERP. Hoje só existe 1 User por Organization (o dono,
