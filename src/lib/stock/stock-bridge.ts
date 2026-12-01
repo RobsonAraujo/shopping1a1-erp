@@ -8,10 +8,11 @@ import { prisma } from "@/lib/db/db";
  * - **Organização sem estoque automático:** nada muda (galpão digitado em
  *   `WarehouseStock.quantity`).
  * - **Com estoque automático**, o "galpão" de cada anúncio passa a ser:
- *   - anúncio Full (o ML mostra só o Full): o Em casa inteiro (galpão + depósito);
- *   - anúncio fora do Full (o ML já mostra o depósito): Em casa − depósito, ou
- *     seja, o Galpão de verdade (nunca negativo).
- *   Assim `ML + galpão` dá Em casa + Full disponível nos dois casos, sem
+ *   - anúncio Full (o ML mostra só o Full): o Total no galpão inteiro
+ *     (Depósito Flex/Agência + não separado);
+ *   - anúncio fora do Full (o ML já mostra o depósito): Total no galpão −
+ *     depósito, ou seja, o Não separado (nunca negativo).
+ *   Assim `ML + galpão` dá Total no galpão + Full disponível nos dois casos, sem
  *   contar o depósito duas vezes — o erro do galpão digitado, que já incluía o
  *   depósito e somava com ele.
  * - **Opções de venda do mesmo item:** só o anúncio principal recebe o saldo;
@@ -91,7 +92,7 @@ export async function automaticWarehouseQtyByListing(
 }
 
 /**
- * Anúncios principais de itens com saldo Em casa (para manter no Kanban/Compras
+ * Anúncios principais de itens com saldo no galpão (para manter no Kanban/Compras
  * um anúncio encerrado que ainda tem estoque). Vazio sem estoque automático.
  */
 export async function listingIdsWithOwnStock(organizationId: string): Promise<string[]> {

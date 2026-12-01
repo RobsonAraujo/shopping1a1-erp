@@ -13,7 +13,7 @@ import {
  * - **Idempotente:** a chave única (org, origem, id da origem, linha, item,
  *   tipo) faz um pedido lido duas vezes não baixar duas vezes.
  *   `createManyAndReturn({ skipDuplicates })` devolve só as linhas criadas.
- * - **Saldo recalculado, não incrementado:** depois de gravar, o Em casa de
+ * - **Saldo recalculado, não incrementado:** depois de gravar, o Total no galpão de
  *   cada item tocado é recalculado como a soma das movimentações `own`. Um
  *   saldo errado se corrige sozinho na próxima escrita.
  * - **Trava por organização** (`pg_advisory_xact_lock`): o cron e o
@@ -64,7 +64,7 @@ export async function lockOrganizationLedger(tx: TransactionClient, organization
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`stock-ledger:${organizationId}`}))`;
 }
 
-/** Recalcula o Em casa dos itens a partir das movimentações `own`. */
+/** Recalcula o Total no galpão dos itens a partir das movimentações `own`. */
 export async function recomputeOwnBalances(
   tx: TransactionClient,
   organizationId: string,

@@ -2,16 +2,18 @@
  * Os números de um item de estoque — lógica pura, uma fonte só para a tela,
  * o Compras, o Kanban e o fechamento mensal.
  *
- * - **Em casa** (`own`): livro do ERP (entradas − vendas de casa − envios ao
- *   Full ± ajustes).
- * - **Depósito**: o que o ML mostra como estoque no depósito do vendedor
- *   (`seller_warehouse`). O ML desconta sozinho a cada venda de casa.
- * - **Galpão** = Em casa − Depósito: o que ainda não foi separado para venda.
- *   Ninguém lança; sai da conta.
+ * - **Total no galpão** (`own`, o local `own` do livro): tudo que está
+ *   fisicamente com o vendedor (entradas − vendas que saem do galpão − envios
+ *   ao Full ± ajustes).
+ * - **Depósito Flex/Agência** (`deposit`): o que o ML mostra como estoque no
+ *   depósito do vendedor (`seller_warehouse`), vendido por Flex, Agência e
+ *   Coleta. O ML desconta sozinho a cada venda que sai do galpão.
+ * - **Não separado** (`unseparated`) = Total no galpão − Depósito Flex/Agência:
+ *   o que ainda não foi separado para o depósito. Ninguém lança; sai da conta.
  * - **Full**: à venda + o que ainda não está à venda (em transferência entre
  *   centros do ML, retirada, sem cobertura fiscal…). Tudo isso já está com o
  *   ML. O perdido fica fora.
- * - **Total** = Em casa + Full.
+ * - **Total** = Total no galpão + Full.
  *
  * Leitura do ML que falhou ou nunca aconteceu vira `null` (a tela mostra
  * "—"), nunca 0 — um 0 falso esconderia estoque.
@@ -35,7 +37,7 @@ export type MlPositionInput = {
 export type FullBreakdownPart = { status: string; quantity: number };
 
 export type StockAlert =
-  /** O ML anuncia no depósito mais do que existe em casa: risco de vender sem ter. */
+  /** O ML anuncia no depósito mais do que existe no galpão: risco de vender sem ter. */
   | "deposit_exceeds_own"
   /** Saiu mais do que entrou: falta lançar entrada ou fazer inventário. */
   | "negative_own"
@@ -43,10 +45,12 @@ export type StockAlert =
   | "ml_unread";
 
 export type StockPosition = {
+  /** Total no galpão. */
   own: number;
+  /** Depósito Flex/Agência (lido do ML). */
   deposit: number | null;
-  /** Em casa − Depósito. Negativo quando o depósito do ML passa do Em casa. */
-  warehouse: number | null;
+  /** Não separado = Total no galpão − depósito. Negativo quando o depósito do ML passa do Total no galpão. */
+  unseparated: number | null;
   fullAvailable: number | null;
   /** Tudo que está no Full e não está à venda (em transferência, retirada, sem cobertura fiscal…). */
   fullUnavailable: number | null;
@@ -86,7 +90,7 @@ export function computeStockPosition(input: {
   return {
     own: ownQty,
     deposit,
-    warehouse: deposit == null ? null : ownQty - deposit,
+    unseparated: deposit == null ? null : ownQty - deposit,
     fullAvailable,
     fullUnavailable,
     fullBreakdown,

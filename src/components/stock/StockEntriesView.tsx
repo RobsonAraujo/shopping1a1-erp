@@ -181,7 +181,7 @@ export function StockEntriesView({
           <AlertDialogHeader>
             <AlertDialogTitle>Estornar esta entrada?</AlertDialogTitle>
             <AlertDialogDescription>
-              As {formatUnits(reversing?.units ?? 0)} un saem do estoque Em casa e os lotes desta entrada deixam de
+              As {formatUnits(reversing?.units ?? 0)} un saem do Total no galpão e os lotes desta entrada deixam de
               contar. Fica registrado no extrato.
             </AlertDialogDescription>
           </AlertDialogHeader>

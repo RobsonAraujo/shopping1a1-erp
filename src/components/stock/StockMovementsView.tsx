@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { FormSelect } from "@/components/ui/form-select";
+import { STOCK_LOCATION_LABEL, STOCK_NUMBERS } from "@/lib/stock/stock-labels";
 import type { StockMovementRow } from "@/lib/stock/stock-page-data";
 import { MOVEMENT_GROUPS, type MovementGroup } from "@/lib/stock/stock-movement-groups";
 import { formatDateTime, formatSignedUnits } from "@/components/stock/stock-format";
@@ -53,7 +54,7 @@ export function StockMovementsView({
           SKU: m.itemSku ?? "",
           Tipo: m.typeLabel,
           Canal: m.channelLabel ?? "",
-          Local: m.location === "full" ? "Full" : "Em casa",
+          Local: STOCK_LOCATION_LABEL[m.location],
           Quantidade: m.quantity,
           Anúncio: m.listingMlItemId ?? "",
           Origem: m.sourceId,
@@ -100,9 +101,9 @@ export function StockMovementsView({
           value={filters.location || "all"}
           onValueChange={(v) => setParam({ location: v === "all" ? null : v })}
           options={[
-            { value: "all", label: "Em casa e Full" },
-            { value: "own", label: "Em casa" },
-            { value: "full", label: "Full" },
+            { value: "all", label: `${STOCK_LOCATION_LABEL.own} e ${STOCK_LOCATION_LABEL.full}` },
+            { value: "own", label: STOCK_LOCATION_LABEL.own },
+            { value: "full", label: STOCK_LOCATION_LABEL.full },
           ]}
           className="lg:w-44"
         />
@@ -186,7 +187,10 @@ export function StockMovementsView({
         </div>
       </Card>
       <div className="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-        <span>Vendas do Full aparecem em cinza: o Full é controlado pelo Mercado Livre e não mexe no Em casa.</span>
+        <span>
+          Vendas do Full aparecem em cinza: o Full é controlado pelo Mercado Livre e não mexe no{" "}
+          {STOCK_NUMBERS.own.label}.
+        </span>
         {moreHref ? (
           <Link href={moreHref} className="font-medium text-[var(--primary)] underline-offset-2 hover:underline">
             Mais antigas

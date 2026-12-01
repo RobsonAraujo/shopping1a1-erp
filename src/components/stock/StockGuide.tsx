@@ -24,6 +24,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { STOCK_NUMBERS } from "@/lib/stock/stock-labels";
 
 /**
  * "Como funciona o estoque": ícone discreto no topo das telas do Estoque que
@@ -155,12 +156,12 @@ function SummaryColumn({ icon: ColumnIcon, title, items }: { icon: Icon; title: 
 }
 
 const NUMBERS = [
-  { name: "Em casa", body: "Tudo que está com vocês: galpão + depósito. É o livro do ERP, que só muda com entradas, vendas, saídas e ajustes." },
-  { name: "Depósito", body: "O \"estoque no depósito\" que o Mercado Livre mostra: o que está separado para vender fora do Full. Vem do ML." },
-  { name: "Galpão", body: "O que ainda não foi separado: Em casa − Depósito. Ninguém digita, é conta." },
-  { name: "Full", body: "Tudo que está com o Mercado Livre nos centros dele: o que está à venda e o que ainda não está (em transferência, retirada, sem cobertura fiscal…). Perdidas pelo ML ficam fora. Vem do ML." },
-  { name: "Total", body: "Em casa + Full." },
-] as const;
+  STOCK_NUMBERS.own,
+  STOCK_NUMBERS.deposit,
+  STOCK_NUMBERS.unseparated,
+  STOCK_NUMBERS.full,
+  STOCK_NUMBERS.total,
+].map((n) => ({ name: n.label, body: n.hint }));
 
 function StockGuideContent() {
   return (
@@ -172,7 +173,7 @@ function StockGuideContent() {
           items={[
             "Baixa toda venda, de todos os canais.",
             "Devolve ao estoque a venda cancelada antes do envio.",
-            "Lê o Depósito e o Full no Mercado Livre.",
+            "Lê o Depósito Flex/Agência e o Full no Mercado Livre.",
             "Troca o custo quando o lote antigo acaba e registra o nivelamento no DRE.",
             "Traz os anúncios novos.",
           ]}
@@ -194,7 +195,7 @@ function StockGuideContent() {
           items={[
             "Lançar venda ou cancelamento.",
             "Lançar o que chega no Full.",
-            "Digitar o galpão.",
+            "Digitar o não separado.",
             "Calcular custo médio ou nivelamento.",
           ]}
         />
@@ -203,14 +204,15 @@ function StockGuideContent() {
       <Section icon={Warehouse} title="Os números de cada produto">
         <dl className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
           {NUMBERS.map((n) => (
-            <div key={n.name} className="grid gap-1 px-3.5 py-2.5 sm:grid-cols-[96px_minmax(0,1fr)] sm:gap-3">
+            <div key={n.name} className="grid gap-1 px-3.5 py-2.5 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-3">
               <dt className="font-medium text-[var(--foreground)]">{n.name}</dt>
               <dd>{n.body}</dd>
             </div>
           ))}
         </dl>
         <p>
-          Separou mercadoria para vender? Atualize o depósito no Mercado Livre, como hoje: o Galpão se ajusta sozinho.
+          Separou mercadoria para vender por Flex ou Agência? Atualize o depósito no Mercado Livre, como hoje: o Não
+          separado se ajusta sozinho.
           Leitura do ML que falhou aparece como &quot;—&quot;, nunca como 0.
         </p>
       </Section>
@@ -220,8 +222,8 @@ function StockGuideContent() {
           items={[
             <>
               <Strong>Toda venda baixa sozinha:</Strong> Full, Flex, Coleta, Agência, Envios Agora e B2B. O pedido do ML
-              diz de onde a unidade saiu. Venda que saiu de casa baixa o Em casa (o depósito cai junto, no ML, e o Galpão
-              não muda). Venda que saiu do Full não mexe no Em casa: o Full cai no ML.
+              diz de onde a unidade saiu. Venda que saiu do galpão baixa o Total no galpão (o depósito cai junto, no ML,
+              e o Não separado não muda). Venda que saiu do Full não mexe no galpão: o Full cai no ML.
             </>,
             <>
               <Strong>Kits</Strong> baixam os produtos que os compõem. As <Strong>opções de venda</Strong> (Clássico,
@@ -253,14 +255,14 @@ function StockGuideContent() {
           items={[
             <>
               Mandou mercadoria para o Full? Use <Strong>Registrar saída</Strong> (o motivo já vem &quot;Envio ao
-              Full&quot;): escolha os produtos e a quantidade. Sai do Em casa na hora.
+              Full&quot;): escolha os produtos e a quantidade. Sai do galpão na hora.
             </>,
             <>
               No Full, a mercadoria aparece sozinha quando o Mercado Livre recebe, primeiro como &quot;em
               transferência&quot;. Durante a viagem, o Total fica temporariamente menor.
             </>,
             <>
-              Retirada do Full chegou em casa? Abra o produto e use <Strong>Voltou do Full</Strong>.
+              Retirada do Full chegou no galpão? Abra o produto e use <Strong>Voltou do Full</Strong>.
             </>,
             <>Envio ao Full e volta do Full só mudam a mercadoria de lugar: não mexem no custo.</>,
           ]}
@@ -340,11 +342,13 @@ function StockGuideContent() {
         <Bullets
           items={[
             <>
-              <Strong>Depósito maior que o Em casa:</Strong> o ML está anunciando mais do que vocês têm. Em geral
+              <Strong>Depósito Flex/Agência maior que o Total no galpão:</Strong> o ML está anunciando mais do que
+              vocês têm. Em geral
               faltou registrar uma entrada.
             </>,
             <>
-              <Strong>Saiu mais do que entrou:</Strong> o Em casa ficou negativo. Registre a entrada que faltou, ou
+              <Strong>Saiu mais do que entrou:</Strong> o Total no galpão ficou negativo. Registre a entrada que
+              faltou, ou
               ajuste. O inventário também corrige.
             </>,
           ]}

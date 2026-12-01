@@ -27,7 +27,7 @@ export type StockSyncBarProps = {
  * "Vendas atualizadas há X" + sincronizar. Quem sincroniza sozinho é o
  * `StockBackgroundSync` (no layout, enquanto alguém usa o ERP); aqui só
  * mostramos o andamento dele e os botões: "Sincronizar agora" (vendas +
- * depósito/Full se a última leitura completa passou de 2 h) e "Reler tudo no
+ * Depósito Flex/Agência e Full se a última leitura completa passou de 2 h) e "Reler tudo no
  * ML", com tela de bloqueio e progresso.
  */
 export function StockSyncBar(props: StockSyncBarProps) {
@@ -92,10 +92,11 @@ export function StockSyncBar(props: StockSyncBarProps) {
           </TooltipTrigger>
           <TooltipContent className="max-w-xs text-xs">
             <p>Vendas: {formatDateTime(props.lastOrdersSyncAt)}</p>
-            <p>Depósito e Full (todos os produtos): {formatDateTime(props.lastPositionsSyncAt)}</p>
+            <p>Depósito Flex/Agência e Full (todos os produtos): {formatDateTime(props.lastPositionsSyncAt)}</p>
             <p className="mt-1 text-[var(--muted-foreground)]">
               Sem cron: enquanto alguém usa o ERP, as vendas novas são lidas em segundo plano (no máximo a cada 10
-              min). O depósito e o Full de todos os produtos são relidos ao abrir o Estoque, no máximo a cada 2 horas.
+              min). O Depósito Flex/Agência e o Full de todos os produtos são relidos ao abrir o Estoque, no máximo a
+              cada 2 horas.
             </p>
             {props.lastError ? <p className="mt-1 text-amber-700">{props.lastError}</p> : null}
           </TooltipContent>

@@ -1046,7 +1046,7 @@ export async function fetchOperationalListingIds(
       where: { organizationId },
       select: { mlItemId: true },
     }),
-    // Estoque automático: anúncio encerrado com saldo Em casa continua operacional.
+    // Estoque automático: anúncio encerrado com saldo no galpão continua operacional.
     listingIdsWithOwnStock(organizationId),
   ]);
   const warehouseIds = warehouseRows.map((row) => row.mlItemId);

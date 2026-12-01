@@ -303,7 +303,7 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
                             </span>
                           </TooltipTrigger>
                           <TooltipContent className="max-w-xs text-xs">
-                            Saíram {formatUnits(l.salesAfterReference)} un de casa depois da impressão. Se elas foram
+                            Saíram {formatUnits(l.salesAfterReference)} un do galpão depois da impressão. Se elas foram
                             separadas antes da contagem, some-as ao contado: o ERP já baixou essas vendas.
                           </TooltipContent>
                         </Tooltip>

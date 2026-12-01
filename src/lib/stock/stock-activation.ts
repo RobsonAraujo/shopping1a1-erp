@@ -12,7 +12,7 @@ import { refreshStockPositions, type PositionsProgress } from "@/lib/stock/stock
  *
  * 1. **Preparar** (demorado, lê o ML): cria os itens de estoque a partir dos
  *    anúncios (1 por UP) e lê o depósito e o Full de cada um.
- * 2. **Ativar** (uma transação): grava o saldo inicial Em casa de cada item
+ * 2. **Ativar** (uma transação): grava o saldo inicial do Total no galpão de cada item
  *    (`openingOwnFor`: galpão digitado ou depósito do ML, o maior), o lote de
  *    abertura ao custo atual do cadastro e a data de ativação. Vendas
  *    anteriores a ela não contam: já estão no saldo inicial. O primeiro

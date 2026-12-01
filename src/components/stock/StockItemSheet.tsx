@@ -20,7 +20,9 @@ import {
 import { readApiError } from "@/lib/api/api-client-error";
 import { EXIT_REASON_OPTIONS } from "@/lib/stock/stock-exit";
 import { formatMoneyBRLOrDash } from "@/lib/format-money";
+import { STOCK_NUMBERS } from "@/lib/stock/stock-labels";
 import type { StockItemDetail, StockPositionRow } from "@/lib/stock/stock-page-data";
+import { StockStat } from "@/components/stock/StockStat";
 import {
   formatAgo,
   formatDate,
@@ -35,16 +37,6 @@ import {
 const LOT_STATUS_LABEL = { active: "Vigente", queued: "Na fila", depleted: "Esgotado" } as const;
 
 type Mode = "view" | "adjust" | "out" | "return" | "lead";
-
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="rounded-lg bg-[var(--muted)]/30 p-3">
-      <p className="text-xs text-[var(--muted-foreground)]">{label}</p>
-      <p className="text-lg font-semibold tabular-nums text-[var(--foreground)]">{value}</p>
-      {hint ? <p className="text-[11px] text-[var(--muted-foreground)]">{hint}</p> : null}
-    </div>
-  );
-}
 
 /**
  * Gaveta do produto: saldos, lotes de custo, extrato e ações (ajuste, saída —
@@ -191,13 +183,29 @@ export function StockItemSheet({
             <SheetBody className="space-y-5">
               <section>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <Stat label="Em casa" value={formatUnits(row.own)} hint="galpão + depósito" />
-                  <Stat label="Galpão" value={formatUnits(row.warehouse)} hint="não separado" />
-                  <Stat label="Depósito (ML)" value={formatUnits(row.deposit)} hint="separado p/ venda" />
-                  <Stat
-                    label="Full"
+                  <StockStat
+                    label={STOCK_NUMBERS.own.label}
+                    value={formatUnits(row.own)}
+                    hint="depósito + não separado"
+                    info={STOCK_NUMBERS.own.hint}
+                  />
+                  <StockStat
+                    label={STOCK_NUMBERS.unseparated.label}
+                    value={formatUnits(row.unseparated)}
+                    hint="falta separar"
+                    info={STOCK_NUMBERS.unseparated.hint}
+                  />
+                  <StockStat
+                    label={STOCK_NUMBERS.deposit.label}
+                    value={formatUnits(row.deposit)}
+                    hint="lido do ML"
+                    info={STOCK_NUMBERS.deposit.hint}
+                  />
+                  <StockStat
+                    label={STOCK_NUMBERS.full.label}
                     value={formatUnits(row.fullTotal)}
                     hint={row.fullUnavailable ? `${formatUnits(row.fullAvailable)} à venda` : "à venda"}
+                    info={STOCK_NUMBERS.full.hint}
                   />
                 </div>
                 {fullParts.unavailable.length > 0 || fullParts.lost > 0 ? (
@@ -214,7 +222,7 @@ export function StockItemSheet({
                   </div>
                 ) : null}
                 <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-                  Depósito e Full lidos do Mercado Livre {formatAgo(row.mlReadAt)}.
+                  {STOCK_NUMBERS.deposit.label} e Full lidos do Mercado Livre {formatAgo(row.mlReadAt)}.
                 </p>
               </section>
 
@@ -288,7 +296,7 @@ export function StockItemSheet({
                     <>
                       <p className="text-sm font-medium">
                         {mode === "adjust"
-                          ? "Ajustar o saldo Em casa"
+                          ? `Ajustar o ${STOCK_NUMBERS.own.label}`
                           : mode === "return"
                             ? "Voltou do Full"
                             : "Registrar saída"}
@@ -339,9 +347,9 @@ export function StockItemSheet({
                       />
                       <p className="text-xs text-[var(--muted-foreground)]">
                         {mode === "out" && reason === "envio_full"
-                          ? "Sai do Em casa agora. No Full, aparece sozinho quando o Mercado Livre receber."
+                          ? "Sai do galpão agora. No Full, aparece sozinho quando o Mercado Livre receber."
                           : mode === "return"
-                            ? "Mercadoria que voltou do Full para casa: soma ao Em casa sem mexer no custo. Serve também para desfazer um envio lançado por engano."
+                            ? "Mercadoria que voltou do Full para o galpão: soma ao Total no galpão sem mexer no custo. Serve também para desfazer um envio lançado por engano."
                             : "Vira uma movimentação no extrato, com data e motivo. Para entrada de compra, use \"Registrar entrada\"."}
                       </p>
                     </>

@@ -67,5 +67,5 @@ export function stockProgressMessage(progress: StockStreamProgress | null): stri
   if (progress.phase === "listings") return "Lendo seus anúncios no Mercado Livre…";
   if (progress.phase === "orders") return "Lendo as vendas novas…";
   if (progress.phase === "saving") return "Gravando o saldo inicial de cada produto…";
-  return "Lendo depósito e Full de cada produto no Mercado Livre…";
+  return "Lendo o Depósito Flex/Agência e o Full de cada produto no Mercado Livre…";
 }

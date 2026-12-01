@@ -10,7 +10,7 @@ import type { OrderSearchOrder } from "@/lib/mercadolibre/types";
  *   - Local `own` quando a unidade saiu do depósito do vendedor: o
  *     `order_items[].stock.node_id` é um dos nós do vendedor.
  *   - Local `full` quando saiu de um centro do ML. A venda Full não mexe no
- *     Em casa; existe para auditoria e para o custo por lote.
+ *     Total no galpão; existe para auditoria e para o custo por lote.
  * - Cancelado (`cancelled`, `invalid`) → estorno da venda, se o envio não
  *   saiu. Se já saiu, a venda de casa vira "devolução a conferir"; a do
  *   Full é problema do ML.

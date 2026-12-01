@@ -1295,10 +1295,11 @@ model DreReconciliationEntry {
 
 // ─── Estoque automático ────────────────────────────────────────────────────
 //
-// Livro de estoque: o saldo "Em casa" (galpão + depósito) é a soma de
-// movimentações imutáveis (`StockMovement`); corrigir é lançar um ajuste,
-// nunca sobrescrever. O depósito e o Full são lidos do Mercado Livre
-// (`StockItemMlPosition`); o Galpão é a conta Em casa − Depósito. Ver
+// Livro de estoque: o "Total no galpão" (Depósito Flex/Agência + não
+// separado) é a soma de movimentações imutáveis (`StockMovement`); corrigir é
+// lançar um ajuste, nunca sobrescrever. O depósito e o Full são lidos do
+// Mercado Livre (`StockItemMlPosition`); o Não separado é a conta Total no
+// galpão − Depósito. Ver
 // `src/lib/stock/README.md`.
 
 enum StockMovementType {
@@ -1327,7 +1328,7 @@ enum StockMovementType {
 }
 
 enum StockLocation {
-  /// Em casa: galpão + depósito (o livro do ERP).
+  /// Total no galpão: Depósito Flex/Agência + não separado (o livro do ERP).
   own
   /// Full: o ML é dono do saldo; a movimentação só existe para auditoria e custo.
   full
@@ -1474,7 +1475,7 @@ model StockMovement {
   @@map("stock_movements")
 }
 
-/// Saldo Em casa materializado (soma das movimentações `own`), gravado na
+/// Total no galpão materializado (soma das movimentações `own`), gravado na
 /// mesma transação de cada movimentação.
 model StockBalance {
   stockItemId    String   @id @map("stock_item_id")
@@ -1632,7 +1633,7 @@ enum StockCountStatus {
 }
 
 /// Inventário (conferência física). A hora de referência é a da criação: o
-/// ajuste de cada produto é contado − (Em casa + a enviar naquela hora),
+/// ajuste de cada produto é contado − (Total no galpão + a enviar naquela hora),
 /// aplicado sobre o saldo de agora, então as vendas depois da contagem não se
 /// perdem.
 model StockCount {
@@ -1667,7 +1668,7 @@ model StockCountLine {
   title              String
   sku                String?
   supplierName       String   @map("supplier_name")
-  /// Em casa na hora de referência.
+  /// Total no galpão na hora de referência.
   expectedOwnQty     Int      @map("expected_own_qty")
   /// Vendido de casa e ainda não despachado: continua na prateleira.
   pendingShipmentQty Int      @default(0) @map("pending_shipment_qty")

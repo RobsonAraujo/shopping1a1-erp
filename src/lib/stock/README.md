@@ -8,18 +8,21 @@ O ícone ao lado do título "Estoque" abre o guia "Como funciona o estoque" (`St
 
 ## Os números de um produto
 
-| Número | O que é | De onde vem |
+| Número (no código) | O que é | De onde vem |
 |---|---|---|
-| **Em casa** | galpão + depósito | o livro: soma das `StockMovement` com `location = own` (`StockBalance`) |
-| **Depósito** | o "estoque no depósito" do ML, ou seja, o que está separado para vender fora do Full | ML: `seller_warehouse` em `GET /user-products/{UP}/stock` |
-| **Galpão** | o que ainda não foi separado | conta: Em casa − Depósito. Ninguém lança. |
+| **Total no galpão** (`own`) | tudo que está fisicamente com o vendedor: Depósito Flex/Agência + não separado | o livro: soma das `StockMovement` com `location = own` (`StockBalance`) |
+| **Depósito Flex/Agência** (`deposit`) | o "estoque no depósito" do ML, ou seja, o que está separado para vender por Flex, Agência e Coleta | ML: `seller_warehouse` em `GET /user-products/{UP}/stock` |
+| **Não separado** (`unseparated`) | o que ainda não foi separado para o depósito | conta: Total no galpão − Depósito Flex/Agência. Ninguém lança. |
 | **Full** | tudo que está com o ML, menos o perdido | ML: `GET /inventories/{id}/stock/fulfillment` |
-| **Total** | Em casa + Full | conta |
+| **Total** | Total no galpão + Full | conta |
+
+- Os nomes e as explicações que as telas mostram ficam em `stock-labels.ts` (uma fonte só para Posição, gaveta, guia, extrato e inventário).
+- Antes de dez/2026 a tela chamava o Total no galpão de "Em casa", o Não separado de "Galpão" e o depósito de "Depósito".
 
 - Leitura do ML que falhou vira `null`, e a tela mostra "—", nunca 0 (`stock-position.ts`).
 - **Full fora da venda:** a tela nomeia cada parte pelo status do ML (`not_available_detail`, guardado em `StockItemMlPosition.fullUnavailableDetail`): em transferência (`transfer`), retirada (`withdrawal`), sem cobertura fiscal (`noFiscalCoverage`), processo interno… O perdido (`lost`) aparece à parte e fica fora do total.
   - Só `transfer` é "em transferência". Antes a tela chamava tudo que estava fora da venda de "em transferência" (um anúncio mostrou 44 quando o ML tinha 19).
-- Separar mercadoria para venda continua sendo feito no ML: o Galpão cai sozinho.
+- Separar mercadoria para venda continua sendo feito no ML: o Não separado cai sozinho.
 
 ## Identidade: item de estoque = `user_product_id`
 
@@ -53,7 +56,7 @@ Passos de cada rodada:
 
 Cada evento vira o seguinte:
 
-| Evento | Em casa | Lote |
+| Evento | Total no galpão | Lote |
 |---|---|---|
 | Venda paga, saiu de casa | −qtd | consome |
 | Venda paga, saiu do Full | — (o ML cuida) | consome |
@@ -88,16 +91,16 @@ Foi construído e removido, a pedido do usuário: precisava de cron e era compli
 
 ## Inventário (`stock-counts.ts`)
 
-- **Criar** congela a hora de referência, o Em casa e o "a enviar" (vendido de casa, ainda não despachado: está na prateleira).
+- **Criar** congela a hora de referência, o Total no galpão e o "a enviar" (vendido do galpão, ainda não despachado: está na prateleira).
 - **Folha em PDF** (`stock-count-pdf.ts`): pode ser cega. A diferença não vai no papel.
-- **Aprovar** lança cada ajuste: contado − (Em casa + a enviar na referência), aplicado sobre o saldo atual (`countLineAdjustment`). O que não foi contado (em branco) não ajusta.
+- **Aprovar** lança cada ajuste: contado − (Total no galpão + a enviar na referência), aplicado sobre o saldo atual (`countLineAdjustment`). O que não foi contado (em branco) não ajusta.
 
 ## Ponte com os módulos por anúncio (`stock-bridge.ts`)
 
 Compras, Kanban, detalhe do item e fechamento mensal usam `total = estoque do anúncio no ML + galpão`. Com o estoque ativado, o "galpão" de cada anúncio passa a sair do livro:
 
-- anúncio Full: Em casa inteiro;
-- anúncio fora do Full: Em casa − depósito;
+- anúncio Full: o Total no galpão inteiro;
+- anúncio fora do Full: o Não separado (Total no galpão − depósito);
 - só o anúncio principal do item recebe (as outras opções ficam com 0).
 
 Isso acaba com a contagem em dobro do galpão digitado, que já incluía o depósito. Organização sem ativação segue como antes.
@@ -107,11 +110,11 @@ Isso acaba com a contagem em dobro do galpão digitado, que já incluía o depó
 Não tem tela nem perguntas. Na primeira visita ao Estoque, a própria página ativa: `StockAutoActivation` chama `POST /api/stock/activation` (SSE), com a tela de bloqueio e o progresso.
 
 1. **Preparar:** cria os itens a partir dos anúncios e lê o depósito e o Full no ML.
-2. **Ativar** (uma transação): grava o saldo inicial Em casa, os lotes de abertura ao custo do cadastro e a data de corte. Vendas anteriores não contam.
+2. **Ativar** (uma transação): grava o saldo inicial do Total no galpão, os lotes de abertura ao custo do cadastro e a data de corte. Vendas anteriores não contam.
 
 Regras:
 
-- **Saldo inicial** (`stock-opening.ts`, puro): o maior entre o galpão digitado (que já incluía o depósito) e o depósito do ML. Nenhum produto começa com Galpão negativo.
+- **Saldo inicial** (`stock-opening.ts`, puro): o maior entre o galpão digitado (que já incluía o depósito) e o depósito do ML. Nenhum produto começa com Não separado negativo.
   - A nota da movimentação de abertura diz de onde veio o número. Começa com "Confira:" quando o galpão estava digitado em mais de uma opção de venda ou era menor que o depósito.
   - O primeiro inventário confirma o saldo inicial (o guia "Como funciona o estoque" explica).
 - **Sincronização:** começa "fresca", porque quem ativou acabou de ler tudo e o segundo plano não relê o ML logo em seguida.
@@ -126,7 +129,7 @@ Todas as tabelas são tenant-scoped (`TENANT_SCOPED_MODELS`), inclusive `StockSy
 
 - **Org com mais de um seller:** a leitura do ML usa o token de quem está usando o ERP.
   - Os anúncios de outro seller da mesma org ficam com "—" até alguém daquele seller usar o ERP (ou o fechamento mensal rodar).
-  - A ativação lê os anúncios de quem abriu o Estoque. Os de outro seller entram depois, com Em casa 0: confira com um inventário.
+  - A ativação lê os anúncios de quem abriu o Estoque. Os de outro seller entram depois, com Total no galpão 0: confira com um inventário.
 - **Ninguém usa o ERP:** nada roda. O primeiro acesso depois lê tudo desde o cursor, em fatias.
 - **Variações antigas** (um MLB com várias variações): o estoque fica por anúncio.
 - **Estoque negativo** (saiu mais do que entrou): as unidades excedentes não consomem lote. O inventário corrige.

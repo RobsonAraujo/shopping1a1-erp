@@ -1,6 +1,6 @@
 /**
  * Saída de estoque registrada por vocês (lógica pura, usada pelo servidor e
- * pela tela). "Envio ao Full" só muda a mercadoria de lugar: sai do Em casa e
+ * pela tela). "Envio ao Full" só muda a mercadoria de lugar: sai do galpão e
  * não mexe no custo (o Full sobe sozinho no ML quando ela chega). Os demais
  * motivos tiram a mercadoria do estoque de vez e consomem o lote (PEPS).
  */

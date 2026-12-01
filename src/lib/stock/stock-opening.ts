@@ -1,10 +1,10 @@
 /**
- * Saldo inicial Em casa de cada item na ativação (puro, sem banco).
+ * Saldo inicial do Total no galpão de cada item na ativação (puro, sem banco).
  *
- * O galpão que a organização digitava já incluía o depósito do ML. Mas em
- * casa há pelo menos o que o ML mostra no depósito: quando o galpão estava
+ * O galpão que a organização digitava já incluía o depósito do ML. Mas no
+ * galpão há pelo menos o que o ML mostra no depósito: quando o galpão estava
  * vazio ou menor (desatualizado, ou nunca digitado), vale o depósito. Assim
- * nenhum produto começa com Galpão negativo.
+ * nenhum produto começa com Não separado negativo.
  */
 
 /** Começo da nota do saldo inicial que pede conferência (fica no extrato do produto). */

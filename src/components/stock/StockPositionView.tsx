@@ -15,8 +15,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { ItemListSearch } from "@/components/shared/ItemListSearch";
+import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
 import { useTableSort } from "@/hooks/use-table-sort";
 import { formatMoneyBRL, formatMoneyBRLOrDash } from "@/lib/format-money";
+import { STOCK_NUMBERS } from "@/lib/stock/stock-labels";
 import type { StockPositionRow, StockReviewRow } from "@/lib/stock/stock-page-data";
 import { StockItemSheet } from "@/components/stock/StockItemSheet";
 import { StockReviewsPanel } from "@/components/stock/StockReviewsPanel";
@@ -24,19 +26,20 @@ import { formatUnits, listingTypeLabel } from "@/components/stock/stock-format";
 import { cn } from "@/lib/utils";
 
 type Filter = "all" | "with_stock" | "alerts" | "full" | "own_only";
-type SortKey = "title" | "warehouse" | "deposit" | "full" | "total" | "value";
+type SortKey = "title" | "unseparated" | "deposit" | "full" | "total" | "value";
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: "all", label: "Todos" },
   { id: "with_stock", label: "Com estoque" },
   { id: "alerts", label: "Com alerta" },
   { id: "full", label: "No Full" },
-  { id: "own_only", label: "Só em casa" },
+  { id: "own_only", label: "Só no galpão" },
 ];
 
 const ALERT_TEXT = {
-  deposit_exceeds_own: "O Mercado Livre está anunciando no depósito mais do que vocês têm em casa. Risco de vender sem ter.",
-  negative_own: "Saiu mais do que entrou. Falta lançar uma entrada ou fazer um ajuste.",
+  deposit_exceeds_own:
+    "O Mercado Livre está anunciando no Depósito Flex/Agência mais do que existe no galpão. Risco de vender sem ter.",
+  negative_own: "Saiu mais do que entrou: o Total no galpão ficou negativo. Falta lançar uma entrada ou fazer um ajuste.",
   ml_unread: "Não foi possível ler este produto no Mercado Livre na última sincronização.",
 } as const;
 
@@ -44,8 +47,8 @@ function sortValue(row: StockPositionRow, key: SortKey): string | number {
   switch (key) {
     case "title":
       return `${row.supplierName} ${row.title}`;
-    case "warehouse":
-      return row.warehouse ?? Number.NEGATIVE_INFINITY;
+    case "unseparated":
+      return row.unseparated ?? Number.NEGATIVE_INFINITY;
     case "deposit":
       return row.deposit ?? Number.NEGATIVE_INFINITY;
     case "full":
@@ -57,7 +60,20 @@ function sortValue(row: StockPositionRow, key: SortKey): string | number {
   }
 }
 
-function Kpi({ label, value, hint, tone }: { label: string; value: string; hint: string; tone?: "attention" }) {
+function Kpi({
+  label,
+  value,
+  hint,
+  info,
+  tone,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  /** Explicação do número (ícone de ajuda: passar o mouse ou tocar). */
+  info?: string;
+  tone?: "attention";
+}) {
   return (
     <Card
       className={cn(
@@ -65,7 +81,10 @@ function Kpi({ label, value, hint, tone }: { label: string; value: string; hint:
         tone === "attention" && "border-amber-500/30 bg-amber-500/[0.06]",
       )}
     >
-      <p className="text-xs font-medium text-[var(--muted-foreground)]">{label}</p>
+      <p className="flex items-center gap-0.5 text-xs font-medium text-[var(--muted-foreground)]">
+        {label}
+        {info ? <PlanningInfoTrigger content={info} label={`O que é ${label}`} className="-my-1 h-6 w-6" /> : null}
+      </p>
       <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-[var(--foreground)]">{value}</p>
       <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">{hint}</p>
     </Card>
@@ -174,7 +193,7 @@ export function StockPositionView({
 
   const totals = useMemo(() => {
     let own = 0;
-    let warehouse = 0;
+    let unseparated = 0;
     let deposit = 0;
     let full = 0;
     let fullUnavailable = 0;
@@ -183,7 +202,7 @@ export function StockPositionView({
     let alerts = 0;
     for (const r of rows) {
       own += r.own;
-      warehouse += r.warehouse ?? 0;
+      unseparated += r.unseparated ?? 0;
       deposit += r.deposit ?? 0;
       full += r.fullTotal ?? 0;
       fullUnavailable += r.fullUnavailable ?? 0;
@@ -191,7 +210,7 @@ export function StockPositionView({
       else if ((r.total ?? 0) > 0) withoutCost += 1;
       if (r.alerts.some((a) => a !== "ml_unread")) alerts += 1;
     }
-    return { own, warehouse, deposit, full, fullUnavailable, value, withoutCost, alerts };
+    return { own, unseparated, deposit, full, fullUnavailable, value, withoutCost, alerts };
   }, [rows]);
 
   const attention = reviews.length + totals.alerts;
@@ -201,12 +220,14 @@ export function StockPositionView({
       <div className="space-y-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Kpi
-            label="Em casa"
+            label={STOCK_NUMBERS.own.label}
+            info={STOCK_NUMBERS.own.hint}
             value={`${formatUnits(totals.own)} un`}
-            hint={`Galpão ${formatUnits(totals.warehouse)} · Depósito ${formatUnits(totals.deposit)}`}
+            hint={`${STOCK_NUMBERS.unseparated.label} ${formatUnits(totals.unseparated)} · ${STOCK_NUMBERS.deposit.label} ${formatUnits(totals.deposit)}`}
           />
           <Kpi
             label="No Full"
+            info={STOCK_NUMBERS.full.hint}
             value={`${formatUnits(totals.full)} un`}
             hint={
               totals.fullUnavailable > 0
@@ -281,38 +302,50 @@ export function StockPositionView({
             <table className="w-full table-fixed text-sm">
               <colgroup>
                 <col />
-                <col className="w-24" />
-                <col className="w-24" />
+                <col className="w-32" />
+                <col className="w-32" />
                 <col className="w-28" />
                 <col className="w-24" />
+                <col className="w-28" />
                 <col className="w-32" />
-                <col className="w-36" />
               </colgroup>
               <thead className="border-b border-[var(--border)] text-left text-xs text-[var(--muted-foreground)]">
-                <tr className="[&>th]:pt-3">
+                <tr className="[&>th]:pt-3 [&>th]:align-bottom">
                   <SortableTh label="Produto" sortKey="title" sort={sort} onSortChange={onSortChange} align="left" className="pl-4" />
                   <SortableTh
-                    label="Galpão"
-                    sortKey="warehouse"
+                    label={STOCK_NUMBERS.unseparated.label}
+                    sortKey="unseparated"
                     sort={sort}
                     onSortChange={onSortChange}
-                    hint={<HeaderHint text="Em casa menos o depósito: o que ainda não foi separado para venda. Sai da conta, ninguém lança." />}
+                    hint={<HeaderHint text={STOCK_NUMBERS.unseparated.hint} />}
                   />
                   <SortableTh
-                    label="Depósito"
+                    label={
+                      <span className="leading-tight">
+                        Depósito
+                        <br />
+                        Flex/Agência
+                      </span>
+                    }
                     sortKey="deposit"
                     sort={sort}
                     onSortChange={onSortChange}
-                    hint={<HeaderHint text="O &quot;estoque no depósito&quot; que o Mercado Livre mostra: o que está separado para vender fora do Full. O ML desconta a cada venda." />}
+                    hint={<HeaderHint text={STOCK_NUMBERS.deposit.hint} />}
                   />
                   <SortableTh
-                    label="Full"
+                    label={STOCK_NUMBERS.full.label}
                     sortKey="full"
                     sort={sort}
                     onSortChange={onSortChange}
-                    hint={<HeaderHint text="Tudo que está com o Mercado Livre: à venda + o que ainda não está à venda (em transferência, retirada, sem cobertura fiscal…). Perdidas pelo ML ficam fora. Embaixo, o que está à venda." />}
+                    hint={<HeaderHint text={`${STOCK_NUMBERS.full.hint} Embaixo, o que está à venda.`} />}
                   />
-                  <SortableTh label="Total" sortKey="total" sort={sort} onSortChange={onSortChange} />
+                  <SortableTh
+                    label={STOCK_NUMBERS.total.label}
+                    sortKey="total"
+                    sort={sort}
+                    onSortChange={onSortChange}
+                    hint={<HeaderHint text={STOCK_NUMBERS.total.hint} />}
+                  />
                   <th className="pb-2 pr-3 text-right font-medium">Custo</th>
                   <SortableTh label="Valor" sortKey="value" sort={sort} onSortChange={onSortChange} className="pr-4" />
                 </tr>
@@ -363,8 +396,8 @@ export function StockPositionView({
                             </div>
                           </div>
                         </td>
-                        <td className={cn("whitespace-nowrap py-2.5 pr-3 text-right tabular-nums", (row.warehouse ?? 0) < 0 && "font-medium text-amber-700 dark:text-amber-400")}>
-                          {formatUnits(row.warehouse)}
+                        <td className={cn("whitespace-nowrap py-2.5 pr-3 text-right tabular-nums", (row.unseparated ?? 0) < 0 && "font-medium text-amber-700 dark:text-amber-400")}>
+                          {formatUnits(row.unseparated)}
                         </td>
                         <td className="whitespace-nowrap py-2.5 pr-3 text-right tabular-nums">{formatUnits(row.deposit)}</td>
                         <td className="whitespace-nowrap py-2.5 pr-3 text-right tabular-nums">
@@ -432,13 +465,13 @@ export function StockPositionView({
               </div>
               <div className="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
                 {[
-                  ["Galpão", row.warehouse],
-                  ["Depósito", row.deposit],
-                  ["Full", row.fullTotal],
-                  ["Total", row.total],
+                  [STOCK_NUMBERS.unseparated.label, row.unseparated],
+                  [STOCK_NUMBERS.deposit.label, row.deposit],
+                  [STOCK_NUMBERS.full.label, row.fullTotal],
+                  [STOCK_NUMBERS.total.label, row.total],
                 ].map(([label, value]) => (
-                  <div key={label as string} className="rounded-md bg-[var(--muted)]/30 py-1.5">
-                    <p className="text-[var(--muted-foreground)]">{label}</p>
+                  <div key={label as string} className="flex flex-col justify-between rounded-md bg-[var(--muted)]/30 px-1 py-1.5">
+                    <p className="leading-tight text-[var(--muted-foreground)]">{label}</p>
                     <p className="text-sm font-semibold tabular-nums">{formatUnits(value as number | null)}</p>
                   </div>
                 ))}

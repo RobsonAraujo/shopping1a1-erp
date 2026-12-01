@@ -328,7 +328,7 @@ export async function createStockExit(input: {
 
 /**
  * Ajuste (corrige o saldo para mais ou para menos, com motivo) ou "Voltou do
- * Full" (mercadoria que voltou para casa: soma ao Em casa sem mexer no custo,
+ * Full" (mercadoria que voltou para o galpão: soma ao Total no galpão sem mexer no custo,
  * porque já era de vocês). Vira movimentação com quem fez.
  */
 export async function recordManualStockChange(input: {

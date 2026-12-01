@@ -94,7 +94,7 @@ export default async function InventoryPage() {
     // Primeira visita: ativa sozinho (tela de bloqueio com progresso) e recarrega.
     return (
       <div className="space-y-6">
-        <StockPageHeader subtitle="Galpão, depósito e Full de cada produto, atualizados sozinhos a partir das vendas do Mercado Livre." />
+        <StockPageHeader subtitle="Galpão (Depósito Flex/Agência e não separado) e Full de cada produto, atualizados sozinhos a partir das vendas do Mercado Livre." />
         <StockAutoActivation>
           <PositionSkeleton />
         </StockAutoActivation>
@@ -106,7 +106,7 @@ export default async function InventoryPage() {
 
   return (
     <div className="space-y-6">
-      <StockPageHeader subtitle="Galpão, depósito e Full de cada produto. As vendas baixam sozinhas; você registra entradas e envios ao Full." />
+      <StockPageHeader subtitle="Galpão (Depósito Flex/Agência e não separado) e Full de cada produto. As vendas baixam sozinhas; você registra entradas e envios ao Full." />
       <StockTabsNav active="posicao" pendingCount={reviews.length} />
       <Suspense fallback={<PositionSkeleton />}>
         <PositionSection organizationId={organizationId} />

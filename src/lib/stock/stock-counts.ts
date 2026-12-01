@@ -10,11 +10,11 @@ import { loadStockOverview } from "@/lib/stock/stock-page-data";
 /**
  * Inventário (conferência física mensal).
  *
- * - **Criar:** congela a hora de referência e, por produto, o Em casa e o
+ * - **Criar:** congela a hora de referência e, por produto, o Total no galpão e o
  *   "a enviar" (vendido de casa, ainda não despachado: está na prateleira).
  * - **Contar:** a folha impressa vai para a prancheta; o contado é digitado
  *   depois. "Não contado" é diferente de 0.
- * - **Aprovar:** ajuste = contado − (Em casa + a enviar na referência),
+ * - **Aprovar:** ajuste = contado − (Total no galpão + a enviar na referência),
  *   aplicado sobre o saldo de agora. Vendas depois da referência continuam
  *   valendo. Cada ajuste vira uma movimentação "Inventário" (e consome ou
  *   devolve lote, como qualquer saída/entrada).
@@ -22,7 +22,7 @@ import { loadStockOverview } from "@/lib/stock/stock-page-data";
 
 /**
  * Ajuste de uma linha: contado − o que deveria estar na prateleira na
- * referência (Em casa + vendido ainda não despachado). Não contado = sem ajuste.
+ * referência (Total no galpão + vendido ainda não despachado). Não contado = sem ajuste.
  */
 export function countLineAdjustment(line: {
   countedQty: number | null;

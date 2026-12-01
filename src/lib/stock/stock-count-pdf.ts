@@ -6,7 +6,7 @@ import type { StockCountDetail } from "@/lib/stock/stock-counts";
 /**
  * Folha de conferência física para imprimir e levar na prancheta. Agrupada
  * por fornecedor, na mesma ordem da digitação. "Sistema" é o que deveria
- * estar na prateleira: Em casa + o vendido que ainda não foi despachado.
+ * estar na prateleira: Total no galpão + o vendido que ainda não foi despachado.
  * A diferença não vai no papel — o ERP calcula na digitação.
  */
 export function downloadStockCountPdf(count: StockCountDetail, companyName: string): void {

@@ -19,18 +19,18 @@ const read = (partial: Partial<MlPositionInput>): MlPositionInput => ({
 });
 
 describe("computeStockPosition", () => {
-  it("galpão is Em casa minus depósito; total is Em casa plus everything at ML", () => {
+  it("não separado is Total no galpão minus depósito; total is Total no galpão plus everything at ML", () => {
     const pos = computeStockPosition({ ownQty: 120, ml: read({}), hasFull: true });
-    assert.equal(pos.warehouse, 100);
+    assert.equal(pos.unseparated, 100);
     assert.equal(pos.deposit, 20);
     assert.equal(pos.fullUnavailable, 17);
     assert.equal(pos.total, 537);
     assert.deepEqual(pos.alerts, []);
   });
 
-  it("flags when ML lists more in the depósito than exists at home", () => {
+  it("flags when ML lists more in the depósito than exists in the galpão", () => {
     const pos = computeStockPosition({ ownQty: 10, ml: read({ depositQty: 25 }), hasFull: true });
-    assert.equal(pos.warehouse, -15);
+    assert.equal(pos.unseparated, -15);
     assert.deepEqual(pos.alerts, ["deposit_exceeds_own"]);
   });
 
@@ -48,7 +48,7 @@ describe("computeStockPosition", () => {
     assert.equal(pos.total, 5);
   });
 
-  it("negative Em casa is an alert", () => {
+  it("negative Total no galpão is an alert", () => {
     const pos = computeStockPosition({ ownQty: -2, ml: read({ depositQty: 0 }), hasFull: false });
     assert.ok(pos.alerts.includes("negative_own"));
   });

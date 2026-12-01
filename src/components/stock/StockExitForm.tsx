@@ -37,7 +37,7 @@ const emptyLine = (stockItemId = ""): Line => ({ key: nextKey++, stockItemId, qu
 /**
  * "Registrar saída": mandou mercadoria para o Full (padrão), perdeu, deu de
  * brinde… Escolhe os produtos e a quantidade, e pronto. Envio ao Full só tira
- * do Em casa (o Full sobe sozinho no ML quando chega); os outros motivos tiram
+ * do galpão (o Full sobe sozinho no ML quando chega); os outros motivos tiram
  * do estoque de vez.
  */
 export function StockExitForm({
@@ -116,7 +116,7 @@ export function StockExitForm({
           <SheetTitle>Registrar saída</SheetTitle>
           <SheetDescription>
             {reason === "envio_full"
-              ? "Sai do Em casa agora. No Full, a mercadoria aparece sozinha quando o Mercado Livre recebe."
+              ? "Sai do galpão agora. No Full, a mercadoria aparece sozinha quando o Mercado Livre recebe."
               : "Sai do estoque de vez (com o custo do lote vigente)."}
           </SheetDescription>
         </SheetHeader>
@@ -172,7 +172,7 @@ export function StockExitForm({
                   {item ? (
                     <p className={over ? "mt-2 flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400" : "mt-2 text-xs text-[var(--muted-foreground)]"}>
                       {over ? <Info className="size-3.5" aria-hidden /> : null}
-                      Em casa: {formatUnits(item.ownQty)} un
+                      No galpão: {formatUnits(item.ownQty)} un
                       {over ? " · saindo mais do que o estoque mostra (confira, ou registre a entrada que faltou)" : ""}
                     </p>
                   ) : null}

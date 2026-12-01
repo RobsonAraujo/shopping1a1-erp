@@ -130,7 +130,7 @@ export function StockCountsView({ counts, suppliers }: { counts: StockCountSumma
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border)] p-3">
               <Switch checked={onlyWithStock} onCheckedChange={(v) => setOnlyWithStock(v === true)} className="mt-0.5" />
               <span className="text-sm">
-                <span className="font-medium">Só produtos com estoque em casa</span>
+                <span className="font-medium">Só produtos com estoque no galpão</span>
                 <span className="block text-[var(--muted-foreground)]">Desligado, entram também os zerados.</span>
               </span>
             </label>

@@ -29,8 +29,11 @@ export type StockPositionRow = {
   primaryMlItemId: string | null;
   listings: StockListingChip[];
   hasFull: boolean;
+  /** Total no galpão. */
   own: number;
-  warehouse: number | null;
+  /** Não separado = Total no galpão − Depósito Flex/Agência. */
+  unseparated: number | null;
+  /** Depósito Flex/Agência (lido do ML). */
   deposit: number | null;
   fullAvailable: number | null;
   /** No Full e fora da venda (em transferência, retirada, sem cobertura fiscal…). */
@@ -226,7 +229,7 @@ export async function loadStockOverview(organizationId: string): Promise<StockOv
       })),
       hasFull,
       own: position.own,
-      warehouse: position.warehouse,
+      unseparated: position.unseparated,
       deposit: position.deposit,
       fullAvailable: position.fullAvailable,
       fullUnavailable: position.fullUnavailable,
@@ -478,7 +481,7 @@ export type StockItemOption = {
   sku: string | null;
   imageUrl: string | null;
   supplierName: string | null;
-  /** Em casa agora (para a saída avisar quando passa do que tem). */
+  /** Total no galpão agora (para a saída avisar quando passa do que tem). */
   ownQty: number;
   /**
    * Unidades que ainda restam no lote do custo vigente (`null` sem lote com
