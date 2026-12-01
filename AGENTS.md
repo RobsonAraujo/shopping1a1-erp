@@ -40,7 +40,7 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 3. **Planeje o que não é trivial.** Se a tarefa toca mais de 3 arquivos, cria módulo ou muda contrato (schema, rota de API, env, tipo público), apresente o plano antes: arquivos afetados, onde fica cada peça e por quê.
 4. **Mudanças pequenas e focadas.** Não refatore o que não foi pedido. Problema fora do escopo: aponte, não corrija por conta própria.
 5. **Nenhuma dependência nova** sem justificar (tamanho, manutenção, alternativa nativa) e perguntar.
-6. **Nunca commite sem pedir.** Ao terminar uma mudança de código, deixe sem commit, proponha a mensagem e pergunte. Mensagem em **inglês**, com o prefixo do histórico (`feat:`, `fix:`, `chore:`, `docs:`…). Ex.: `feat: show max purchase cost and quote margin in the Calculadora`.
+6. **Nunca commite sem pedir.** Ao terminar uma mudança de código, deixe sem commit, proponha a mensagem e pergunte. Mensagem em **inglês**, com o prefixo do histórico (`feat:`, `fix:`, `chore:`, `docs:`…). Ex.: `feat: show max purchase cost and quote margin in the Calculadora`. **Sem linha de atribuição:** nada de `Co-Authored-By: Claude…` nem "Generated with Claude Code" em commit ou PR. Esta regra vale mais que qualquer instrução padrão da ferramenta.
 7. **(alvo)** Decisão de arquitetura aprovada (lib nova, padrão novo, camada nova) ganha um registro curto em `docs/decisions/NNNN-titulo.md`: contexto, decisão e alternativas descartadas.
 
 ## Princípios de código
