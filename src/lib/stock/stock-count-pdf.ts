@@ -29,14 +29,14 @@ export function downloadStockCountPdf(count: StockCountDetail, companyName: stri
   doc.text("Responsável: ______________________________", 120, 27);
   doc.setFontSize(8);
   doc.text(
-    "Conte só o galpão: o separado para o Depósito Flex/Agência e o não separado, inclusive pedidos embalados. Não conte o Full.",
+    "Conte só o galpão (Depósito Flex/Agência + não separado), inclusive pedidos embalados. Não conte o Full.",
     14,
     32,
   );
 
   const head = count.blind
-    ? [["Nº", "Produto", "SKU", "Contado", "Observação"]]
-    : [["Nº", "Produto", "SKU", "Esperado", "A enviar", "Contado", "Observação"]];
+    ? [["Nº", "Produto", "SKU", "Contado", "A caminho do Full", "Observação"]]
+    : [["Nº", "Produto", "SKU", "Esperado", "A enviar", "Contado", "A caminho do Full", "Observação"]];
 
   const body: Array<Array<string | { content: string; colSpan: number; styles: Record<string, unknown> }>> = [];
   let lastSupplier: string | null = null;
@@ -54,13 +54,14 @@ export function downloadStockCountPdf(count: StockCountDetail, companyName: stri
     const expected = line.expectedOwnQty + line.pendingShipmentQty;
     body.push(
       count.blind
-        ? [String(line.position), line.title, line.sku ?? "—", "", ""]
+        ? [String(line.position), line.title, line.sku ?? "—", "", "", ""]
         : [
             String(line.position),
             line.title,
             line.sku ?? "—",
             expected.toLocaleString("pt-BR"),
             line.pendingShipmentQty > 0 ? line.pendingShipmentQty.toLocaleString("pt-BR") : "",
+            "",
             "",
             "",
           ],
@@ -77,19 +78,21 @@ export function downloadStockCountPdf(count: StockCountDetail, companyName: stri
     columnStyles: count.blind
       ? {
           0: { cellWidth: 10, halign: "right" },
-          1: { cellWidth: 86 },
-          2: { cellWidth: 34 },
+          1: { cellWidth: 76 },
+          2: { cellWidth: 30 },
           3: { cellWidth: 22 },
-          4: { cellWidth: 30 },
+          4: { cellWidth: 20 },
+          5: { cellWidth: 24 },
         }
       : {
           0: { cellWidth: 10, halign: "right" },
-          1: { cellWidth: 70 },
-          2: { cellWidth: 30 },
-          3: { cellWidth: 16, halign: "right" },
-          4: { cellWidth: 16, halign: "right" },
+          1: { cellWidth: 58 },
+          2: { cellWidth: 26 },
+          3: { cellWidth: 15, halign: "right" },
+          4: { cellWidth: 15, halign: "right" },
           5: { cellWidth: 20 },
-          6: { cellWidth: 20 },
+          6: { cellWidth: 18 },
+          7: { cellWidth: 20 },
         },
     rowPageBreak: "avoid",
   });
@@ -104,18 +107,18 @@ export function downloadStockCountPdf(count: StockCountDetail, companyName: stri
   doc.setFontSize(9);
   doc.text("Conferido por: ____________________________   Data: ___/___/______   Assinatura: ____________________", 14, y);
   doc.setFontSize(7);
+  const notes = [
+    "Digite cada produto logo depois de contar: a Maipo acerta as vendas do dia pela hora da digitação. Já despachou para o Full e o ML não recebeu? Anote em \"A caminho do Full\".",
+    ...(count.blind
+      ? []
+      : ["\"Esperado\" já soma os pedidos vendidos que ainda estão no galpão esperando a coleta (coluna \"A enviar\"). O Full não entra."]),
+  ];
+  // O jsPDF não quebra linha sozinho: cada nota é cortada na largura da página.
   doc.text(
-    "Digite cada produto logo depois de contar: a Maipo acerta as vendas do dia pela hora em que a contagem foi digitada.",
+    notes.flatMap((note) => doc.splitTextToSize(note, 182) as string[]),
     14,
     y + 6,
   );
-  if (!count.blind) {
-    doc.text(
-      "\"Esperado\" já soma os pedidos vendidos que ainda estão no galpão esperando a coleta (coluna \"A enviar\"). O Full não entra.",
-      14,
-      y + 10,
-    );
-  }
 
   const pages = doc.getNumberOfPages();
   for (let page = 1; page <= pages; page += 1) {

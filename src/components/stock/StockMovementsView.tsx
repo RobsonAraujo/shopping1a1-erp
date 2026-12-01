@@ -13,6 +13,7 @@ import { STOCK_LOCATION_LABEL, STOCK_NUMBERS } from "@/lib/stock/stock-labels";
 import type { StockMovementRow } from "@/lib/stock/stock-page-data";
 import { MOVEMENT_GROUPS, type MovementGroup } from "@/lib/stock/stock-movement-groups";
 import { formatDateTime, formatSignedUnits } from "@/components/stock/stock-format";
+import { StockUndoFullInboundButton } from "@/components/stock/StockUndoFullInboundButton";
 import { cn } from "@/lib/utils";
 
 
@@ -149,6 +150,10 @@ export function StockMovementsView({
                     {m.reason && m.type !== "sale" ? (
                       <span className="block text-xs text-[var(--muted-foreground)]">{m.reason}</span>
                     ) : null}
+                    {m.type === "full_inbound" && m.note ? (
+                      <span className="block text-xs text-[var(--muted-foreground)]">{m.note}</span>
+                    ) : null}
+                    {m.canUndo ? <StockUndoFullInboundButton movementId={m.id} units={-m.quantity} /> : null}
                   </td>
                   <td className="py-2.5 pr-3 text-xs text-[var(--muted-foreground)]">
                     {m.sourceType === "ml_order" ? (
@@ -161,6 +166,10 @@ export function StockMovementsView({
                       "Pendência confirmada"
                     ) : m.sourceType === "activation" ? (
                       "Ativação"
+                    ) : m.sourceType === "ml_fulfillment" ? (
+                      "Leitura do Full (automático)"
+                    ) : m.sourceType === "inventory" ? (
+                      "Inventário"
                     ) : (
                       "Manual"
                     )}

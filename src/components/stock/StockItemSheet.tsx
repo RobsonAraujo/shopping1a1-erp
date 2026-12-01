@@ -22,12 +22,11 @@ import { EXIT_REASON_OPTIONS } from "@/lib/stock/stock-exit";
 import { formatMoneyBRLOrDash } from "@/lib/format-money";
 import { STOCK_NUMBERS } from "@/lib/stock/stock-labels";
 import type { StockItemDetail, StockPositionRow } from "@/lib/stock/stock-page-data";
+import { StockItemRecentMovements } from "@/components/stock/StockItemRecentMovements";
 import { StockStat } from "@/components/stock/StockStat";
 import {
   formatAgo,
   formatDate,
-  formatDateTime,
-  formatSignedUnits,
   formatUnits,
   listingTypeLabel,
   splitFullBreakdown,
@@ -39,9 +38,10 @@ const LOT_STATUS_LABEL = { active: "Vigente", queued: "Na fila", depleted: "Esgo
 type Mode = "view" | "adjust" | "out" | "return" | "lead";
 
 /**
- * Gaveta do produto: saldos, lotes de custo, extrato e ações (ajuste, saída —
- * envio ao Full é o padrão —, voltou do Full, prazo de compra). Abre a partir
- * da tabela de posição.
+ * Gaveta do produto: saldos, lotes de custo, extrato e ações (ajuste, saída
+ * por perda/avaria/brinde, voltou do Full, prazo de compra). Envio ao Full não
+ * se registra: a conta do Full tira do galpão sozinha. Abre a partir da tabela
+ * de posição.
  */
 export function StockItemSheet({
   row,
@@ -93,7 +93,7 @@ export function StockItemSheet({
   function openMode(next: Mode) {
     setMode(next);
     setQty("");
-    setReason(next === "out" ? "envio_full" : "");
+    setReason("");
     setNote("");
     setDirection("-");
     setLeadDays(row?.leadTimeDays != null ? String(row.leadTimeDays) : "");
@@ -119,8 +119,8 @@ export function StockItemSheet({
           setError("Informe a quantidade.");
           return;
         }
-        if (mode === "adjust" && !reason.trim()) {
-          setError("Informe o motivo.");
+        if ((mode === "adjust" || mode === "out") && !reason.trim()) {
+          setError(mode === "out" ? "Escolha o motivo." : "Informe o motivo.");
           return;
         }
         res =
@@ -330,7 +330,13 @@ export function StockItemSheet({
                           onChange={(e) => setQty(e.target.value)}
                         />
                         {mode === "out" ? (
-                          <FormSelect label="Motivo" value={reason} onValueChange={setReason} options={EXIT_REASON_OPTIONS} />
+                          <FormSelect
+                            label="Motivo"
+                            value={reason}
+                            onValueChange={setReason}
+                            options={EXIT_REASON_OPTIONS}
+                            placeholder="Escolha o motivo…"
+                          />
                         ) : mode === "adjust" ? (
                           <FormInput
                             label="Motivo"
@@ -346,8 +352,8 @@ export function StockItemSheet({
                         onChange={(e) => setNote(e.target.value)}
                       />
                       <p className="text-xs text-[var(--muted-foreground)]">
-                        {mode === "out" && reason === "envio_full"
-                          ? "Sai do galpão agora. No Full, aparece sozinho quando o Mercado Livre receber."
+                        {mode === "out"
+                          ? "Sai do estoque de vez, com o custo do lote vigente. Envio ao Full não precisa: quando o Mercado Livre recebe, a Maipo tira do galpão sozinha."
                           : mode === "return"
                             ? "Mercadoria que voltou do Full para o galpão: soma ao Total no galpão sem mexer no custo. Serve também para desfazer um envio lançado por engano."
                             : "Vira uma movimentação no extrato, com data e motivo. Para entrada de compra, use \"Registrar entrada\"."}
@@ -399,49 +405,10 @@ export function StockItemSheet({
                 )}
               </section>
 
-              <section>
-                <h3 className="mb-2 text-sm font-semibold">Últimas movimentações</h3>
-                {loading ? null : detail && detail.movements.length > 0 ? (
-                  <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] text-sm">
-                    {detail.movements.map((m) => (
-                      <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                        <span className="min-w-0">
-                          <span className="font-medium">{m.typeLabel}</span>
-                          {m.channelLabel ? (
-                            <span className="text-[var(--muted-foreground)]"> · {m.channelLabel}</span>
-                          ) : null}
-                          {m.location === "full" ? (
-                            <span className="text-[var(--muted-foreground)]"> · no Full</span>
-                          ) : null}
-                          <span className="block text-xs text-[var(--muted-foreground)]">
-                            {formatDateTime(m.occurredAt)}
-                            {m.reason ? ` · ${m.reason}` : ""}
-                          </span>
-                        </span>
-                        <span
-                          className={
-                            m.location === "full"
-                              ? "shrink-0 tabular-nums text-[var(--muted-foreground)]"
-                              : m.quantity > 0
-                                ? "shrink-0 font-medium tabular-nums text-emerald-700 dark:text-emerald-400"
-                                : "shrink-0 font-medium tabular-nums"
-                          }
-                        >
-                          {formatSignedUnits(m.quantity)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-[var(--muted-foreground)]">Nenhuma movimentação ainda.</p>
-                )}
-                <Link
-                  href={`/dashboard/inventory/movimentacoes?item=${row.stockItemId}`}
-                  className="mt-2 inline-block text-xs font-medium text-[var(--primary)] underline-offset-2 hover:underline"
-                >
-                  Ver extrato completo
-                </Link>
-              </section>
+              <StockItemRecentMovements
+                stockItemId={row.stockItemId}
+                movements={loading ? null : (detail?.movements ?? [])}
+              />
             </SheetBody>
             <SheetFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>

@@ -82,8 +82,8 @@ export function StockEntriesView({
           </span>
           <p className="font-medium">Nenhuma entrada ainda</p>
           <p className="max-w-md text-sm text-[var(--muted-foreground)]">
-            Quando a próxima compra chegar no galpão, registre aqui. É o único lançamento do dia a dia: vendas e
-            envios ao Full o ERP acompanha sozinho.
+            Quando a próxima compra chegar no galpão, registre aqui. É o único lançamento do dia a dia: vendas e o
+            que chega ao Full a Maipo acompanha sozinha.
           </p>
           <Button onClick={() => setFormOpen(true)} className="mt-1">
             Registrar a primeira entrada

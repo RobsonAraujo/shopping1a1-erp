@@ -3,6 +3,8 @@ import type { StockMovementType, StockReviewKind } from "@/generated/prisma";
 import { getSkuSupplier } from "@/lib/mercadolibre/item-sku";
 import { computeEffectivePricingCost } from "@/lib/pricing/product-pricing";
 import { stockChannelLabel } from "@/lib/stock/stock-channel";
+import { loadUndoneFullInbounds } from "@/lib/stock/stock-full-inbound";
+import { movementTypeLabel } from "@/lib/stock/stock-labels";
 import { computeStockPosition, type FullBreakdownPart, type StockAlert } from "@/lib/stock/stock-position";
 import { loadStockSyncStatus } from "@/lib/stock/stock-sync";
 
@@ -267,20 +269,6 @@ export async function loadStockOverview(organizationId: string): Promise<StockOv
 
 // ─── Extrato ─────────────────────────────────────────────────────────────
 
-export const MOVEMENT_TYPE_LABEL: Record<StockMovementType, string> = {
-  opening: "Saldo inicial",
-  entry: "Entrada",
-  entry_reversal: "Estorno de entrada",
-  sale: "Venda",
-  sale_reversal: "Venda cancelada",
-  return_in: "Devolução",
-  full_transfer: "Envio ao Full",
-  full_return: "Voltou do Full",
-  adjustment: "Ajuste",
-  manual_out: "Saída manual",
-  inventory_count: "Inventário",
-};
-
 export type StockMovementRow = {
   id: string;
   occurredAt: string;
@@ -297,6 +285,8 @@ export type StockMovementRow = {
   sourceType: string;
   reason: string | null;
   note: string | null;
+  /** Entrada automática no Full que ainda pode ser desfeita. */
+  canUndo: boolean;
 };
 
 export async function loadStockMovements(input: {
@@ -340,6 +330,8 @@ export async function loadStockMovements(input: {
     },
   });
   const page = movements.slice(0, limit);
+  const isAutoFullInbound = (m: (typeof page)[number]) => m.type === "full_inbound" && m.sourceType === "ml_fulfillment";
+  const undone = await loadUndoneFullInbounds(input.organizationId, page.filter(isAutoFullInbound).map((m) => m.id));
   return {
     rows: page.map((m) => ({
       id: m.id,
@@ -348,7 +340,7 @@ export async function loadStockMovements(input: {
       itemTitle: m.stockItem.title,
       itemSku: m.stockItem.sku,
       type: m.type,
-      typeLabel: MOVEMENT_TYPE_LABEL[m.type],
+      typeLabel: movementTypeLabel(m.type, m.sourceType),
       location: m.location,
       quantity: m.quantity,
       channelLabel: m.type === "sale" || m.type === "sale_reversal" ? stockChannelLabel(m.channel) : null,
@@ -357,6 +349,7 @@ export async function loadStockMovements(input: {
       sourceType: m.sourceType,
       reason: m.reason,
       note: m.note,
+      canUndo: isAutoFullInbound(m) && !undone.has(m.id),
     })),
     nextCursor: movements.length > limit ? (page[page.length - 1]?.id ?? null) : null,
   };

@@ -154,6 +154,13 @@ export function StockCountApproveDialog({
                   na prateleira quando você contou, ela já está no contado.
                 </p>
               ) : null}
+              {plan.lines.every((l) => !l.inTransitQty) ? (
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  Já despachou mercadoria para o Full e o Mercado Livre ainda não recebeu? Ela não está na prateleira,
+                  mas ainda conta no galpão: informe em &quot;A caminho do Full&quot; antes de aprovar, senão ela sai
+                  duas vezes (agora e quando o Full receber).
+                </p>
+              ) : null}
               {plan.unreadShipments > 0 ? (
                 <p className="text-xs text-[var(--muted-foreground)]">
                   Não deu para ler {plan.unreadShipments} envio{plan.unreadShipments === 1 ? "" : "s"} no Mercado

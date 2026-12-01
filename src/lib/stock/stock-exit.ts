@@ -1,12 +1,15 @@
 /**
  * Saída de estoque registrada por vocês (lógica pura, usada pelo servidor e
- * pela tela). "Envio ao Full" só muda a mercadoria de lugar: sai do galpão e
- * não mexe no custo (o Full sobe sozinho no ML quando ela chega). Os demais
- * motivos tiram a mercadoria do estoque de vez e consomem o lote (PEPS).
+ * pela tela): perda, avaria, brinde… A mercadoria sai do estoque de vez e
+ * consome o lote (PEPS).
+ *
+ * Envio ao Full não se registra mais (dez/2026): quando o Mercado Livre
+ * recebe, a conta do Full tira do galpão sozinha ("Entrou no Full",
+ * `stock-full-account.ts`). As saídas "Envio ao Full" registradas antes
+ * continuam no extrato como histórico.
  */
 
 export const EXIT_REASONS = {
-  envio_full: "Envio ao Full",
   perda: "Perda ou extravio",
   avaria: "Avaria",
   brinde: "Brinde ou amostra",
@@ -30,7 +33,7 @@ export type ExitLine = { stockItemId: string; quantity: number };
 
 export type ExitMovementDraft = {
   stockItemId: string;
-  type: "full_transfer" | "manual_out";
+  type: "manual_out";
   quantity: number;
   sourceLineKey: string;
   reason: string;
@@ -42,7 +45,7 @@ export function planStockExit(reason: ExitReason, lines: ExitLine[]): ExitMoveme
     .filter((line) => Number.isInteger(line.quantity) && line.quantity > 0)
     .map((line, index) => ({
       stockItemId: line.stockItemId,
-      type: reason === "envio_full" ? ("full_transfer" as const) : ("manual_out" as const),
+      type: "manual_out" as const,
       quantity: -line.quantity,
       sourceLineKey: `${index}:${line.stockItemId}`,
       reason: EXIT_REASONS[reason],

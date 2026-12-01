@@ -98,8 +98,8 @@ export function StockGuideButton() {
           <SheetHeader className="pr-12">
             <SheetTitle>Como funciona o estoque</SheetTitle>
             <SheetDescription>
-              O que o ERP faz sozinho, o que fica com você e como o custo troca. Nada muda no Mercado Livre: o
-              ERP só lê.
+              O que a Maipo faz sozinha, o que fica com você e como o custo troca. Nada muda no Mercado Livre: a
+              Maipo só lê.
             </SheetDescription>
           </SheetHeader>
           <SheetBody className="space-y-7 pb-6">
@@ -169,11 +169,12 @@ function StockGuideContent() {
       <div className="grid gap-3 sm:grid-cols-3">
         <SummaryColumn
           icon={Bot}
-          title="O ERP faz sozinho"
+          title="A Maipo faz sozinha"
           items={[
             "Baixa toda venda, de todos os canais.",
             "Devolve ao estoque a venda cancelada antes do envio.",
             "Lê o Depósito Flex/Agência e o Full no Mercado Livre.",
+            "Tira do galpão o que chega no Full.",
             "Troca o custo quando o lote antigo acaba e registra o nivelamento no DRE.",
             "Traz os anúncios novos.",
           ]}
@@ -183,7 +184,7 @@ function StockGuideContent() {
           title="Você faz"
           items={[
             "Registra a entrada quando a mercadoria chega.",
-            "Registra a saída quando manda para o Full (ou perde, quebra, dá de brinde).",
+            "Registra a saída quando perde, quebra ou dá de brinde.",
             "Marca \"Voltou do Full\" quando uma retirada chega.",
             "Confere as devoluções.",
             "Faz o inventário uma vez por mês.",
@@ -194,7 +195,7 @@ function StockGuideContent() {
           title="Não precisa"
           items={[
             "Lançar venda ou cancelamento.",
-            "Lançar o que chega no Full.",
+            "Registrar envio ao Full.",
             "Digitar o não separado.",
             "Calcular custo médio ou nivelamento.",
           ]}
@@ -250,21 +251,30 @@ function StockGuideContent() {
         />
       </Section>
 
-      <Section icon={Truck} title="Envio ao Full">
+      <Section icon={Truck} title="Envio ao Full (automático)">
         <Bullets
           items={[
             <>
-              Mandou mercadoria para o Full? Use <Strong>Registrar saída</Strong> (o motivo já vem &quot;Envio ao
-              Full&quot;): escolha os produtos e a quantidade. Sai do galpão na hora.
+              <Strong>Não precisa registrar o envio.</Strong> Quando o Mercado Livre recebe, a Maipo tira do galpão
+              sozinha e anota no extrato: &quot;Entrou no Full&quot;.
             </>,
             <>
-              No Full, a mercadoria aparece sozinha quando o Mercado Livre recebe, primeiro como &quot;em
-              transferência&quot;. Durante a viagem, o Total fica temporariamente menor.
+              Como ela sabe: compara o Full com a leitura anterior. Se subiu mais do que as vendas explicam, o que
+              sobrou veio do seu galpão. Exemplo: o Full tinha 100, vendeu 20 no Full e agora tem 130, então chegaram
+              50. Antes de baixar, ela lê o Full de novo para confirmar.
+            </>,
+            <>
+              Enquanto a mercadoria viaja até o Full, ela continua no Total no galpão. No inventário, informe o que
+              está <Strong>a caminho do Full</Strong>.
+            </>,
+            <>
+              Devolução de cliente que volta direto para o Full pode aparecer como entrada. Se uma entrada não veio do
+              seu galpão, use <Strong>Desfazer</Strong> no extrato.
             </>,
             <>
               Retirada do Full chegou no galpão? Abra o produto e use <Strong>Voltou do Full</Strong>.
             </>,
-            <>Envio ao Full e volta do Full só mudam a mercadoria de lugar: não mexem no custo.</>,
+            <>Entrada no Full e volta do Full só mudam a mercadoria de lugar: não mexem no custo.</>,
           ]}
         />
       </Section>
@@ -277,8 +287,8 @@ function StockGuideContent() {
               o custo da NF. O custo atual já vem preenchido.
             </>,
             <>
-              <Strong>Registrar saída</Strong> também serve para perda, avaria, brinde, uso interno e devolução ao
-              fornecedor. Essas saem do estoque de vez, com o custo do lote vigente.
+              <Strong>Registrar saída</Strong> é para perda, avaria, brinde, uso interno e devolução ao fornecedor.
+              Elas saem do estoque de vez, com o custo do lote vigente.
             </>,
             <>
               Errou uma entrada? Estorne em Entradas, enquanto nada dela foi vendido. Depois disso, corrija com um

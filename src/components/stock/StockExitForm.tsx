@@ -35,10 +35,10 @@ let nextKey = 1;
 const emptyLine = (stockItemId = ""): Line => ({ key: nextKey++, stockItemId, quantity: "" });
 
 /**
- * "Registrar saída": mandou mercadoria para o Full (padrão), perdeu, deu de
- * brinde… Escolhe os produtos e a quantidade, e pronto. Envio ao Full só tira
- * do galpão (o Full sobe sozinho no ML quando chega); os outros motivos tiram
- * do estoque de vez.
+ * "Registrar saída": perdeu, quebrou, deu de brinde… Escolhe o motivo, os
+ * produtos e a quantidade: sai do estoque de vez, com o custo do lote
+ * vigente. Envio ao Full não se registra: quando o ML recebe, a conta do Full
+ * tira do galpão sozinha.
  */
 export function StockExitForm({
   open,
@@ -50,7 +50,7 @@ export function StockExitForm({
   items: StockExitItemOption[];
 }) {
   const router = useRouter();
-  const [reason, setReason] = useState<ExitReason>("envio_full");
+  const [reason, setReason] = useState<ExitReason | "">("");
   const [occurredOn, setOccurredOn] = useState(todayYmd());
   const [note, setNote] = useState("");
   const [lines, setLines] = useState<Line[]>(() => [emptyLine()]);
@@ -69,7 +69,7 @@ export function StockExitForm({
   }
 
   function reset() {
-    setReason("envio_full");
+    setReason("");
     setOccurredOn(todayYmd());
     setNote("");
     setLines([emptyLine()]);
@@ -78,6 +78,10 @@ export function StockExitForm({
 
   async function submit() {
     setError(null);
+    if (!reason) {
+      setError("Escolha o motivo.");
+      return;
+    }
     const filled = lines.filter((l) => l.stockItemId || l.quantity);
     const valid = filled.filter((l) => l.stockItemId && Math.round(Number(l.quantity)) > 0);
     if (valid.length === 0 || valid.length !== filled.length) {
@@ -115,9 +119,8 @@ export function StockExitForm({
         <SheetHeader>
           <SheetTitle>Registrar saída</SheetTitle>
           <SheetDescription>
-            {reason === "envio_full"
-              ? "Sai do galpão agora. No Full, a mercadoria aparece sozinha quando o Mercado Livre recebe."
-              : "Sai do estoque de vez (com o custo do lote vigente)."}
+            Sai do estoque de vez, com o custo do lote vigente. Mandou para o Full? Não precisa registrar: quando o
+            Mercado Livre recebe, a Maipo tira do galpão sozinha.
           </SheetDescription>
         </SheetHeader>
         <SheetBody className="space-y-4">
@@ -127,6 +130,7 @@ export function StockExitForm({
               value={reason}
               onValueChange={(v) => setReason(v as ExitReason)}
               options={EXIT_REASON_OPTIONS}
+              placeholder="Escolha o motivo…"
             />
             <DatePicker label="Data" valueYmd={occurredOn} onChange={setOccurredOn} />
           </div>
@@ -191,7 +195,7 @@ export function StockExitForm({
           <p className="flex items-center gap-1 text-sm text-[var(--muted-foreground)]">
             <Minus className="size-3.5" aria-hidden />
             <span className="font-semibold tabular-nums text-[var(--foreground)]">{formatUnits(totalUnits)} un</span>
-            {reason === "envio_full" ? " saindo para o Full" : " saindo do estoque"}
+            {" saindo do estoque"}
           </p>
           <div className="flex items-center gap-2">
             {error ? <span className="text-sm text-[var(--destructive)]">{error}</span> : null}

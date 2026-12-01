@@ -18,6 +18,8 @@ const STATUS_BY_CODE: Record<StockActionError["code"], number> = {
   count_approved: 409,
   count_changed: 409,
   sync_busy: 409,
+  movement_not_found: 404,
+  movement_undone: 409,
 };
 
 /** Resposta de erro das rotas de ação do estoque (código mapeado em api-client-error.ts). */

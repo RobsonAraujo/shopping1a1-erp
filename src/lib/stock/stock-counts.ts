@@ -188,7 +188,14 @@ export async function loadStockCounts(organizationId: string): Promise<StockCoun
     take: 50,
     include: {
       lines: {
-        select: { countedQty: true, expectedOwnQty: true, pendingShipmentQty: true, unitCost: true, adjustmentQty: true },
+        select: {
+          countedQty: true,
+          inTransitQty: true,
+          expectedOwnQty: true,
+          pendingShipmentQty: true,
+          unitCost: true,
+          adjustmentQty: true,
+        },
       },
     },
   });
@@ -244,6 +251,8 @@ export type StockCountDetailLine = {
   countedQty: number | null;
   /** Hora da contagem (primeira digitação); `null` sem contagem ou contada antes do campo existir. */
   countedAt: string | null;
+  /** A caminho do Full: já saiu da prateleira, mas o ML ainda não recebeu. */
+  inTransitQty: number | null;
   note: string | null;
   unitCost: number | null;
   adjustmentQty: number | null;
@@ -330,6 +339,7 @@ export async function loadStockCount(organizationId: string, countId: string): P
         pendingShipmentQty: l.pendingShipmentQty,
         countedQty: l.countedQty,
         countedAt: l.countedAt?.toISOString() ?? null,
+        inTransitQty: l.inTransitQty,
         note: l.note,
         unitCost: l.unitCost == null ? null : Number(l.unitCost),
         adjustmentQty: l.adjustmentQty,

@@ -68,3 +68,30 @@ describe("countLineView", () => {
     });
   });
 });
+
+describe("a caminho do Full", () => {
+  it("units already shipped to the Full but not received count as on the shelf", () => {
+    // Galpão 80 no sistema; 50 já despachadas para o Full (o ML ainda não recebeu); contou 30.
+    assert.equal(countLineAdjustment({ countedQty: 30, inTransitQty: 50, expectedOwnQty: 80, pendingShipmentQty: 0 }), 0);
+  });
+
+  it("without it, the shipped units would look missing (and leave twice)", () => {
+    assert.equal(countLineAdjustment({ countedQty: 30, expectedOwnQty: 80, pendingShipmentQty: 0 }), -50);
+  });
+
+  it("the line view uses it too", () => {
+    assert.deepEqual(
+      countLineView({
+        status: "counting",
+        countedQty: 30,
+        inTransitQty: 50,
+        expectedOwnQty: 80,
+        pendingShipmentQty: 0,
+        adjustmentQty: null,
+        expectedAtCountQty: null,
+        changedSinceOpening: false,
+      }),
+      { expected: 80, diff: 0, settlesAtApproval: false },
+    );
+  });
+});

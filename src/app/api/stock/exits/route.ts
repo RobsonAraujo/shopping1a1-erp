@@ -24,7 +24,7 @@ const bodySchema = z.object({
     .max(200),
 });
 
-/** Registra uma saída de estoque (envio ao Full, perda, avaria, brinde…). */
+/** Registra uma saída de estoque (perda, avaria, brinde…). Envio ao Full não se registra: a conta do Full baixa sozinha. */
 export async function POST(request: Request) {
   const auth = await requireOrganization();
   if (!auth.ok) return NextResponse.json({ error: auth.reason }, { status: auth.status });

@@ -73,7 +73,7 @@ export default async function StockMovementsPage({
   return (
     <div className="space-y-6">
       <StockPageHeader
-        subtitle="Extrato de cada entrada e saída: vendas por canal, envios ao Full, devoluções, ajustes. Nada é sobrescrito."
+        subtitle="Extrato de cada entrada e saída: vendas por canal, entradas no Full, devoluções, ajustes. Nada é sobrescrito."
         actions={
           <StockExitButton
             items={items.map((i) => ({ stockItemId: i.stockItemId, title: i.title, sku: i.sku, ownQty: i.ownQty }))}

@@ -1315,10 +1315,14 @@ enum StockMovementType {
   sale_reversal
   /// Devolução conferida que voltou boa para casa.
   return_in
-  /// Mercadoria enviada ao Full (saída registrada por vocês).
+  /// Mercadoria enviada ao Full (saída registrada à mão; só histórico desde dez/2026).
   full_transfer
   /// Mercadoria que voltou do Full para casa (registrada por vocês).
   full_return
+  /// Entrou no Full: a conta do Full achou unidades que só podem ter vindo do
+  /// galpão (automático, origem `ml_fulfillment`). Com quantidade positiva e
+  /// origem `manual`, é o "Desfazer" de uma entrada automática.
+  full_inbound
   /// Ajuste manual (+/−) com motivo.
   adjustment
   /// Saída manual: perda, avaria, brinde, uso interno.
@@ -1341,6 +1345,8 @@ enum StockMovementSource {
   manual
   review
   inventory
+  /// Conta do Full (leitura do estoque Full no ML): entrada automática no Full.
+  ml_fulfillment
 }
 
 enum StockEntryStatus {
@@ -1513,6 +1519,13 @@ model StockItemMlPosition {
   fullUnavailableDetail Json?     @map("full_unavailable_detail")
   fetchedAt             DateTime? @map("fetched_at")
   error                 String?
+  /// Conta do Full (`stock-full-account.ts`): total do Full na última conta. Nulo = sem conta ainda (a próxima leitura só guarda a base).
+  fullAccountedQty      Int?      @map("full_accounted_qty")
+  /// Conta do Full: soma das vendas Full, estornos e idas e voltas registradas, na última conta.
+  fullAccountedSales    Int?      @map("full_accounted_sales")
+  /// Conta do Full: quanto o Full caiu além do que as vendas explicam; absorve as próximas subidas antes de virar entrada.
+  fullDeficitQty        Int       @default(0) @map("full_deficit_qty")
+  fullAccountedAt       DateTime? @map("full_accounted_at")
   updatedAt             DateTime  @updatedAt @map("updated_at")
 
   stockItem StockItem @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
@@ -1681,6 +1694,8 @@ model StockCountLine {
   /// Nulo em linha não contada, ou contada antes deste campo existir (vale a
   /// hora de referência do inventário).
   countedAt          DateTime? @map("counted_at")
+  /// A caminho do Full: já saiu da prateleira, mas o ML ainda não recebeu (continua no Total no galpão até a conta do Full ver a entrada).
+  inTransitQty       Int?      @map("in_transit_qty")
   note               String?
   /// Custo unitário do lote vigente na criação (valor da divergência).
   unitCost           Decimal?  @map("unit_cost") @db.Decimal(18, 4)

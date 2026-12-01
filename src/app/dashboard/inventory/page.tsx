@@ -117,7 +117,7 @@ export default async function InventoryPage() {
 
   return (
     <div className="space-y-6">
-      <StockPageHeader subtitle="Galpão (Depósito Flex/Agência e não separado) e Full de cada produto. As vendas baixam sozinhas; você registra entradas e envios ao Full." />
+      <StockPageHeader subtitle="Galpão (Depósito Flex/Agência e não separado) e Full de cada produto. As vendas e o que chega ao Full baixam sozinhos; você registra as entradas de mercadoria." />
       <StockTabsNav active="posicao" pendingCount={reviews.length} />
       <Suspense fallback={<PositionSkeleton />}>
         <PositionSection organizationId={organizationId} />

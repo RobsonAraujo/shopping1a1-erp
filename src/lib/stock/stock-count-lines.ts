@@ -14,9 +14,21 @@ import type { TransactionClient } from "@/lib/stock/stock-ledger";
 
 type Db = TransactionClient | typeof prisma;
 
-export type CountedLineInput = { stockItemId: string; countedQty: number | null; note: string | null };
+export type CountedLineInput = {
+  stockItemId: string;
+  countedQty: number | null;
+  /** A caminho do Full; ausente mantém o que estava. */
+  inTransitQty?: number | null;
+  note: string | null;
+};
 
-type CountedLineRow = { stockItemId: string; countedQty: number | null; countedAt: Date | null; note: string | null };
+type CountedLineRow = {
+  stockItemId: string;
+  countedQty: number | null;
+  countedAt: Date | null;
+  inTransitQty: number | null;
+  note: string | null;
+};
 
 async function writeCountedLines(
   db: Db,
@@ -26,12 +38,14 @@ async function writeCountedLines(
   now: Date,
 ): Promise<void> {
   const values = rows.map(
-    (r) => Prisma.sql`(${r.stockItemId}::text, ${r.countedQty}::int, ${r.countedAt}::timestamp(3), ${r.note}::text)`,
+    (r) =>
+      Prisma.sql`(${r.stockItemId}::text, ${r.countedQty}::int, ${r.countedAt}::timestamp(3), ${r.inTransitQty}::int, ${r.note}::text)`,
   );
   await db.$executeRaw`
     UPDATE "stock_count_lines" AS l
-    SET "counted_qty" = v."counted_qty", "counted_at" = v."counted_at", "note" = v."note", "updated_at" = ${now}
-    FROM (VALUES ${Prisma.join(values)}) AS v("stock_item_id", "counted_qty", "counted_at", "note")
+    SET "counted_qty" = v."counted_qty", "counted_at" = v."counted_at", "in_transit_qty" = v."in_transit_qty",
+        "note" = v."note", "updated_at" = ${now}
+    FROM (VALUES ${Prisma.join(values)}) AS v("stock_item_id", "counted_qty", "counted_at", "in_transit_qty", "note")
     WHERE l."organization_id" = ${organizationId}
       AND l."count_id" = ${countId}
       AND l."stock_item_id" = v."stock_item_id"`;
@@ -56,17 +70,16 @@ export async function saveStockCountLines(input: {
   });
   if (!count) throw new StockActionError("count_not_found");
   if (count.status !== "counting") throw new StockActionError("count_closed");
+  const validQty = (n: number | null | undefined) => n == null || (Number.isInteger(n) && n >= 0);
   for (const line of input.lines) {
-    if (line.countedQty != null && (!Number.isInteger(line.countedQty) || line.countedQty < 0)) {
-      throw new StockActionError("invalid_input");
-    }
+    if (!validQty(line.countedQty) || !validQty(line.inTransitQty)) throw new StockActionError("invalid_input");
   }
 
   // O mesmo produto duas vezes no envio: vale o último.
   const nextByItem = new Map(input.lines.map((line) => [line.stockItemId, line]));
   const current = await prisma.stockCountLine.findMany({
     where: { organizationId, countId, stockItemId: { in: [...nextByItem.keys()] } },
-    select: { stockItemId: true, countedQty: true, countedAt: true },
+    select: { stockItemId: true, countedQty: true, countedAt: true, inTransitQty: true },
   });
   const rows: CountedLineRow[] = [];
   for (const previous of current) {
@@ -78,6 +91,7 @@ export async function saveStockCountLines(input: {
       countedQty: next.countedQty,
       note,
       countedAt: nextCountedAt(previous, next.countedQty, now),
+      inTransitQty: next.inTransitQty === undefined ? previous.inTransitQty : next.inTransitQty,
     });
   }
   if (rows.length > 0) await writeCountedLines(prisma, organizationId, countId, rows, now);

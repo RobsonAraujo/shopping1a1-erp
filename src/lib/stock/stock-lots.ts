@@ -10,7 +10,7 @@ import { reportsConfig } from "@/config/reports";
  *
  * - Toda saída de propriedade (venda de casa ou do Full, saída manual, ajuste
  *   ou inventário para menos) consome o lote mais antigo. Mudar de lugar
- *   (envio ao Full, retirada) não consome nada.
+ *   (entrada no Full, envio registrado à mão, retirada) não consome nada.
  * - Estorno de venda volta para o lote de onde a venda saiu, se ele ainda
  *   estiver aberto; senão vai para o lote vigente. Assim o custo nunca "volta"
  *   para o anterior. Devolução e ajuste para mais vão para o lote vigente.

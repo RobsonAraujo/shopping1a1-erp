@@ -4,18 +4,19 @@
  */
 
 /**
- * Diferença pela conta da abertura: contado − (Total no galpão + a enviar na
- * abertura). Vale enquanto o produto não teve venda nem lançamento no galpão
- * depois da abertura; a aprovação acerta pela hora da contagem
- * (`stock-count-timing.ts`). Não contado = sem diferença.
+ * Diferença pela conta da abertura: (contado + a caminho do Full) − (Total no
+ * galpão + a enviar na abertura). Vale enquanto o produto não teve venda nem
+ * lançamento no galpão depois da abertura; a aprovação acerta pela hora da
+ * contagem (`stock-count-timing.ts`). Não contado = sem diferença.
  */
 export function countLineAdjustment(line: {
   countedQty: number | null;
+  inTransitQty?: number | null;
   expectedOwnQty: number;
   pendingShipmentQty: number;
 }): number | null {
   if (line.countedQty == null) return null;
-  return line.countedQty - (line.expectedOwnQty + line.pendingShipmentQty);
+  return line.countedQty + Math.max(0, line.inTransitQty ?? 0) - (line.expectedOwnQty + line.pendingShipmentQty);
 }
 
 export type CountLineView = {
@@ -30,6 +31,7 @@ export type CountLineView = {
 export function countLineView(line: {
   status: "counting" | "approved" | "cancelled";
   countedQty: number | null;
+  inTransitQty?: number | null;
   expectedOwnQty: number;
   pendingShipmentQty: number;
   adjustmentQty: number | null;

@@ -17,25 +17,26 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { FormInput } from "@/components/ui/form-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
 import { readApiError } from "@/lib/api/api-client-error";
-import { formatMoneyBRL } from "@/lib/format-money";
 import { countLineView } from "@/lib/stock/stock-count-view";
 import type { StockCountDetail } from "@/lib/stock/stock-counts";
 import { StockCountApproveDialog } from "@/components/stock/StockCountApproveDialog";
+import { StockCountLineRow, type CountLineDraft } from "@/components/stock/StockCountLineRow";
 import { StockCountOpenNotice } from "@/components/stock/StockCountOpenNotice";
 import { StockCountSummaryCards } from "@/components/stock/StockCountSummaryCards";
-import { formatDateTime, formatSignedUnits, formatTime, formatUnits } from "@/components/stock/stock-format";
-import { cn } from "@/lib/utils";
+import { formatDateTime, formatUnits } from "@/components/stock/stock-format";
 
-type Draft = Record<string, { counted: string; note: string }>;
+type Draft = Record<string, CountLineDraft>;
 type View = "all" | "pending" | "diff";
 type ConfirmAction = "cancel" | "delete";
 
 const EXPECTED_HINT =
   "Quanto você deve encontrar no galpão (Depósito Flex/Agência + não separado). Já soma os pedidos vendidos que ainda estão aí esperando a coleta: a venda baixa na hora, mas a mercadoria só sai quando o pedido é despachado. Exemplo: o sistema tem 20 e há 2 pedidos esperando a coleta, então o esperado é 22. O estoque do Full não entra nesta conta. Se o produto vender depois que o inventário foi aberto, a conta final sai na aprovação, pela hora em que você contou.";
+
+const IN_TRANSIT_HINT =
+  "Mandou para o Full e o Mercado Livre ainda não recebeu? Informe aqui quantas unidades estão a caminho (o ML mostra em \"A caminho\"). Elas já saíram da prateleira, mas continuam no galpão até o Full receber. Sem isso, sairiam duas vezes: no inventário e quando o Full receber.";
 
 function parseCounted(raw: string): number | null {
   return raw.trim() === "" ? null : Math.max(0, Math.floor(Number(raw) || 0));
@@ -46,7 +47,14 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
   const editable = count.status === "counting";
   const [draft, setDraft] = useState<Draft>(() =>
     Object.fromEntries(
-      count.lines.map((l) => [l.stockItemId, { counted: l.countedQty == null ? "" : String(l.countedQty), note: l.note ?? "" }]),
+      count.lines.map((l) => [
+        l.stockItemId,
+        {
+          counted: l.countedQty == null ? "" : String(l.countedQty),
+          inTransit: l.inTransitQty == null ? "" : String(l.inTransitQty),
+          note: l.note ?? "",
+        },
+      ]),
     ),
   );
   // Hora da contagem de cada linha: vem do servidor e é atualizada a cada salvamento.
@@ -65,7 +73,8 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
     () =>
       count.lines.map((l) => {
         const counted = parseCounted(draft[l.stockItemId].counted);
-        const shown = countLineView({ ...l, status: count.status, countedQty: counted });
+        const inTransitQty = parseCounted(draft[l.stockItemId].inTransit);
+        const shown = countLineView({ ...l, status: count.status, countedQty: counted, inTransitQty });
         return {
           ...l,
           ...shown,
@@ -122,6 +131,7 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
           lines: ids.map((id) => ({
             stockItemId: id,
             countedQty: parseCounted(draft[id].counted),
+            inTransitQty: parseCounted(draft[id].inTransit),
             note: draft[id].note.trim() || null,
           })),
         }),
@@ -143,7 +153,7 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
     }
   }
 
-  function edit(id: string, patch: Partial<{ counted: string; note: string }>) {
+  function edit(id: string, patch: Partial<CountLineDraft>) {
     setDraft((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
     setDirty((prev) => new Set(prev).add(id));
   }
@@ -272,7 +282,7 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
 
       <Card className="overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[860px] text-sm">
             <thead className="border-b border-[var(--border)] text-left text-xs text-[var(--muted-foreground)]">
               <tr>
                 <th className="w-12 px-4 py-2.5 text-right font-medium">Nº</th>
@@ -284,100 +294,35 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
                   </span>
                 </th>
                 <th className="w-28 py-2.5 pr-3 text-right font-medium">Contado</th>
+                <th className="w-28 py-2.5 pr-3 text-right font-medium">
+                  <span className="inline-flex items-center gap-0.5">
+                    A caminho do Full
+                    <PlanningInfoTrigger content={IN_TRANSIT_HINT} label="O que é A caminho do Full" className="-my-1 h-6 w-6" />
+                  </span>
+                </th>
                 <th className="py-2.5 pr-3 text-right font-medium">Diferença</th>
                 <th className="py-2.5 pr-3 font-medium">Observação</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
               {visible.map((l, index) => (
-                <tr key={l.stockItemId} className={cn(Boolean(l.diff) && "bg-amber-500/[0.04]")}>
-                  <td className="px-4 py-2 text-right tabular-nums text-[var(--muted-foreground)]">{l.position}</td>
-                  <td className="py-2 pr-3">
-                    <span className="line-clamp-1 font-medium">{l.title}</span>
-                    <span className="text-xs text-[var(--muted-foreground)]">
-                      {l.sku ?? "Sem SKU"} · {l.supplierName}
-                      {editable && l.changedSinceOpening
-                        ? l.salesSinceOpening > 0
-                          ? ` · ${formatUnits(l.salesSinceOpening)} vendida${l.salesSinceOpening === 1 ? "" : "s"} desde a abertura`
-                          : " · lançamento desde a abertura"
-                        : ""}
-                    </span>
-                  </td>
-                  <td className="py-2 pr-3 text-right tabular-nums">
-                    {formatUnits(l.expected)}
-                    {count.status === "approved" && l.expectedAtCountQty != null ? (
-                      <span className="block text-[11px] text-[var(--muted-foreground)]">na hora da contagem</span>
-                    ) : l.pendingShipmentQty > 0 ? (
-                      <span className="block text-[11px] text-[var(--muted-foreground)]">
-                        inclui {formatUnits(l.pendingShipmentQty)} vendido{l.pendingShipmentQty === 1 ? "" : "s"} esperando
-                        coleta
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className="py-2 pr-3">
-                    <FormInput
-                      ref={(node) => {
-                        if (node) inputs.current.set(l.stockItemId, node);
-                        else inputs.current.delete(l.stockItemId);
-                      }}
-                      type="number"
-                      min={0}
-                      inputMode="numeric"
-                      aria-label={`Contado de ${l.title}`}
-                      disabled={!editable}
-                      value={draft[l.stockItemId].counted}
-                      onChange={(e) => edit(l.stockItemId, { counted: e.target.value })}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          focusNext(index);
-                        }
-                      }}
-                      className="ml-auto w-24 space-y-0"
-                      inputClassName="h-9 text-right tabular-nums sm:h-9"
-                    />
-                    {l.counted != null && l.countedAt ? (
-                      <span className="mt-0.5 block text-right text-[11px] text-[var(--muted-foreground)]">
-                        às {formatTime(l.countedAt)}
-                      </span>
-                    ) : null}
-                  </td>
-                  <td
-                    className={cn(
-                      "py-2 pr-3 text-right font-semibold tabular-nums",
-                      l.diff != null && l.diff < 0 && "text-[var(--destructive)]",
-                      l.diff != null && l.diff > 0 && "text-emerald-700 dark:text-emerald-400",
-                    )}
-                  >
-                    {l.settlesAtApproval ? (
-                      <span className="text-xs font-normal text-[var(--muted-foreground)]">na aprovação</span>
-                    ) : l.diff == null ? (
-                      "—"
-                    ) : (
-                      formatSignedUnits(l.diff)
-                    )}
-                    {l.value != null && l.diff !== 0 ? (
-                      <span className="block text-[11px] font-normal text-[var(--muted-foreground)]">
-                        {formatMoneyBRL(l.value)}
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className="py-2 pr-3">
-                    <FormInput
-                      aria-label={`Observação de ${l.title}`}
-                      disabled={!editable}
-                      value={draft[l.stockItemId].note}
-                      onChange={(e) => edit(l.stockItemId, { note: e.target.value })}
-                      placeholder={editable ? "—" : ""}
-                      className="space-y-0"
-                      inputClassName="h-9 sm:h-9"
-                    />
-                  </td>
-                </tr>
+                <StockCountLineRow
+                  key={l.stockItemId}
+                  line={l}
+                  draft={draft[l.stockItemId]}
+                  status={count.status}
+                  editable={editable}
+                  onEdit={(patch) => edit(l.stockItemId, patch)}
+                  registerInput={(node) => {
+                    if (node) inputs.current.set(l.stockItemId, node);
+                    else inputs.current.delete(l.stockItemId);
+                  }}
+                  onEnter={() => focusNext(index)}
+                />
               ))}
               {visible.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[var(--muted-foreground)]">
+                  <td colSpan={7} className="px-4 py-10 text-center text-sm text-[var(--muted-foreground)]">
                     Nada neste filtro.
                   </td>
                 </tr>

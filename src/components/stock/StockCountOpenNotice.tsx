@@ -47,7 +47,8 @@ export function StockCountOpenNotice({
         <p className="mt-1.5">
           <span className="font-medium text-[var(--foreground)]">O que contar:</span> tudo que está no galpão, o
           separado para o Depósito Flex/Agência e o não separado, inclusive pedidos embalados esperando envio. Não
-          conte o Full. Digite cada produto logo depois de contar: a hora da digitação é a hora da contagem.
+          conte o Full; o que já foi despachado para o Full e o ML ainda não recebeu vai em &quot;A caminho do
+          Full&quot;. Digite cada produto logo depois de contar: a hora da digitação é a hora da contagem.
         </p>
       ) : null}
     </UserFeedback>

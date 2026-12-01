@@ -4,21 +4,6 @@ import { lotEffect } from "../stock-lots";
 import { EXIT_REASONS, isExitReason, planStockExit } from "../stock-exit";
 
 describe("planStockExit", () => {
-  it("Envio ao Full só muda de lugar: full_transfer, sem mexer no lote", () => {
-    const drafts = planStockExit("envio_full", [
-      { stockItemId: "a", quantity: 5 },
-      { stockItemId: "b", quantity: 2 },
-    ]);
-    assert.deepEqual(
-      drafts.map((d) => [d.stockItemId, d.type, d.quantity, d.reason]),
-      [
-        ["a", "full_transfer", -5, "Envio ao Full"],
-        ["b", "full_transfer", -2, "Envio ao Full"],
-      ],
-    );
-    for (const d of drafts) assert.equal(lotEffect(d), 0);
-  });
-
   it("perda, avaria, brinde… saem de vez e consomem o lote", () => {
     const [draft] = planStockExit("perda", [{ stockItemId: "a", quantity: 1 }]);
     assert.equal(draft.type, "manual_out");
@@ -28,7 +13,7 @@ describe("planStockExit", () => {
   });
 
   it("the same product twice gets two lines (unique keys)", () => {
-    const drafts = planStockExit("envio_full", [
+    const drafts = planStockExit("avaria", [
       { stockItemId: "a", quantity: 1 },
       { stockItemId: "a", quantity: 3 },
     ]);
@@ -39,13 +24,16 @@ describe("planStockExit", () => {
     assert.equal(planStockExit("outro", [{ stockItemId: "a", quantity: 0 }]).length, 0);
   });
 
-  it("Voltou do Full volta para casa sem mexer no lote", () => {
+  it("Voltou do Full e Entrou no Full só mudam de lugar, sem mexer no lote", () => {
     assert.equal(lotEffect({ type: "full_return", quantity: 4 }), 0);
+    assert.equal(lotEffect({ type: "full_inbound", quantity: -4 }), 0);
+    assert.equal(lotEffect({ type: "full_inbound", quantity: 4 }), 0);
   });
 
-  it("reason keys", () => {
-    assert.equal(isExitReason("envio_full"), true);
+  it("Envio ao Full is no longer an exit: the Full account deducts the galpão by itself", () => {
+    assert.equal(isExitReason("envio_full"), false);
+    assert.equal(isExitReason("perda"), true);
     assert.equal(isExitReason("nope"), false);
-    assert.equal(Object.keys(EXIT_REASONS)[0], "envio_full");
+    assert.equal(Object.keys(EXIT_REASONS)[0], "perda");
   });
 });

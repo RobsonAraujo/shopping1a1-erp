@@ -1,3 +1,5 @@
+import type { StockMovementType } from "@/generated/prisma";
+
 /**
  * Nomes e explicações dos números do estoque, numa fonte só: Posição, gaveta
  * do produto, guia, extrato e inventário usam daqui. Renomear um número é
@@ -21,7 +23,7 @@ export const STOCK_NUMBERS = {
   },
   full: {
     label: "Full",
-    hint: "Tudo que está com o Mercado Livre nos centros dele: o que está à venda e o que ainda não está (em transferência, retirada, sem cobertura fiscal…). Perdidas pelo ML ficam fora. Vem do ML, e as vendas Full baixam lá.",
+    hint: "Tudo que está com o Mercado Livre nos centros dele: o que está à venda e o que ainda não está (em transferência, retirada, sem cobertura fiscal…). Perdidas pelo ML ficam fora. Vem do ML: as vendas Full baixam lá, e o que chega ao Full sai do galpão sozinho, sem registrar envio.",
   },
   total: {
     label: "Total",
@@ -34,3 +36,25 @@ export const STOCK_LOCATION_LABEL = {
   own: "Galpão",
   full: "Full",
 } as const;
+
+/** Nome de cada tipo de movimentação no extrato. */
+export const MOVEMENT_TYPE_LABEL: Record<StockMovementType, string> = {
+  opening: "Saldo inicial",
+  entry: "Entrada",
+  entry_reversal: "Estorno de entrada",
+  sale: "Venda",
+  sale_reversal: "Venda cancelada",
+  return_in: "Devolução",
+  full_transfer: "Envio ao Full",
+  full_return: "Voltou do Full",
+  full_inbound: "Entrou no Full",
+  adjustment: "Ajuste",
+  manual_out: "Saída manual",
+  inventory_count: "Inventário",
+};
+
+/** Nome da movimentação no extrato; o "Desfazer" de uma entrada no Full aparece como tal. */
+export function movementTypeLabel(type: StockMovementType, sourceType: string): string {
+  if (type === "full_inbound" && sourceType === "manual") return "Entrou no Full (desfeito)";
+  return MOVEMENT_TYPE_LABEL[type];
+}

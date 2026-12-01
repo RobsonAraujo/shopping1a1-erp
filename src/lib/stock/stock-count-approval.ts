@@ -6,6 +6,7 @@ import { StockActionError } from "@/lib/stock/stock-actions";
 import { writeCountLineResults } from "@/lib/stock/stock-count-lines";
 import { computeCountTiming, PENDING_LOOKBACK_DAYS, type TimingMovement } from "@/lib/stock/stock-count-timing";
 import { countLineAdjustment } from "@/lib/stock/stock-count-view";
+import { clearFullDeficit } from "@/lib/stock/stock-full-inbound";
 import { insertMovements, LEDGER_TX_OPTIONS, lockOrganizationLedger } from "@/lib/stock/stock-ledger";
 import { fetchShipmentDispatch, type ShipmentDispatch } from "@/lib/stock/stock-ml-read";
 import { runStockSyncForSeller, StockSyncBusyError } from "@/lib/stock/stock-sync";
@@ -30,6 +31,8 @@ export type CountApprovalLine = {
   title: string;
   sku: string | null;
   countedQty: number;
+  /** A caminho do Full informado na linha. */
+  inTransitQty: number | null;
   /** Hora usada na conta (a da contagem; a abertura em linha contada antes do campo existir). */
   countedAt: string;
   countedAtKnown: boolean;
@@ -79,6 +82,7 @@ async function loadCountedLines(organizationId: string, countId: string) {
           sku: true,
           countedQty: true,
           countedAt: true,
+          inTransitQty: true,
           unitCost: true,
           expectedOwnQty: true,
           pendingShipmentQty: true,
@@ -199,6 +203,7 @@ export async function planStockCountApproval(input: ApprovalInput): Promise<Coun
     const ownNow = ownById.get(line.stockItemId) ?? 0;
     const timing = computeCountTiming({
       countedQty,
+      inTransitQty: line.inTransitQty,
       countedAt: countedAtOf(line),
       openedAt: count.referenceAt,
       ownNow,
@@ -210,6 +215,7 @@ export async function planStockCountApproval(input: ApprovalInput): Promise<Coun
       title: line.title,
       sku: line.sku,
       countedQty,
+      inTransitQty: line.inTransitQty,
       countedAt: countedAtOf(line).toISOString(),
       countedAtKnown: line.countedAt != null,
       ...timing,
@@ -239,7 +245,7 @@ export async function approveStockCount(input: ApprovalInput): Promise<{ adjuste
         referenceAt: true,
         lines: {
           where: { countedQty: { not: null } },
-          select: { stockItemId: true, countedQty: true, countedAt: true, note: true },
+          select: { stockItemId: true, countedQty: true, countedAt: true, inTransitQty: true, note: true },
         },
       },
     });
@@ -250,7 +256,7 @@ export async function approveStockCount(input: ApprovalInput): Promise<{ adjuste
       fresh.lines.length === plan.lines.length &&
       fresh.lines.every((l) => {
         const p = planned.get(l.stockItemId);
-        if (p == null || p.countedQty !== l.countedQty) return false;
+        if (p == null || p.countedQty !== l.countedQty || p.inTransitQty !== l.inTransitQty) return false;
         return p.countedAtKnown ? l.countedAt?.toISOString() === p.countedAt : l.countedAt == null;
       });
     if (!unchanged) throw new StockActionError("count_changed");
@@ -285,6 +291,8 @@ export async function approveStockCount(input: ApprovalInput): Promise<{ adjuste
       now,
     );
     await insertMovements(tx, organizationId, movements);
+    // O galpão contado vira a verdade: a queda do Full ainda sem explicação não absorve mais as próximas entradas.
+    await clearFullDeficit(tx, organizationId, plan.lines.map((l) => l.stockItemId));
     await tx.stockCount.update({
       where: { id: countId },
       data: { status: "approved", approvedAt: now, approvedByMlUserId: by },

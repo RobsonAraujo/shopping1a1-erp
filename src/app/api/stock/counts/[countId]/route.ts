@@ -14,6 +14,8 @@ const bodySchema = z.object({
       z.object({
         stockItemId: z.string().min(1).max(64),
         countedQty: z.number().int().min(0).max(10_000_000).nullable(),
+        /** A caminho do Full (já saiu da prateleira, o ML ainda não recebeu). Ausente: mantém. */
+        inTransitQty: z.number().int().min(0).max(10_000_000).nullable().optional(),
         note: z.string().max(300).nullable(),
       }),
     )

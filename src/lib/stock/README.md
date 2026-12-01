@@ -1,6 +1,6 @@
 # Estoque automático
 
-Livro de estoque por produto físico. Vendas de todos os canais baixam sozinhas. O usuário registra as entradas de mercadoria e os envios ao Full: escolhe os produtos e a quantidade, e o Full sobe sozinho no ML quando a mercadoria chega. O custo por lote (PEPS) troca sozinho quando o lote antigo acaba, e o inventário mensal confere e corrige.
+Livro de estoque por produto físico. Vendas de todos os canais baixam sozinhas, e o que chega ao Full sai do galpão sozinho (a conta do Full, ver "Entrada no Full"). O usuário registra as entradas de mercadoria e as saídas por perda, avaria ou brinde. O custo por lote (PEPS) troca sozinho quando o lote antigo acaba, e o inventário mensal confere e corrige.
 
 Telas: `/dashboard/inventory` (Posição), `/entradas`, `/movimentacoes`, `/inventario`, `/historico` (fechamento mensal, que já existia).
 
@@ -51,7 +51,7 @@ Passos de cada rodada:
    - Aplica `planOrderStockEffects` (`stock-order-effects.ts`, puro).
    - O local de cada linha vem de `order_items[].stock.node_id`: um nó do vendedor (`BRP…`, guardado em `StockSyncState.sellerNodeIds`) é saída de casa; um centro do ML é Full.
    - O envio só é lido quando falta o nó, num cancelamento, ou para mostrar o canal de uma venda de casa.
-2. **Leitura do ML** (`stock-positions.ts`): só lê e grava depósito e Full, para exibição.
+2. **Leitura do ML** (`stock-positions.ts`): lê e grava depósito e Full. Na mesma rodada, a conta do Full transforma em "Entrou no Full" a subida do Full que as vendas não explicam (ver "Entrada no Full").
    - Na releitura completa, liga também os anúncios novos (ativos ou pausados) que ainda não viraram item (`linkNewSellerListings`). Assim o produto aparece no Estoque, e dá para registrar a entrada dele, antes da primeira venda.
 
 Cada evento vira o seguinte:
@@ -62,28 +62,45 @@ Cada evento vira o seguinte:
 | Venda paga, saiu do Full | — (o ML cuida) | consome |
 | Cancelada antes do envio | estorna | devolve ao lote de origem (se aberto) |
 | Cancelada depois do envio ou devolvida | pendência "devolução a conferir" | conforme a decisão |
-| **Registrar saída: Envio ao Full** (`full_transfer`) | −qtd | — (só muda de lugar) |
+| **Entrou no Full** (`full_inbound`, automático pela conta do Full) | −qtd | — (só muda de lugar) |
+| Desfazer uma entrada no Full (`full_inbound` com +qtd, origem `manual`) | +qtd | — |
 | **Voltou do Full** (`full_return`, na gaveta do produto) | +qtd | — |
+| Envio ao Full registrado à mão (`full_transfer`, só histórico até nov/2026) | −qtd | — |
 | Registrar saída: perda, avaria, brinde… (`manual_out`) | −qtd | consome |
 | Entrada de mercadoria | +qtd | cria lote |
 | Ajuste, inventário | ±qtd | consome ou devolve |
 
 - Tudo idempotente pela chave única de `StockMovement`. O saldo é recalculado (não incrementado) a cada escrita, com o livro travado (`pg_advisory_xact_lock`) só durante as gravações: as chamadas ao ML ficam fora das transações.
-- Durante a viagem até o Full (saída registrada, ML ainda não recebeu), o total fica temporariamente menor. É o comportamento aceito.
+- Durante a viagem até o Full (despachado, o ML ainda não recebeu), a mercadoria continua no Total no galpão: o Total fica certo, e o galpão físico tem menos até o ML receber. No inventário, ela vai em "A caminho do Full".
 
-## Por que não detectamos o Full sozinhos
+## Entrada no Full (automática): a conta do Full
 
-Foi construído e removido, a pedido do usuário: precisava de cron e era complicado. Ficou registrado o que a conta real mostrou (nov/2026):
+O ML não avisa "chegou o envio X". Conferido na conta real em dez/2026 (`scripts/probe-full-inbound-signal.ts`):
 
-- **O recebimento não vira operação.** Envios de 240 e 775 un (`INBOUND_COLLECT` no faturamento) não aparecem em `/stock/fulfillment/operations/search`: não há `INBOUND_RECEPTION`, só `TRANSFER_*` entre os centros do ML. A única pista é o total do Full subir.
-- **As réplicas da API do Full divergem:** o mesmo inventário marcou 174 e 183 com 1,5 s de diferença (`noFiscalCoverage` aparecendo e sumindo). Uma detecção por diferença de total precisaria de leitura por maioria.
-- **"Em transferência" é mercadoria que já está com o ML**, andando entre os centros dele. Também existem `withdrawal` (retirada voltando ao vendedor) e `lost` (perdido, fica fora do total).
-- **O faturamento traz a quantidade por envio**, mas chega atrasado e estoura o limite (429) com facilidade.
+- `GET /stock/fulfillment/operations/search` exige `inventory_id`: não dá para buscar as operações do vendedor de uma vez.
+- Nenhuma operação cita os envios do vendedor (3 envios de out/2026, de 240, 240 e 300 un). A mercadoria entra como centenas de `TRANSFER_DELIVERY` (873 em 59 dias, em 2 produtos), misturadas com as transferências internas do ML.
+- As réplicas da API do Full divergem por segundos (174 × 183 no mesmo minuto, nov/2026).
+- Os agendamentos de envio ao Full não estão na API, e mudam (chega menos, atrasa, é cancelado): não servem de verdade.
+
+Por isso a fonte é o total do Full que o ML mostra (`stock-full-account.ts`, puro; `stock-full-inbound.ts`, banco e ML):
+
+- **A conta, por item, a cada leitura:** subida sem explicação = (Full agora − Full da última conta) − (o que as movimentações explicam: venda Full −, estorno +, "Voltou do Full" −, envio registrado à mão +). Venda de kit não conta para o componente: quem sai do Full é o anúncio do kit.
+- **Subida:** lê o Full mais duas vezes e fica com a do meio (`confirmFullRead`). Confirmada, vira `full_inbound` (−qtd no galpão, origem `ml_fulfillment`, nota "O Full foi de X para Y…"), sem efeito no lote.
+- **Queda sem explicação** nunca baixa o galpão: vira déficit (`StockItemMlPosition.fullDeficitQty`), que absorve as próximas subidas. Cobre a venda que a sincronização leu com atraso e a retirada registrada depois.
+- **Gravação:** uma transação só, com o livro travado, no fim da leitura (`accountFullArrivals`). Subida sem confirmação espera a próxima leitura. A primeira leitura de cada item só guarda a base: nada anterior vira entrada.
+- **Inventário aprovado** zera o déficit dos produtos contados: o galpão contado vira a verdade.
+- **Sem cron:** roda nas leituras que já acontecem (em segundo plano, a cada 10 min, para os produtos que venderam; tudo a cada 2 h na Posição).
+
+Onde pode errar um pouco (o inventário corrige):
+
+- Devolução de cliente ou entrega cancelada que volta direto para o Full parece entrada. Dá para desfazer no extrato (`POST /api/stock/movements/[id]/undo`).
+- Perda do ML (`lost`, avaria descartada) vira déficit e absorve a próxima entrada.
+- Kit montado e enviado ao Full não baixa os componentes: o kit não é item de estoque.
 
 ## Custo por lote (`stock-lots.ts`)
 
 - Cada entrada cria um `StockLot` com todos os campos fiscais de custo. A ativação cria o lote de abertura ao custo do cadastro.
-- Toda saída de propriedade consome o lote mais antigo (`planConsumption`, puro). Envio ao Full e "Voltou do Full" só mudam o lugar.
+- Toda saída de propriedade consome o lote mais antigo (`planConsumption`, puro). Entrada no Full, envio registrado à mão e "Voltou do Full" só mudam o lugar.
 - **Quando o lote vigente zera**, o próximo passa a valer:
   - os `Product` das opções de venda do item recebem o custo novo, e a Lucratividade, a Central e a Calculadora pegam sozinhas;
   - cria um `DreProductCostLeveling` com o custo antigo, do dia seguinte ao último nivelamento (ou da criação do produto) até a véspera da troca. É a mesma regra da sugestão do cadastro, então DRE e Tributário continuam certos.
@@ -146,11 +163,13 @@ Todas as tabelas são tenant-scoped (`TENANT_SCOPED_MODELS`), inclusive `StockSy
 - **Variações antigas** (um MLB com várias variações): o estoque fica por anúncio.
 - **Estoque negativo** (saiu mais do que entrou): as unidades excedentes não consomem lote. O inventário corrige.
 - **Troca de custo por dia:** o dia da troca já usa o custo novo no DRE.
+- **Conta do Full:** devolução que volta direto para o Full, perda do ML e kit enviado ao Full (ver "Entrada no Full").
 
 ## Testes e sondas
 
 ```bash
 node --env-file=.env --import tsx --test "src/lib/stock/**/*.test.ts"
 npx tsx scripts/probe-stock-ml.ts             # conta real, só leitura: UP, locations, nós, canais
-npx tsx scripts/probe-full-inbound-timeline.ts --inventories=ID1,ID2   # operações do Full (histórico da decisão acima)
+npx tsx scripts/probe-full-inbound-timeline.ts --inventories=ID1,ID2   # operações do Full de alguns inventários
+npx tsx scripts/probe-full-inbound-signal.ts  # o que marca a entrada no Full e a hora de despacho dos envios (tmp/)
 ```

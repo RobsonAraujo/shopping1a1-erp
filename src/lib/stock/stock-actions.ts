@@ -29,7 +29,9 @@ export class StockActionError extends Error {
       | "count_open_exists"
       | "count_approved"
       | "count_changed"
-      | "sync_busy",
+      | "sync_busy"
+      | "movement_not_found"
+      | "movement_undone",
   ) {
     super(code);
   }
@@ -280,9 +282,9 @@ export async function reverseStockEntry(input: {
 }
 
 /**
- * Saída registrada por vocês (`stock-exit.ts`): envio ao Full, perda, avaria,
- * brinde… Várias linhas de uma vez, numa transação. Quantidade maior que o Em
- * casa não é bloqueada (a tela avisa): o estoque pode estar desatualizado.
+ * Saída registrada por vocês (`stock-exit.ts`): perda, avaria, brinde…
+ * Várias linhas de uma vez, numa transação. Quantidade maior que o Total no
+ * galpão não é bloqueada (a tela avisa): o estoque pode estar desatualizado.
  */
 export async function createStockExit(input: {
   organizationId: string;

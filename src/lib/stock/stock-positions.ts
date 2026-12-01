@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/db";
 import { Prisma } from "@/generated/prisma";
+import { logServerError } from "@/lib/infra/server-public-error";
 import { fetchAllUserItemIds, fetchItemsByIdsBatched } from "@/lib/mercadolibre/api";
 import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
 import {
@@ -16,13 +17,20 @@ import {
   type UserProductStockRead,
 } from "@/lib/stock/stock-ml-read";
 import { alignStockPrimaries } from "@/lib/products/listing-groups";
+import {
+  accountFullArrivals,
+  confirmFullRead,
+  loadFullAccountPreview,
+  type FullAccountRead,
+} from "@/lib/stock/stock-full-inbound";
 import { ensureStockItemsForItems } from "@/lib/stock/stock-items";
 
 /**
  * Lê do ML o depósito e o Full de cada item de estoque e grava em
- * `StockItemMlPosition`. Só leitura e exibição: o envio ao Full e a volta do
- * Full são registrados por vocês (não há detecção automática — ver o README,
- * "Por que não detectamos o Full sozinhos").
+ * `StockItemMlPosition`. Na mesma rodada, a conta do Full
+ * (`stock-full-inbound.ts`) transforma em "Entrou no Full" a subida do Full
+ * que as vendas não explicam: o galpão baixa sozinho, sem registrar envio. A
+ * volta do Full continua registrada por vocês ("Voltou do Full").
  *
  * Custo: 1 `/items/bulk` a cada 20 anúncios, 1 `/user-products/{UP}/stock`
  * por UP e 1 `/inventories/{id}/stock/fulfillment` por inventário Full. A
@@ -40,6 +48,8 @@ export type RefreshPositionsResult = {
   failed: number;
   sellerNodeIds: string[];
   stockItemIds: string[];
+  /** Unidades que entraram no Full vindas do galpão nesta leitura. */
+  fullArrivedUnits: number;
 };
 
 type StockItemTarget = {
@@ -143,6 +153,8 @@ export async function refreshStockPositions(input: {
 
   const sellerNodes = new Set<string>();
   let failed = 0;
+  const fullPreview = await loadFullAccountPreview(organizationId, targets.map((t) => t.id));
+  const fullReads: FullAccountRead[] = [];
 
   await mapWithConcurrency(targets, READ_CONCURRENCY, async (target) => {
     signal?.throwIfAborted();
@@ -152,11 +164,20 @@ export async function refreshStockPositions(input: {
         Promise.all(target.userProductIds.map(readUp)),
         Promise.all(target.inventoryIds.map(readInv)),
       ]);
-      const read = combineStockItemReads({
-        userProducts: ups.filter((u): u is UserProductStockRead => u != null),
-        fulfillment,
-        hasFull: target.hasFull,
-      });
+      const userProducts = ups.filter((u): u is UserProductStockRead => u != null);
+      let read = combineStockItemReads({ userProducts, fulfillment, hasFull: target.hasFull });
+      // O Full subiu além do que as vendas explicam: confirma com mais leituras antes da conta.
+      let confirmed = false;
+      if (read.fullTotalQty != null && target.inventoryIds.length > 0 && fullPreview.risen(target.id, read.fullTotalQty)) {
+        read = await confirmFullRead({
+          first: read,
+          userProducts,
+          inventoryIds: target.inventoryIds,
+          hasFull: target.hasFull,
+          readInventory: (inventoryId) => fetchFulfillmentStockStrict(accessToken, inventoryId, signal),
+        });
+        confirmed = true;
+      }
       for (const node of read.sellerNodeIds) sellerNodes.add(node);
       const data = {
         depositQty: read.depositQty,
@@ -175,6 +196,7 @@ export async function refreshStockPositions(input: {
         create: { stockItemId: target.id, organizationId, ...data },
         update: data,
       });
+      if (read.fullTotalQty != null) fullReads.push({ stockItemId: target.id, totalNow: read.fullTotalQty, confirmed });
     } catch (err) {
       if (signal?.aborted) throw err;
       failed += 1;
@@ -189,11 +211,20 @@ export async function refreshStockPositions(input: {
     }
   });
 
+  let fullArrivedUnits = 0;
+  try {
+    fullArrivedUnits = (await accountFullArrivals({ organizationId, reads: fullReads })).arrivedUnits;
+  } catch (err) {
+    // A conta do Full nunca derruba a leitura: a próxima leitura refaz a conta.
+    logServerError("[stock/positions] conta do Full", err);
+  }
+
   return {
     read: total - failed,
     failed,
     sellerNodeIds: [...sellerNodes],
     stockItemIds: targets.map((t) => t.id),
+    fullArrivedUnits,
   };
 }
 
