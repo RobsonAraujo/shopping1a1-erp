@@ -1,0 +1,109 @@
+/**
+ * Peças comuns das sondagens do Full (só leitura). Não é um script: os
+ * `probe-*` importam daqui.
+ */
+import { prisma } from "../src/lib/db/db";
+import { getMercadoLibreConfig } from "../src/lib/mercadolibre/config";
+import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
+import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
+import { billingPeriodKey } from "../src/lib/mercadolibre/billing-shared";
+
+export type Json = Record<string, unknown>;
+
+export function asRecord(value: unknown): Json | null {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Json)
+    : null;
+}
+
+/**
+ * GET com espera no limite de requisições. O faturamento devolve o 429
+ * embrulhado num 400 ("Http status error with code 429").
+ */
+export async function getJson(
+  url: string,
+  token: string,
+  headers: Record<string, string> = {},
+): Promise<{ status: number; body: unknown }> {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, ...headers }, cache: "no-store" });
+    const text = await res.text();
+    const throttled = res.status === 429 || res.status >= 500 || (res.status === 400 && text.includes("429"));
+    if (throttled) {
+      await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+      continue;
+    }
+    try {
+      return { status: res.status, body: JSON.parse(text) };
+    } catch {
+      return { status: res.status, body: text };
+    }
+  }
+  return { status: 0, body: "falhou após 6 tentativas" };
+}
+
+/** Linha do faturamento do Full que cita um envio (`inbound_id`). */
+export type InboundLine = {
+  inboundId: string;
+  inventoryId: string;
+  quantity: number;
+  date: string | null;
+  itemId: string | null;
+  type: string | null;
+};
+
+/** Linhas do faturamento do Full (`.../group/ML/full/details`) de um mês que citam um envio. */
+export async function fullBillingLines(token: string, year: number, month: number): Promise<InboundLine[]> {
+  const { apiBase } = getMercadoLibreConfig();
+  const key = billingPeriodKey(year, month);
+  const out: InboundLine[] = [];
+  let fromId = 0;
+  for (let page = 0; page < 30; page += 1) {
+    const u = new URL(`${apiBase}/billing/integration/periods/key/${key}/group/ML/full/details`);
+    u.searchParams.set("document_type", "BILL");
+    u.searchParams.set("limit", "1000");
+    u.searchParams.set("from_id", String(fromId));
+    const res = await getJson(u.toString(), token);
+    const body = asRecord(res.body);
+    const results = Array.isArray(body?.results) ? body.results : [];
+    if (res.status !== 200) {
+      console.log(`billing ${key} HTTP ${res.status} ${JSON.stringify(res.body).slice(0, 200)}`);
+      break;
+    }
+    for (const raw of results) {
+      const row = asRecord(raw) ?? {};
+      const info = asRecord(row.fulfillment_info) ?? {};
+      const charge = asRecord(row.charge_info) ?? {};
+      const inboundId = info.inbound_id != null ? String(info.inbound_id) : null;
+      const inventoryId = typeof info.inventory_id === "string" ? info.inventory_id : null;
+      if (!inboundId || !inventoryId) continue;
+      out.push({
+        inboundId,
+        inventoryId,
+        quantity: typeof info.quantity === "number" ? info.quantity : 0,
+        date: typeof charge.creation_date_time === "string" ? charge.creation_date_time : null,
+        itemId: typeof info.item_id === "string" ? info.item_id : null,
+        type: typeof info.type === "string" ? info.type : null,
+      });
+    }
+    const lastId = body?.last_id;
+    if (results.length < 1000 || typeof lastId !== "number") break;
+    fromId = lastId;
+  }
+  return out;
+}
+
+/** Seller com credencial mais recente, a organização dele e um token válido. */
+export async function resolveProbeSeller(): Promise<{ sellerId: number; organizationId: string; token: string }> {
+  const cred = await prisma.mlSellerCredentials.findFirst({ orderBy: { updatedAt: "desc" } });
+  if (!cred) throw new Error("Sem ml_seller_credentials.");
+  const sellerId = fromDbSellerId(cred.mlUserId);
+  const link = await prisma.organizationMlSeller.findUnique({
+    where: { mlUserId: sellerId },
+    select: { organizationId: true },
+  });
+  if (!link) throw new Error(`Seller ${sellerId} sem organização.`);
+  const token = await resolveSellerAccessToken(sellerId);
+  if (!token) throw new Error("Sem access token.");
+  return { sellerId, organizationId: link.organizationId, token };
+}

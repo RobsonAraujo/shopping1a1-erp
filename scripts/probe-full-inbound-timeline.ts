@@ -23,76 +23,7 @@ import { prisma } from "../src/lib/db/db";
 import { getMercadoLibreConfig } from "../src/lib/mercadolibre/config";
 import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
 import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
-import { billingPeriodKey } from "../src/lib/mercadolibre/billing-shared";
-
-type Json = Record<string, unknown>;
-
-function asRecord(value: unknown): Json | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Json)
-    : null;
-}
-
-async function getJson(url: string, token: string): Promise<{ status: number; body: unknown }> {
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-    const text = await res.text();
-    // O billing devolve o 429 embrulhado num 400 ("Http status error with code 429").
-    const throttled = res.status === 429 || res.status >= 500 || (res.status === 400 && text.includes("429"));
-    if (throttled) {
-      await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
-      continue;
-    }
-    try {
-      return { status: res.status, body: JSON.parse(text) };
-    } catch {
-      return { status: res.status, body: text };
-    }
-  }
-  return { status: 0, body: "falhou após 6 tentativas" };
-}
-
-type InboundLine = { inboundId: string; inventoryId: string; quantity: number; date: string | null; itemId: string | null; type: string | null };
-
-async function fullBillingLines(token: string, year: number, month: number): Promise<InboundLine[]> {
-  const { apiBase } = getMercadoLibreConfig();
-  const key = billingPeriodKey(year, month);
-  const out: InboundLine[] = [];
-  let fromId = 0;
-  for (let page = 0; page < 30; page += 1) {
-    const u = new URL(`${apiBase}/billing/integration/periods/key/${key}/group/ML/full/details`);
-    u.searchParams.set("document_type", "BILL");
-    u.searchParams.set("limit", "1000");
-    u.searchParams.set("from_id", String(fromId));
-    const res = await getJson(u.toString(), token);
-    const body = asRecord(res.body);
-    const results = Array.isArray(body?.results) ? body.results : [];
-    if (res.status !== 200) {
-      console.log(`billing ${key} HTTP ${res.status} ${JSON.stringify(res.body).slice(0, 200)}`);
-      break;
-    }
-    for (const raw of results) {
-      const row = asRecord(raw) ?? {};
-      const info = asRecord(row.fulfillment_info) ?? {};
-      const charge = asRecord(row.charge_info) ?? {};
-      const inboundId = info.inbound_id != null ? String(info.inbound_id) : null;
-      const inventoryId = typeof info.inventory_id === "string" ? info.inventory_id : null;
-      if (!inboundId || !inventoryId) continue;
-      out.push({
-        inboundId,
-        inventoryId,
-        quantity: typeof info.quantity === "number" ? info.quantity : 0,
-        date: typeof charge.creation_date_time === "string" ? charge.creation_date_time : null,
-        itemId: typeof info.item_id === "string" ? info.item_id : null,
-        type: typeof info.type === "string" ? info.type : null,
-      });
-    }
-    const lastId = body?.last_id;
-    if (results.length < 1000 || typeof lastId !== "number") break;
-    fromId = lastId;
-  }
-  return out;
-}
+import { asRecord, fullBillingLines, getJson, type InboundLine, type Json } from "./probe-ml-shared";
 
 async function main() {
   const months = process.argv.slice(2).filter((a) => /^\d{4}-\d{2}$/.test(a));
