@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { PowerOff } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { DeactivateProductDialog } from "@/components/shared/DeactivateProductDialog";
 import { itemListSearchEmptyMessage } from "@/components/shared/ItemListSearch";
 import { OperationsCardBody } from "@/components/operacoes-full/OperationsKanbanCard";
+import { fullCardActions } from "@/components/operacoes-full/full-card-actions";
 import { KanbanBoard } from "@/components/kanban/KanbanBoard";
 import type { KanbanCardExtraAction } from "@/components/kanban/KanbanCardMenu";
 import { KanbanFullscreenFrame } from "@/components/kanban/KanbanFullscreenFrame";
@@ -79,18 +80,15 @@ export function OperationsKanban({
   const [pendingDeactivate, setPendingDeactivate] = useState<OperationsBoardCard | null>(null);
   const [deactivating, setDeactivating] = useState(false);
 
+  const router = useRouter();
   // Estável: as colunas e os cards do board são memoizados.
   const getCardActions = useCallback(
-    (card: OperationsBoardCard): readonly KanbanCardExtraAction[] => [
-      {
-        id: "deactivate",
-        label: "Desativar produto",
-        icon: PowerOff,
-        destructive: true,
-        onSelect: () => setPendingDeactivate(card),
-      },
-    ],
-    [],
+    (card: OperationsBoardCard): readonly KanbanCardExtraAction[] =>
+      fullCardActions(card, {
+        onDeactivate: setPendingDeactivate,
+        onRegister: () => router.push("/dashboard/produtos"),
+      }),
+    [router],
   );
 
   async function confirmDeactivate() {

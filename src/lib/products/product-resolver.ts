@@ -153,6 +153,22 @@ export async function loadInactiveProductMlItemIds(
   return result;
 }
 
+/** Anúncios com cadastro em Produtos, pelo `mlItemId` exato — o mesmo
+ * critério de `setProductActiveStatus`. O Kanban usa para só oferecer
+ * "Desativar produto" quando a desativação vai funcionar. */
+export async function loadRegisteredProductMlItemIds(
+  organizationId: string,
+  mlItemIds: string[],
+): Promise<Set<string>> {
+  const uniqueIds = [...new Set(mlItemIds.filter(Boolean))];
+  if (uniqueIds.length === 0) return new Set();
+  const rows = await prisma.product.findMany({
+    where: { organizationId, mlItemId: { in: uniqueIds } },
+    select: { mlItemId: true },
+  });
+  return new Set(rows.map((row) => row.mlItemId));
+}
+
 /**
  * Filtra `mlItemIds` para só os que pertencem a `supplier` — mesma regra de
  * resolução usada linha a linha em `loadDashboardPurchaseData` (fornecedor

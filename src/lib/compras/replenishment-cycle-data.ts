@@ -48,6 +48,7 @@ import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
 import { getItemSku, getSkuSupplier, isKitItem } from "@/lib/mercadolibre/item-sku";
 import {
   loadInactiveProductMlItemIds,
+  loadRegisteredProductMlItemIds,
   loadSupplierNamesByMlItemId,
 } from "@/lib/products/product-resolver";
 import {
@@ -165,6 +166,9 @@ export type OperationsBoardCard = {
    * mais de uma.
    */
   options?: ListingOption[];
+  /** O anúncio tem cadastro em Produtos. Sem cadastro, "Desativar produto"
+   * não tem o que desativar: o menu do card oferece "Cadastrar produto". */
+  isRegistered: boolean;
 };
 
 export type SingleBoardData = {
@@ -892,6 +896,7 @@ function buildCardFromCycle(
   ctx: ItemPlanningContext,
   item: ItemBody,
   supplierNames: Map<string, string>,
+  registeredIds: Set<string>,
   salesPending: boolean,
   columnsByKind: Map<OperationCycleKind, KanbanColumnRow[]>,
   options?: ListingOption[],
@@ -932,6 +937,7 @@ function buildCardFromCycle(
     updatedAt: cycle.updatedAt.toISOString(),
     salesPending,
     options,
+    isRegistered: registeredIds.has(item.id),
   };
 }
 
@@ -948,6 +954,7 @@ function buildBoardCardsFromCycles(
   >,
   salesByItem: Record<string, number>,
   supplierNames: Map<string, string>,
+  registeredIds: Set<string>,
   stockPlanning: StockPlanningValues,
   purchaseAnalysisValues: PurchaseAnalysisValues,
   columnsByKind: Map<OperationCycleKind, KanbanColumnRow[]>,
@@ -981,6 +988,7 @@ function buildBoardCardsFromCycles(
       ctx,
       item,
       supplierNames,
+      registeredIds,
       salesPendingIds?.has(key) ?? false,
       columnsByKind,
       fold?.optionsOf(key),
@@ -1111,7 +1119,7 @@ export async function loadOperationsBoards(
     { fold, listingItems: items },
   );
 
-  const [activeCycles, columnsByKind] = await Promise.all([
+  const [activeCycles, columnsByKind, registeredIds] = await Promise.all([
     prisma.replenishmentCycle.findMany({
       where: {
         organizationId,
@@ -1123,6 +1131,10 @@ export async function loadOperationsBoards(
       select: BOARD_CYCLE_SELECT,
     }),
     loadColumnsByKind(organizationId, kind),
+    loadRegisteredProductMlItemIds(
+      organizationId,
+      fold.items.map((item) => item.id),
+    ),
   ]);
 
   const itemById = new Map(fold.items.map((item) => [item.id, item]));
@@ -1132,6 +1144,7 @@ export async function loadOperationsBoards(
     warehouseById,
     salesByKey,
     supplierNames,
+    registeredIds,
     stockPlanning,
     purchaseAnalysisValues,
     columnsByKind,
@@ -1223,20 +1236,28 @@ export async function loadOperationsBoardsFast(
   const windowDays = stockPlanning.salesAverageWindowDays;
   const dateField = stockPlanning.salesWindowDateField;
 
-  const [rawItems, warehouseStocks, supplierNames, cachedSales, inactiveIds, columnsByKind] =
-    await Promise.all([
-      fetchItemsByIdsBatched(token, mlItemIds),
-      prisma.warehouseStock.findMany({
-        where: { organizationId, mlItemId: { in: mlItemIds } },
-        select: { mlItemId: true, quantity: true, purchaseLeadTimeDays: true },
-      }),
-      loadSupplierNamesByMlItemId(organizationId, mlItemIds, { groups }),
-      readCachedUnitsSoldForItemsInWindow(organizationId, mlItemIds, windowDays, dateField),
-      loadInactiveProductMlItemIds(organizationId, mlItemIds, { groups }),
-      columnsPromise
-        ? columnsPromise.then((columns) => new Map([[kind, columns]]))
-        : loadColumnsByKind(organizationId, kind),
-    ]);
+  const [
+    rawItems,
+    warehouseStocks,
+    supplierNames,
+    cachedSales,
+    inactiveIds,
+    columnsByKind,
+    registeredIds,
+  ] = await Promise.all([
+    fetchItemsByIdsBatched(token, mlItemIds),
+    prisma.warehouseStock.findMany({
+      where: { organizationId, mlItemId: { in: mlItemIds } },
+      select: { mlItemId: true, quantity: true, purchaseLeadTimeDays: true },
+    }),
+    loadSupplierNamesByMlItemId(organizationId, mlItemIds, { groups }),
+    readCachedUnitsSoldForItemsInWindow(organizationId, mlItemIds, windowDays, dateField),
+    loadInactiveProductMlItemIds(organizationId, mlItemIds, { groups }),
+    columnsPromise
+      ? columnsPromise.then((columns) => new Map([[kind, columns]]))
+      : loadColumnsByKind(organizationId, kind),
+    loadRegisteredProductMlItemIds(organizationId, mlItemIds),
+  ]);
   const items = rawItems.filter(
     (item) => !isKitItem(item) && !inactiveIds.has(item.id),
   );
@@ -1274,6 +1295,7 @@ export async function loadOperationsBoardsFast(
     warehouseById,
     salesByKey,
     supplierNames,
+    registeredIds,
     stockPlanning,
     purchaseAnalysisValues,
     columnsByKind,
@@ -1440,7 +1462,7 @@ export async function streamOperationsBoardResync(
     { fold, listingItems: items },
   );
 
-  const [activeCycles, columnsByKind] = await Promise.all([
+  const [activeCycles, columnsByKind, registeredIds] = await Promise.all([
     prisma.replenishmentCycle.findMany({
       where: {
         organizationId,
@@ -1452,6 +1474,10 @@ export async function streamOperationsBoardResync(
       select: BOARD_CYCLE_SELECT,
     }),
     loadColumnsByKind(organizationId, kind),
+    loadRegisteredProductMlItemIds(
+      organizationId,
+      fold.items.map((item) => item.id),
+    ),
   ]);
 
   const { purchaseCards, fullCards } = buildBoardCardsFromCycles(
@@ -1460,6 +1486,7 @@ export async function streamOperationsBoardResync(
     warehouseById,
     salesByKey,
     supplierNames,
+    registeredIds,
     stockPlanning,
     purchaseAnalysisValues,
     columnsByKind,
