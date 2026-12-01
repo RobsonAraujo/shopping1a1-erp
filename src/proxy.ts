@@ -1,11 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
+ * Proxy do Next 16 (antigo `middleware.ts`): redirect otimista e renovação da
+ * sessão antes de entrar no `/dashboard`. Não é autorização — toda rota e
+ * página checa a sessão por conta própria.
+ *
  * Duplica só o essencial de `@/lib/mercadolibre/session` (nomes de cookie +
- * regra de `needsRefresh`) em vez de importar o módulo — `session.ts` puxa
- * `db.ts` (Prisma) e `app-secret-crypto.ts` (`node:crypto`) via
- * `getValidAccessToken`, nenhum dos dois compatível com o Edge Runtime onde
- * o middleware roda.
+ * regra de `needsRefresh`) em vez de importar o módulo: `session.ts` puxa
+ * `db.ts` (Prisma) e `app-secret-crypto.ts` via `getValidAccessToken`, peso
+ * demais para algo que roda em toda navegação do `/dashboard`. (O proxy roda
+ * em Node.js no Next 16; o motivo antigo era o Edge Runtime do middleware.)
  */
 const ML_COOKIE = {
   access: "ml_access_token",
@@ -18,7 +22,7 @@ function refreshSessionPath(nextPath: string): string {
   return `/api/auth/mercadolibre/refresh?next=${encodeURIComponent(next)}`;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const accessToken = request.cookies.get(ML_COOKIE.access)?.value;
   const refreshToken = request.cookies.get(ML_COOKIE.refresh)?.value;
   const expiresAtRaw = request.cookies.get(ML_COOKIE.expiresAt)?.value;

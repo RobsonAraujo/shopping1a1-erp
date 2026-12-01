@@ -3,7 +3,7 @@ import Script from "next/script";
 /**
  * Tag do Google (contêiner do Google Ads). A conversão da campanha é a
  * visualização de `/dashboard`, que só quem conectou a conta ML alcança
- * (middleware manda o resto para `/`). Por isso a tag precisa estar no root
+ * (o proxy manda o resto para `/`). Por isso a tag precisa estar no root
  * layout: nas páginas públicas ela guarda o clique do anúncio num cookie
  * first-party, que sobrevive à ida ao OAuth do Mercado Livre, e no
  * `/dashboard` ela registra a conversão.

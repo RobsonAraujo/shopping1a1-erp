@@ -19,7 +19,7 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 
 ## Stack
 
-- Next.js 16.2 (App Router) e React 19. Antes de usar uma API do Next que ainda não aparece no código, leia `node_modules/next/dist/docs/`. **(dívida)** `src/middleware.ts` ainda usa o nome antigo: no Next 16 virou `proxy.ts`.
+- Next.js 16.2 (App Router) e React 19. Antes de usar uma API do Next que ainda não aparece no código, leia `node_modules/next/dist/docs/`. O antigo `middleware.ts` agora é `src/proxy.ts` (convenção do Next 16; roda em Node.js).
 - TypeScript `strict`; Tailwind CSS 4 (sem `tailwind.config`, tokens em `src/app/globals.css`); componentes Radix + `cva` no padrão shadcn (`components.json` configurado); lucide-react, sonner.
 - Prisma 7 + PostgreSQL (`@prisma/adapter-pg`): Docker local na porta 5433; Supabase em produção. Zod 4.
 - Testes: `node:test` + `tsx`; Testing Library + jsdom para componentes e hooks.
@@ -78,7 +78,7 @@ A Maipo é **multi-tenant** (migração concluída): toda tabela de negócio tem
 ## Segurança (inegociável; detalhe em `.claude/rules/seguranca.md`)
 
 - **Valide toda entrada** na fronteira com Zod (`parseJsonBody`, `parseQuery`): body, query, params, uploads. Tipo TypeScript não valida nada em runtime.
-- **Autorização em toda rota e query:** sessão **e** acesso àquele recurso (`where: { id, organizationId }`, contra IDOR). O middleware não substitui essa checagem.
+- **Autorização em toda rota e query:** sessão **e** acesso àquele recurso (`where: { id, organizationId }`, contra IDOR). O proxy (`src/proxy.ts`) não substitui essa checagem.
 - **Nunca logue nem envie ao Bugsink** tokens, cookies ou dados de comprador (nome, CPF/CNPJ, endereço, telefone, e-mail). Vale para log, commit, resposta do Claude e serviço externo (LGPD).
 - Erro para o cliente é genérico (`apiErrorPayload`); o detalhe fica no log do servidor.
 - Mudança com implicação de segurança: **diga explicitamente** na resposta.

@@ -62,7 +62,7 @@ export default async function DashboardLayout({
         ) : orgContext.status === "blocked" ? (
           <AccountBlockedNotice organization={orgContext.organization} />
         ) : (
-          // "unauthenticated"/"no_organization": middleware já deveria ter
+          // "unauthenticated"/"no_organization": o proxy já deveria ter
           // redirecionado antes de chegar aqui; casca mínima como último recurso.
           <p className="text-center text-sm text-[var(--muted-foreground)]">
             Não foi possível carregar sua conta. Tente sair e entrar novamente.

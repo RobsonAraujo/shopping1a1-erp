@@ -2,7 +2,7 @@
 paths:
   - "src/app/api/**"
   - "src/lib/**"
-  - "src/middleware.ts"
+  - "src/proxy.ts"
   - "src/instrumentation*.ts"
   - "next.config.ts"
 ---
@@ -41,7 +41,7 @@ A Maipo guarda tokens do Mercado Livre de cada vendedor e dados de pedidos com i
 ## Headers e configuração
 
 - Headers de segurança ficam centralizados em `next.config.ts` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`). **(alvo)** CSP e HSTS: criar ou mudar exige perguntar (a CSP precisa liberar o GTM e o Bugsink).
-- O middleware (`src/middleware.ts`) só faz redirect otimista e refresh de sessão. **Não é autorização**: toda rota e página checa a sessão por conta própria.
+- O proxy (`src/proxy.ts`, o antigo `middleware.ts` do Next 15) só faz redirect otimista e refresh de sessão. **Não é autorização**: toda rota e página checa a sessão por conta própria.
 
 ## Dependências com vulnerabilidade conhecida
 
