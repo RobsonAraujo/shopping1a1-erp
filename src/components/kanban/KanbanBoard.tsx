@@ -11,18 +11,7 @@ import type {
 } from "@/components/kanban/KanbanCardMenu";
 import { KanbanColumn } from "@/components/kanban/KanbanColumn";
 import { KanbanAddColumn } from "@/components/kanban/KanbanColumnHeader";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { FormSelect } from "@/components/ui/form-select";
-import { UserFeedback } from "@/components/ui/user-feedback";
+import { KanbanDeleteColumnDialog } from "@/components/kanban/KanbanDeleteColumnDialog";
 import type { DeleteColumnResult, KanbanColumnRow } from "@/hooks/use-kanban-columns";
 import { useKanbanPanScroll } from "@/hooks/use-kanban-pan-scroll";
 import {
@@ -134,9 +123,6 @@ export function KanbanBoard<T>({
     column: KanbanColumnRow;
     cardCount: number;
   } | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState("");
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
 
   const sortedColumns = useMemo(
     () => [...columns].sort((a, b) => a.position - b.position),
@@ -317,26 +303,9 @@ export function KanbanBoard<T>({
     const { sortedColumns: columnsNow, allByColumn: byColumn } = latest.current;
     const column = columnsNow.find((c) => c.id === columnId);
     if (!column) return;
-    setDeleteError(null);
-    setDeleteTarget("");
     setPendingDelete({ column, cardCount: byColumn.get(columnId)?.length ?? 0 });
   }, []);
-
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    if (pendingDelete.cardCount > 0 && !deleteTarget) return;
-    setDeleting(true);
-    const result = await onDeleteColumn(
-      pendingDelete.column.id,
-      pendingDelete.cardCount > 0 ? deleteTarget : undefined,
-    );
-    setDeleting(false);
-    if (!result.ok) {
-      setDeleteError(result.error);
-      return;
-    }
-    setPendingDelete(null);
-  }
+  const closeDelete = useCallback(() => setPendingDelete(null), []);
 
   const otherColumnOptions = pendingDelete
     ? sortedColumns
@@ -402,49 +371,15 @@ export function KanbanBoard<T>({
         <KanbanAddColumn onAdd={onAddColumn} />
       </div>
 
-      <AlertDialog
-        open={pendingDelete != null}
-        onOpenChange={(next) => !next && setPendingDelete(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Excluir coluna &quot;{pendingDelete?.column.label}&quot;?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingDelete && pendingDelete.cardCount > 0
-                ? `Essa coluna tem ${pendingDelete.cardCount} card${pendingDelete.cardCount === 1 ? "" : "s"}. Escolha para qual coluna movê-los antes de excluir.`
-                : "Essa coluna está vazia — pode excluir sem afetar nenhum card."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {pendingDelete && pendingDelete.cardCount > 0 ? (
-            <FormSelect
-              label="Mover cards para"
-              value={deleteTarget}
-              onValueChange={setDeleteTarget}
-              options={otherColumnOptions}
-              placeholder="Selecione a coluna de destino"
-            />
-          ) : null}
-          {deleteError ? <UserFeedback>{deleteError}</UserFeedback> : null}
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={
-                deleting ||
-                Boolean(pendingDelete && pendingDelete.cardCount > 0 && !deleteTarget)
-              }
-              onClick={(e) => {
-                e.preventDefault();
-                void confirmDelete();
-              }}
-            >
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {pendingDelete ? (
+        <KanbanDeleteColumnDialog
+          column={pendingDelete.column}
+          visibleCardCount={pendingDelete.cardCount}
+          otherColumns={otherColumnOptions}
+          onDelete={onDeleteColumn}
+          onClose={closeDelete}
+        />
+      ) : null}
     </>
   );
 }

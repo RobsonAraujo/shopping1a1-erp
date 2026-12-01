@@ -28,7 +28,9 @@ export type KanbanColumnRow = {
 
 export type DeleteColumnResult =
   | { ok: true; relocated: MovedCycleRow[] }
-  | { ok: false; code?: string; error: string };
+  /** `cardCount` só vem com `code: "needs_destination"`: quantos cards a
+   * coluna tem no banco, que pode ser mais do que o board desenha. */
+  | { ok: false; code?: string; cardCount?: number; error: string };
 
 export type KanbanBoardInitialData = {
   columns: KanbanColumnRow[];
@@ -164,10 +166,14 @@ export function useKanbanBoard(kind: OperationCycleKind, initial: KanbanBoardIni
           body: JSON.stringify({ moveCardsToColumnId }),
         });
         if (!res.ok) {
-          const json = (await res.clone().json().catch(() => null)) as { code?: string } | null;
+          const json = (await res.clone().json().catch(() => null)) as {
+            code?: string;
+            cardCount?: number;
+          } | null;
           return {
             ok: false,
             code: json?.code,
+            cardCount: typeof json?.cardCount === "number" ? json.cardCount : undefined,
             error: await readApiError(res, "kanban_column_delete_failed"),
           };
         }

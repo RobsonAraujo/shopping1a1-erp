@@ -207,7 +207,11 @@ export async function reorderKanbanColumns(
 
 export type DeleteKanbanColumnResult =
   | { ok: true }
-  | { ok: false; error: "locked" | "not_found" | "needs_destination" };
+  | { ok: false; error: "locked" | "not_found" }
+  /** `cardCount` vem do banco: o board pode desenhar menos cards do que a
+   * coluna tem (card de fornecedor no Compras, kit, anúncio que o ML não
+   * devolveu), então a tela usa este número para pedir o destino. */
+  | { ok: false; error: "needs_destination"; cardCount: number };
 
 /** Leituras de `countColumnBoardCycles`, por parâmetro para o teste trocar
  * por falsos sem banco. */
@@ -260,7 +264,7 @@ export async function deleteKanbanColumn(
   if (column.isLocked) return { ok: false, error: "locked" };
 
   const cardCount = await countColumnBoardCycles(organizationId, id);
-  if (cardCount > 0) return { ok: false, error: "needs_destination" };
+  if (cardCount > 0) return { ok: false, error: "needs_destination", cardCount };
 
   await prisma.$transaction(async (tx) => {
     await tx.kanbanColumn.delete({ where: { id, organizationId } });

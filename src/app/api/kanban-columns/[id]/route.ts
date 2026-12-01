@@ -102,7 +102,11 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     const result = await deleteKanbanColumn(organizationId, id);
     if (!result.ok) {
       return NextResponse.json(
-        { error: DELETE_ERROR_MESSAGES[result.error], code: result.error },
+        {
+          error: DELETE_ERROR_MESSAGES[result.error],
+          code: result.error,
+          ...(result.error === "needs_destination" ? { cardCount: result.cardCount } : {}),
+        },
         { status: result.error === "not_found" ? 404 : 400 },
       );
     }
