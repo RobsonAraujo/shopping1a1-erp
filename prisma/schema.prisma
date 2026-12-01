@@ -1632,10 +1632,12 @@ enum StockCountStatus {
   cancelled
 }
 
-/// Inventário (conferência física). A hora de referência é a da criação: o
-/// ajuste de cada produto é contado − (Total no galpão + a enviar naquela hora),
-/// aplicado sobre o saldo de agora, então as vendas depois da contagem não se
-/// perdem.
+/// Inventário (conferência física). Cada produto congela na hora em que a
+/// contagem dele é digitada (`StockCountLine.countedAt`): o ajuste é contado −
+/// (Total no galpão + a enviar naquela hora), aplicado sobre o saldo de agora.
+/// Venda que saiu antes da contagem não desconta de novo; venda depois baixa
+/// normalmente. `referenceAt` é a abertura (e a hora usada em linha contada
+/// antes do `countedAt` existir).
 model StockCount {
   id                 String           @id @default(cuid())
   organizationId     String           @map("organization_id")
@@ -1670,16 +1672,23 @@ model StockCountLine {
   supplierName       String   @map("supplier_name")
   /// Total no galpão na hora de referência.
   expectedOwnQty     Int      @map("expected_own_qty")
-  /// Vendido de casa e ainda não despachado: continua na prateleira.
+  /// Vendido do galpão e ainda não despachado: continua na prateleira.
   pendingShipmentQty Int      @default(0) @map("pending_shipment_qty")
   /// Nulo = não contado (diferente de 0).
-  countedQty         Int?     @map("counted_qty")
+  countedQty         Int?      @map("counted_qty")
+  /// Hora da primeira digitação da contagem: o produto "congela" aqui (o que
+  /// saiu antes já está no contado; o que sair depois baixa normalmente).
+  /// Nulo em linha não contada, ou contada antes deste campo existir (vale a
+  /// hora de referência do inventário).
+  countedAt          DateTime? @map("counted_at")
   note               String?
   /// Custo unitário do lote vigente na criação (valor da divergência).
-  unitCost           Decimal? @map("unit_cost") @db.Decimal(18, 4)
+  unitCost           Decimal?  @map("unit_cost") @db.Decimal(18, 4)
   /// Gravado na aprovação.
-  adjustmentQty      Int?     @map("adjustment_qty")
-  updatedAt          DateTime @updatedAt @map("updated_at")
+  adjustmentQty      Int?      @map("adjustment_qty")
+  /// Esperado no galpão na hora da contagem (Total no galpão + a enviar), gravado na aprovação.
+  expectedAtCountQty Int?      @map("expected_at_count_qty")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
 
   count StockCount @relation(fields: [countId], references: [id], onDelete: Cascade)
 

@@ -89,11 +89,23 @@ Foi construído e removido, a pedido do usuário: precisava de cron e era compli
   - cria um `DreProductCostLeveling` com o custo antigo, do dia seguinte ao último nivelamento (ou da criação do produto) até a véspera da troca. É a mesma regra da sugestão do cadastro, então DRE e Tributário continuam certos.
 - Custo editado no cadastro depois da ativação corrige o lote vigente (`syncActiveLotCostFromProduct`).
 
-## Inventário (`stock-counts.ts`)
+## Inventário: cada produto congela na hora da contagem
 
-- **Criar** congela a hora de referência, o Total no galpão e o "a enviar" (vendido do galpão, ainda não despachado: está na prateleira).
+Conta só o galpão (Depósito Flex/Agência + não separado). O Full nunca entra.
+
+- **Criar** (`stock-counts.ts`) guarda a abertura e, por produto, o Total no galpão e o "a enviar" (vendido do galpão, ainda não despachado: está na prateleira). É o "Esperado" da folha.
 - **Folha em PDF** (`stock-count-pdf.ts`): pode ser cega. A diferença não vai no papel.
-- **Aprovar** lança cada ajuste: contado − (Total no galpão + a enviar na referência), aplicado sobre o saldo atual (`countLineAdjustment`). O que não foi contado (em branco) não ajusta.
+- **Contar** (`stock-count-lines.ts`): a hora da primeira digitação de cada linha é a hora da contagem (`countedAt`). Corrigir o número mantém a hora; apagar e digitar de novo marca a hora nova.
+- **Aprovar** (`stock-count-approval.ts`, regra pura em `stock-count-timing.ts`):
+  1. sincroniza as vendas (toda venda até agora precisa estar no livro);
+  2. lê no ML a hora em que saiu cada envio que pode ter estado na prateleira (`status_history.date_shipped`, que só o formato antigo de `/shipments/{id}` traz);
+  3. ajuste = contado − (Total no galpão na hora da contagem + a enviar naquela hora), aplicado sobre o saldo de agora.
+  - Venda que saiu antes da contagem não desconta de novo; a que saiu depois baixa normalmente.
+  - Para "na hora da contagem", venda e estorno valem pela hora do pedido; entrada, saída e ajuste, pela hora em que foram lançados (a data digitada pode ser retroativa).
+  - A tela mostra uma prévia (`GET /api/stock/counts/[id]/preview`) antes de gravar. A aprovação confere que a contagem não mudou no meio (`count_changed`).
+- A diferença cai inteira no Não separado: o Depósito Flex/Agência é do ML e não muda. Se o galpão ficar abaixo dele, a prévia avisa para baixar o depósito no ML.
+- Linha contada antes de dez/2026 não tem hora: vale a abertura.
+- O que não foi contado (em branco) não ajusta.
 
 ## Ponte com os módulos por anúncio (`stock-bridge.ts`)
 

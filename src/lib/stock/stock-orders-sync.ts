@@ -3,12 +3,13 @@ import type { Prisma } from "@/generated/prisma";
 import { fetchItemsByIdsBatched } from "@/lib/mercadolibre/api";
 import { getMercadoLibreConfig } from "@/lib/mercadolibre/config";
 import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
-import { MlApiFetchError, fetchWithRetry } from "@/lib/mercadolibre/fetch-with-retry";
+import { fetchWithRetry } from "@/lib/mercadolibre/fetch-with-retry";
 import { itemUserProductId } from "@/lib/mercadolibre/listing-sync";
 import { forEachOrdersSearchPage, type OrdersSearchPage } from "@/lib/mercadolibre/orders-search";
 import type { OrderSearchOrder } from "@/lib/mercadolibre/types";
 import { storedChannelFromShipment } from "@/lib/stock/stock-channel";
 import { insertMovements, LEDGER_TX_OPTIONS, lockOrganizationLedger, type MovementInput } from "@/lib/stock/stock-ledger";
+import { fetchShipmentInfo } from "@/lib/stock/stock-ml-read";
 import { ensureStockItemsForItems, loadListingTargetIndex } from "@/lib/stock/stock-items";
 import {
   orderNeedsShipment,
@@ -54,39 +55,6 @@ type ReviewInput = {
   detectedAt: Date;
   payload: Record<string, unknown>;
 };
-
-async function fetchShipmentInfo(
-  accessToken: string,
-  shipmentId: string,
-  signal?: AbortSignal,
-): Promise<OrderShipmentInfo | null> {
-  const { apiBase } = getMercadoLibreConfig();
-  try {
-    const res = await fetchWithRetry(
-      `${apiBase}/shipments/${encodeURIComponent(shipmentId)}`,
-      {
-        headers: { Authorization: `Bearer ${accessToken}`, "x-format-new": "true" },
-        cache: "no-store",
-        signal,
-      },
-      { maxAttempts: 4, backoffMs: [1000, 2500, 5000] },
-    );
-    const body = (await res.json()) as {
-      status?: string;
-      tags?: string[];
-      logistic?: { type?: string | null } | null;
-      logistic_type?: string | null;
-    };
-    return {
-      logisticType: body.logistic?.type ?? body.logistic_type ?? null,
-      status: body.status ?? null,
-      tags: Array.isArray(body.tags) ? body.tags.map(String) : [],
-    };
-  } catch (err) {
-    if (err instanceof MlApiFetchError && err.status === 404) return null;
-    throw err;
-  }
-}
 
 async function fetchOrdersUpdatedBetween(
   accessToken: string,

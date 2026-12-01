@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { countLineAdjustment } from "../stock-counts";
+import { countLineAdjustment, countLineView } from "../stock-count-view";
 
 describe("countLineAdjustment", () => {
   it("not counted means no adjustment (blank is not zero)", () => {
@@ -19,5 +19,52 @@ describe("countLineAdjustment", () => {
 
   it("found more than expected", () => {
     assert.equal(countLineAdjustment({ countedQty: 12, expectedOwnQty: 10, pendingShipmentQty: 0 }), 2);
+  });
+});
+
+describe("countLineView", () => {
+  const base = {
+    status: "counting" as const,
+    countedQty: 18,
+    expectedOwnQty: 20,
+    pendingShipmentQty: 0,
+    adjustmentQty: null,
+    expectedAtCountQty: null,
+    changedSinceOpening: false,
+  };
+
+  it("open count without movement since the opening shows the difference against the opening", () => {
+    assert.deepEqual(countLineView(base), { expected: 20, diff: -2, settlesAtApproval: false });
+  });
+
+  it("open count with a sale since the opening leaves the difference to the approval", () => {
+    assert.deepEqual(countLineView({ ...base, changedSinceOpening: true }), {
+      expected: 20,
+      diff: null,
+      settlesAtApproval: true,
+    });
+  });
+
+  it("not counted has no difference", () => {
+    assert.deepEqual(countLineView({ ...base, countedQty: null, changedSinceOpening: true }), {
+      expected: 20,
+      diff: null,
+      settlesAtApproval: false,
+    });
+  });
+
+  it("approved shows what was recorded at the count time", () => {
+    assert.deepEqual(
+      countLineView({ ...base, status: "approved", adjustmentQty: 0, expectedAtCountQty: 18, changedSinceOpening: true }),
+      { expected: 18, diff: 0, settlesAtApproval: false },
+    );
+  });
+
+  it("approved before the count time existed falls back to the opening", () => {
+    assert.deepEqual(countLineView({ ...base, status: "approved", adjustmentQty: -2 }), {
+      expected: 20,
+      diff: -2,
+      settlesAtApproval: false,
+    });
   });
 });

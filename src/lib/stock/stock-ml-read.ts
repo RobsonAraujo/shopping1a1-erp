@@ -1,5 +1,6 @@
 import { getMercadoLibreConfig } from "@/lib/mercadolibre/config";
 import { MlApiFetchError, fetchWithRetry } from "@/lib/mercadolibre/fetch-with-retry";
+import type { OrderShipmentInfo } from "@/lib/stock/stock-order-effects";
 
 /**
  * Leituras do Mercado Livre usadas pelo estoque automático. Conferido na
@@ -225,4 +226,85 @@ export function combineStockItemReads(input: {
     fullUnavailableDetail: detailList(byStatus),
     sellerNodeIds: [...nodes],
   };
+}
+
+// ─── Envios (`/shipments/{id}`) ──────────────────────────────────────────
+
+async function fetchShipmentBody(
+  accessToken: string,
+  shipmentId: string,
+  newFormat: boolean,
+  signal?: AbortSignal,
+): Promise<unknown | null> {
+  const { apiBase } = getMercadoLibreConfig();
+  try {
+    const res = await fetchWithRetry(
+      `${apiBase}/shipments/${encodeURIComponent(shipmentId)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          ...(newFormat ? { "x-format-new": "true" } : {}),
+        },
+        cache: "no-store",
+        signal,
+      },
+      { maxAttempts: 4, backoffMs: [1000, 2500, 5000] },
+    );
+    return await res.json();
+  } catch (err) {
+    if (err instanceof MlApiFetchError && err.status === 404) return null;
+    throw err;
+  }
+}
+
+export function parseShipmentInfo(body: unknown): OrderShipmentInfo {
+  const record = asRecord(body) ?? {};
+  const logistic = asRecord(record.logistic);
+  const type = typeof logistic?.type === "string" ? logistic.type : record.logistic_type;
+  return {
+    logisticType: typeof type === "string" ? type : null,
+    status: typeof record.status === "string" ? record.status : null,
+    tags: Array.isArray(record.tags) ? record.tags.map(String) : [],
+  };
+}
+
+/**
+ * Logística, status e tags de um envio (formato novo). Lança
+ * `MlApiFetchError` em falha; `null` quando o envio não existe (404).
+ */
+export async function fetchShipmentInfo(
+  accessToken: string,
+  shipmentId: string,
+  signal?: AbortSignal,
+): Promise<OrderShipmentInfo | null> {
+  const body = await fetchShipmentBody(accessToken, shipmentId, true, signal);
+  return body == null ? null : parseShipmentInfo(body);
+}
+
+/** Status do envio e a hora em que ele saiu do vendedor (`null`: ainda não saiu, ou o ML não informou). */
+export type ShipmentDispatch = { status: string | null; shippedAt: Date | null };
+
+/**
+ * Lê `status` e `status_history.date_shipped`. Só o formato antigo de
+ * `/shipments/{id}` traz o `status_history` (conferido em dez/2026: o
+ * formato novo não tem, e `/shipments/{id}/history` volta vazio).
+ */
+export function parseShipmentDispatch(body: unknown): ShipmentDispatch {
+  const record = asRecord(body) ?? {};
+  const raw = asRecord(record.status_history)?.date_shipped;
+  const shippedAt = typeof raw === "string" && raw ? new Date(raw) : null;
+  return {
+    status: typeof record.status === "string" ? record.status : null,
+    shippedAt: shippedAt && !Number.isNaN(shippedAt.getTime()) ? shippedAt : null,
+  };
+}
+
+/** Lança `MlApiFetchError` em falha; `null` quando o envio não existe (404). */
+export async function fetchShipmentDispatch(
+  accessToken: string,
+  shipmentId: string,
+  signal?: AbortSignal,
+): Promise<ShipmentDispatch | null> {
+  const body = await fetchShipmentBody(accessToken, shipmentId, false, signal);
+  return body == null ? null : parseShipmentDispatch(body);
 }

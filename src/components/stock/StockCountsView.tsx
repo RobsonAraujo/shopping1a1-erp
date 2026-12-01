@@ -62,8 +62,9 @@ export function StockCountsView({ counts, suppliers }: { counts: StockCountSumma
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-[var(--muted-foreground)]">
-          Conferência física: imprima a folha, conte com a prancheta e digite o que encontrou. O ERP calcula as
-          diferenças e, ao aprovar, corrige o estoque.
+          Conferência física do galpão (Depósito Flex/Agência + não separado; o Full não entra). Conte, digite o que
+          encontrou em cada produto e aprove: a Maipo corrige o estoque. Cada produto congela na hora em que você
+          digita a contagem dele.
         </p>
         <Button onClick={() => setOpen(true)}>
           <Plus aria-hidden />
@@ -78,8 +79,8 @@ export function StockCountsView({ counts, suppliers }: { counts: StockCountSumma
           </span>
           <p className="font-medium">Nenhum inventário ainda</p>
           <p className="max-w-md text-sm text-[var(--muted-foreground)]">
-            O recomendado é um por mês. Conte num momento sem separação de pedidos (por exemplo, depois da coleta do
-            dia): assim a folha bate com a prateleira.
+            O recomendado é um por mês. Pode contar com o dia andando: digite cada produto logo depois de contar, e a
+            Maipo acerta as vendas pela hora da contagem.
           </p>
         </Card>
       ) : (
@@ -117,7 +118,8 @@ export function StockCountsView({ counts, suppliers }: { counts: StockCountSumma
           <SheetHeader>
             <SheetTitle>Novo inventário</SheetTitle>
             <SheetDescription>
-              A hora de agora vira a referência. Vendas depois dela continuam valendo quando você aprovar.
+              Conte só o galpão, não o Full. Cada produto congela na hora em que você digitar a contagem dele: o que
+              vender antes já está no contado, o que vender depois baixa normalmente.
             </SheetDescription>
           </SheetHeader>
           <SheetBody className="space-y-4">

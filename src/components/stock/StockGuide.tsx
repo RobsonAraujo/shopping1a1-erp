@@ -323,12 +323,22 @@ function StockGuideContent() {
         <Bullets
           items={[
             <>
-              Crie o inventário e imprima a folha. Ela pode ser <Strong>cega</Strong>, sem a quantidade esperada, para
-              a contagem não ser influenciada.
+              <Strong>Conte só o galpão:</Strong> o separado para o Depósito Flex/Agência e o não separado, inclusive
+              pedidos embalados esperando envio. O Full não entra no inventário.
             </>,
             <>
-              Digite o que foi contado e <Strong>aprove</Strong>: a diferença vira ajuste. O que já foi vendido e
-              ainda está na prateleira esperando envio entra na conta. Linha em branco não ajusta.
+              Crie o inventário e, se quiser, imprima a folha. Ela pode ser <Strong>cega</Strong>, sem a quantidade
+              esperada, para a contagem não ser influenciada.
+            </>,
+            <>
+              <Strong>Cada produto congela na hora em que você digita a contagem dele.</Strong> O que saiu do galpão
+              antes já está no que você contou; o que vender depois baixa normalmente. Por isso, digite cada produto
+              logo depois de contar (no celular, ou uma folha por fornecedor). Para recontar, apague e digite de novo.
+            </>,
+            <>
+              Ao <Strong>aprovar</Strong>, a Maipo lê as vendas do dia, mostra os ajustes finais e grava. A diferença
+              cai no Não separado: o Depósito Flex/Agência é do Mercado Livre e não muda (se o galpão ficar abaixo
+              dele, baixe o depósito no ML). Linha em branco não ajusta.
             </>,
             <>
               O saldo inicial do estoque veio do galpão digitado no ERP ou, quando era maior, do depósito do Mercado

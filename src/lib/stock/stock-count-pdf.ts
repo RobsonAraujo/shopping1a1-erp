@@ -5,9 +5,10 @@ import type { StockCountDetail } from "@/lib/stock/stock-counts";
 
 /**
  * Folha de conferência física para imprimir e levar na prancheta. Agrupada
- * por fornecedor, na mesma ordem da digitação. "Sistema" é o que deveria
- * estar na prateleira: Total no galpão + o vendido que ainda não foi despachado.
- * A diferença não vai no papel — o ERP calcula na digitação.
+ * por fornecedor, na mesma ordem da digitação. "Esperado" é o que deveria
+ * estar na prateleira na abertura: Total no galpão + o vendido que ainda não
+ * foi despachado. A diferença não vai no papel: a Maipo calcula na
+ * aprovação, pela hora em que cada produto foi digitado.
  */
 export function downloadStockCountPdf(count: StockCountDetail, companyName: string): void {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -23,13 +24,19 @@ export function downloadStockCountPdf(count: StockCountDetail, companyName: stri
   doc.setFontSize(14);
   doc.text("Inventário — conferência física", 14, 16);
   doc.setFontSize(9);
-  doc.text(`${companyName} · referência ${reference}`, 14, 22);
+  doc.text(`${companyName} · aberto em ${reference}`, 14, 22);
   doc.text(`Fornecedor: ${count.supplierName ?? "todos"} · ${count.lines.length} produtos`, 14, 27);
   doc.text("Responsável: ______________________________", 120, 27);
+  doc.setFontSize(8);
+  doc.text(
+    "Conte só o galpão: o separado para o Depósito Flex/Agência e o não separado, inclusive pedidos embalados. Não conte o Full.",
+    14,
+    32,
+  );
 
   const head = count.blind
     ? [["Nº", "Produto", "SKU", "Contado", "Observação"]]
-    : [["Nº", "Produto", "SKU", "Sistema", "A enviar", "Contado", "Observação"]];
+    : [["Nº", "Produto", "SKU", "Esperado", "A enviar", "Contado", "Observação"]];
 
   const body: Array<Array<string | { content: string; colSpan: number; styles: Record<string, unknown> }>> = [];
   let lastSupplier: string | null = null;
@@ -61,7 +68,7 @@ export function downloadStockCountPdf(count: StockCountDetail, companyName: stri
   }
 
   autoTable(doc, {
-    startY: 32,
+    startY: 36,
     head,
     body,
     theme: "grid",
@@ -88,15 +95,25 @@ export function downloadStockCountPdf(count: StockCountDetail, companyName: stri
   });
 
   const finalY = (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 40;
-  const y = Math.min(finalY + 14, 280);
+  // O rodapé (assinatura + notas) ocupa ~16 mm: se não cabe abaixo da tabela, vai para uma página nova.
+  let y = finalY + 14;
+  if (y > 274) {
+    doc.addPage();
+    y = 20;
+  }
   doc.setFontSize(9);
   doc.text("Conferido por: ____________________________   Data: ___/___/______   Assinatura: ____________________", 14, y);
+  doc.setFontSize(7);
+  doc.text(
+    "Digite cada produto logo depois de contar: a Maipo acerta as vendas do dia pela hora em que a contagem foi digitada.",
+    14,
+    y + 6,
+  );
   if (!count.blind) {
-    doc.setFontSize(7);
     doc.text(
-      "\"Sistema\" já inclui o que foi vendido e ainda não saiu para entrega (\"A enviar\"): esses itens ainda estão na prateleira.",
+      "\"Esperado\" (na abertura) já inclui o que foi vendido e ainda não saiu para entrega (\"A enviar\"): esses itens ainda estão na prateleira.",
       14,
-      y + 6,
+      y + 10,
     );
   }
 

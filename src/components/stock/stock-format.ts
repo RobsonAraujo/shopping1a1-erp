@@ -24,6 +24,12 @@ export function formatDateTime(iso: string | null | undefined): string {
   });
 }
 
+/** Só a hora ("14:32"), no fuso de São Paulo. */
+export function formatTime(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+}
+
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   return new Date(iso).toLocaleDateString("pt-BR", {

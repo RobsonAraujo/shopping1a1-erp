@@ -20,7 +20,8 @@ import {
  *   "Sincronizar agora" não recalculam o mesmo saldo ao mesmo tempo.
  */
 
-type TransactionClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+/** Cliente de dentro de um `prisma.$transaction` (para quem grava junto com o livro). */
+export type TransactionClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
 /**
  * Opções de toda transação que trava o livro. O padrão do Prisma (5 s) não

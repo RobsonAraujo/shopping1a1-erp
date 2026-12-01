@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { StockAutoActivation } from "@/components/stock/StockAutoActivation";
+import { StockCountOpenNotice } from "@/components/stock/StockCountOpenNotice";
 import { StockExitButton } from "@/components/stock/StockExitForm";
 import { StockPageHeader } from "@/components/stock/StockPageHeader";
 import { StockPositionView } from "@/components/stock/StockPositionView";
@@ -14,6 +15,7 @@ import { StockSyncBar } from "@/components/stock/StockSyncBar";
 import { StockTabsNav } from "@/components/stock/StockTabsNav";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import { getOrganizationContext } from "@/lib/organizations/context";
+import { loadOpenStockCounts } from "@/lib/stock/stock-counts";
 import {
   loadOpenStockReviews,
   loadStockOverview,
@@ -46,9 +48,17 @@ function PositionSkeleton() {
 }
 
 async function PositionSection({ organizationId }: { organizationId: string }) {
-  let data: [Awaited<ReturnType<typeof loadStockOverview>>, Awaited<ReturnType<typeof loadOpenStockReviews>>];
+  let data: [
+    Awaited<ReturnType<typeof loadStockOverview>>,
+    Awaited<ReturnType<typeof loadOpenStockReviews>>,
+    Awaited<ReturnType<typeof loadOpenStockCounts>>,
+  ];
   try {
-    data = await Promise.all([loadStockOverview(organizationId), loadOpenStockReviews(organizationId)]);
+    data = await Promise.all([
+      loadStockOverview(organizationId),
+      loadOpenStockReviews(organizationId),
+      loadOpenStockCounts(organizationId),
+    ]);
   } catch (e) {
     const msg = publicPageLoadMessage(
       "dashboard/inventory",
@@ -57,7 +67,7 @@ async function PositionSection({ organizationId }: { organizationId: string }) {
     );
     return <UserFeedback title="Não foi possível carregar o estoque">{msg}</UserFeedback>;
   }
-  const [overview, reviews] = data;
+  const [overview, reviews, openCounts] = data;
   if (!overview) return null;
   const exitItems = overview.rows.map((r) => ({
     stockItemId: r.stockItemId,
@@ -67,6 +77,7 @@ async function PositionSection({ organizationId }: { organizationId: string }) {
   }));
   return (
     <div className="space-y-5">
+      <StockCountOpenNotice counts={openCounts} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <StockSyncBar {...overview.sync} />
         <div className="flex flex-wrap gap-2">

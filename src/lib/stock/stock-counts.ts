@@ -1,48 +1,34 @@
 import { prisma } from "@/lib/db/db";
-import { getMercadoLibreConfig } from "@/lib/mercadolibre/config";
+import { logServerError } from "@/lib/infra/server-public-error";
 import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
-import { fetchWithRetry } from "@/lib/mercadolibre/fetch-with-retry";
 import { toDbSellerId } from "@/lib/mercadolibre/seller-id";
 import { StockActionError } from "@/lib/stock/stock-actions";
-import { insertMovements, LEDGER_TX_OPTIONS, lockOrganizationLedger } from "@/lib/stock/stock-ledger";
+import { PENDING_LOOKBACK_DAYS, wasOnShelfAt } from "@/lib/stock/stock-count-timing";
+import { countLineAdjustment } from "@/lib/stock/stock-count-view";
+import { fetchShipmentDispatch, type ShipmentDispatch } from "@/lib/stock/stock-ml-read";
 import { loadStockOverview } from "@/lib/stock/stock-page-data";
 
 /**
  * Inventário (conferência física mensal).
  *
- * - **Criar:** congela a hora de referência e, por produto, o Total no galpão e o
- *   "a enviar" (vendido de casa, ainda não despachado: está na prateleira).
- * - **Contar:** a folha impressa vai para a prancheta; o contado é digitado
- *   depois. "Não contado" é diferente de 0.
- * - **Aprovar:** ajuste = contado − (Total no galpão + a enviar na referência),
- *   aplicado sobre o saldo de agora. Vendas depois da referência continuam
- *   valendo. Cada ajuste vira uma movimentação "Inventário" (e consome ou
- *   devolve lote, como qualquer saída/entrada).
+ * - **Criar:** guarda a hora de abertura e, por produto, o Total no galpão e o
+ *   "a enviar" (vendido do galpão, ainda não despachado: está na prateleira).
+ *   É o que a folha impressa mostra.
+ * - **Contar:** cada produto congela na hora em que a contagem dele é
+ *   digitada (`stock-count-lines.ts`). "Não contado" é diferente de 0.
+ * - **Aprovar:** ajuste = contado − esperado na hora da contagem
+ *   (`stock-count-approval.ts`), aplicado sobre o saldo de agora. Cada ajuste
+ *   vira uma movimentação "Inventário" (e consome ou devolve lote, como
+ *   qualquer saída/entrada).
  */
-
-/**
- * Ajuste de uma linha: contado − o que deveria estar na prateleira na
- * referência (Total no galpão + vendido ainda não despachado). Não contado = sem ajuste.
- */
-export function countLineAdjustment(line: {
-  countedQty: number | null;
-  expectedOwnQty: number;
-  pendingShipmentQty: number;
-}): number | null {
-  if (line.countedQty == null) return null;
-  return line.countedQty - (line.expectedOwnQty + line.pendingShipmentQty);
-}
-
-/** Envio que ainda não saiu do vendedor: a unidade continua na prateleira. */
-const NOT_DISPATCHED = new Set(["pending", "handling", "ready_to_ship"]);
-const PENDING_LOOKBACK_DAYS = 15;
 
 async function pendingShipmentUnits(
   organizationId: string,
   accessToken: string,
   stockItemIds: string[],
+  at: Date,
 ): Promise<Map<string, number>> {
-  const since = new Date(Date.now() - PENDING_LOOKBACK_DAYS * 86_400_000);
+  const since = new Date(at.getTime() - PENDING_LOOKBACK_DAYS * 86_400_000);
   const sales = await prisma.stockMovement.findMany({
     where: {
       organizationId,
@@ -69,26 +55,21 @@ async function pendingShipmentUnits(
   );
   const open = sales.filter((s) => !reversed.has(`${s.sourceId}|${s.sourceLineKey}|${s.stockItemId}`));
   const shipmentIds = [...new Set(open.map((s) => s.shipmentId as string))];
-  const { apiBase } = getMercadoLibreConfig();
-  const statuses = new Map<string, string | null>();
+  const dispatch = new Map<string, ShipmentDispatch>();
+  let firstError: unknown = null;
   await mapWithConcurrency(shipmentIds, 6, async (id) => {
     try {
-      const res = await fetchWithRetry(
-        `${apiBase}/shipments/${encodeURIComponent(id)}`,
-        { headers: { Authorization: `Bearer ${accessToken}`, "x-format-new": "true" }, cache: "no-store" },
-        { maxAttempts: 3 },
-      );
-      const body = (await res.json()) as { status?: string };
-      statuses.set(id, body.status ?? null);
-    } catch {
-      // Sem o status, não conta como "a enviar" (o ajuste fica mais conservador).
-      statuses.set(id, null);
+      const read = await fetchShipmentDispatch(accessToken, id);
+      if (read) dispatch.set(id, read);
+    } catch (err) {
+      // Sem a leitura, não conta como "a enviar" (o ajuste fica conservador).
+      firstError ??= err;
     }
   });
+  if (firstError) logServerError("[stock/counts] leitura de envio", firstError);
   const result = new Map<string, number>();
   for (const sale of open) {
-    const status = statuses.get(sale.shipmentId as string);
-    if (!status || !NOT_DISPATCHED.has(status)) continue;
+    if (!wasOnShelfAt(dispatch.get(sale.shipmentId as string), at)) continue;
     result.set(sale.stockItemId, (result.get(sale.stockItemId) ?? 0) + -sale.quantity);
   }
   return result;
@@ -130,6 +111,7 @@ export async function createStockCount(input: {
     organizationId,
     input.accessToken,
     rows.map((r) => r.stockItemId),
+    referenceAt,
   );
 
   const count = await prisma.stockCount.create({
@@ -157,85 +139,6 @@ export async function createStockCount(input: {
     select: { id: true },
   });
   return { countId: count.id };
-}
-
-export async function saveStockCountLines(input: {
-  organizationId: string;
-  countId: string;
-  lines: Array<{ stockItemId: string; countedQty: number | null; note: string | null }>;
-}): Promise<void> {
-  const count = await prisma.stockCount.findFirst({
-    where: { id: input.countId, organizationId: input.organizationId },
-    select: { status: true },
-  });
-  if (!count) throw new StockActionError("count_not_found");
-  if (count.status !== "counting") throw new StockActionError("count_closed");
-  for (const line of input.lines) {
-    if (line.countedQty != null && (!Number.isInteger(line.countedQty) || line.countedQty < 0)) {
-      throw new StockActionError("invalid_input");
-    }
-    await prisma.stockCountLine.updateMany({
-      where: { organizationId: input.organizationId, countId: input.countId, stockItemId: line.stockItemId },
-      data: { countedQty: line.countedQty, note: line.note?.trim() ? line.note.trim().slice(0, 300) : null },
-    });
-  }
-}
-
-export async function approveStockCount(input: {
-  organizationId: string;
-  countId: string;
-  mlUserId: number;
-}): Promise<{ adjusted: number }> {
-  const { organizationId } = input;
-  const by = toDbSellerId(input.mlUserId);
-  return prisma.$transaction(async (tx) => {
-    await lockOrganizationLedger(tx, organizationId);
-    const count = await tx.stockCount.findFirst({
-      where: { id: input.countId, organizationId },
-      include: { lines: true },
-    });
-    if (!count) throw new StockActionError("count_not_found");
-    if (count.status !== "counting") throw new StockActionError("count_closed");
-    const now = new Date();
-    const movements = [];
-    // Linhas agrupadas pelo ajuste: um UPDATE por valor, não um por linha.
-    const idsByAdjustment = new Map<number, string[]>();
-    let adjusted = 0;
-    for (const line of count.lines) {
-      const adjustment = countLineAdjustment(line);
-      if (adjustment == null) continue;
-      const group = idsByAdjustment.get(adjustment);
-      if (group) group.push(line.id);
-      else idsByAdjustment.set(adjustment, [line.id]);
-      if (adjustment === 0) continue;
-      adjusted += 1;
-      movements.push({
-        stockItemId: line.stockItemId,
-        type: "inventory_count" as const,
-        location: "own" as const,
-        quantity: adjustment,
-        occurredAt: now,
-        sourceType: "inventory" as const,
-        sourceId: count.id,
-        sourceLineKey: line.stockItemId,
-        reason: `Inventário de ${count.referenceAt.toISOString().slice(0, 10)}`,
-        note: line.note,
-        createdByMlUserId: by,
-      });
-    }
-    for (const [adjustmentQty, ids] of idsByAdjustment) {
-      await tx.stockCountLine.updateMany({
-        where: { organizationId, countId: count.id, id: { in: ids } },
-        data: { adjustmentQty },
-      });
-    }
-    await insertMovements(tx, organizationId, movements);
-    await tx.stockCount.update({
-      where: { id: count.id },
-      data: { status: "approved", approvedAt: now, approvedByMlUserId: by },
-    });
-    return { adjusted };
-  }, LEDGER_TX_OPTIONS);
 }
 
 export async function cancelStockCount(organizationId: string, countId: string): Promise<void> {
@@ -283,15 +186,20 @@ export async function loadStockCounts(organizationId: string): Promise<StockCoun
     where: { organizationId },
     orderBy: { createdAt: "desc" },
     take: 50,
-    include: { lines: { select: { countedQty: true, expectedOwnQty: true, pendingShipmentQty: true, unitCost: true } } },
+    include: {
+      lines: {
+        select: { countedQty: true, expectedOwnQty: true, pendingShipmentQty: true, unitCost: true, adjustmentQty: true },
+      },
+    },
   });
   return counts.map((c) => {
     let counted = 0;
     let divergences = 0;
     let value = 0;
     for (const l of c.lines) {
-      const diff = countLineAdjustment(l);
-      if (diff == null) continue;
+      // Aprovado: o ajuste gravado (pela hora da contagem). Aberto: a prévia pela abertura.
+      const diff = c.status === "approved" ? l.adjustmentQty : countLineAdjustment(l);
+      if (l.countedQty == null || diff == null) continue;
       counted += 1;
       if (diff !== 0) {
         divergences += 1;
@@ -312,6 +220,19 @@ export async function loadStockCounts(organizationId: string): Promise<StockCoun
   });
 }
 
+/** Inventário em contagem (para o aviso nas telas do Estoque). */
+export type OpenStockCount = { id: string; referenceAt: string; supplierName: string | null };
+
+export async function loadOpenStockCounts(organizationId: string): Promise<OpenStockCount[]> {
+  const counts = await prisma.stockCount.findMany({
+    where: { organizationId, status: "counting" },
+    orderBy: { referenceAt: "asc" },
+    take: 10,
+    select: { id: true, referenceAt: true, supplierName: true },
+  });
+  return counts.map((c) => ({ id: c.id, referenceAt: c.referenceAt.toISOString(), supplierName: c.supplierName }));
+}
+
 export type StockCountDetailLine = {
   stockItemId: string;
   position: number;
@@ -321,11 +242,22 @@ export type StockCountDetailLine = {
   expectedOwnQty: number;
   pendingShipmentQty: number;
   countedQty: number | null;
+  /** Hora da contagem (primeira digitação); `null` sem contagem ou contada antes do campo existir. */
+  countedAt: string | null;
   note: string | null;
   unitCost: number | null;
   adjustmentQty: number | null;
-  /** Vendas de casa depois da referência: conferir se saíram antes da contagem. */
-  salesAfterReference: number;
+  /** Esperado no galpão na hora da contagem (gravado na aprovação). */
+  expectedAtCountQty: number | null;
+  /** Unidades vendidas do galpão desde a abertura (até a aprovação). */
+  salesSinceOpening: number;
+  /**
+   * O produto teve venda ou lançamento no galpão desde a abertura: a
+   * diferença pela abertura não vale, a aprovação acerta pela hora da contagem.
+   */
+  changedSinceOpening: boolean;
+  /** Depósito Flex/Agência agora (lido do ML). */
+  depositNow: number | null;
 };
 
 export type StockCountDetail = {
@@ -344,18 +276,41 @@ export async function loadStockCount(organizationId: string, countId: string): P
     include: { lines: { orderBy: { position: "asc" } } },
   });
   if (!count) return null;
-  const after = await prisma.stockMovement.groupBy({
-    by: ["stockItemId"],
-    where: {
-      organizationId,
-      stockItemId: { in: count.lines.map((l) => l.stockItemId) },
-      type: "sale",
-      location: "own",
-      occurredAt: { gt: count.referenceAt, ...(count.approvedAt ? { lte: count.approvedAt } : {}) },
-    },
-    _sum: { quantity: true },
-  });
-  const afterById = new Map(after.map((a) => [a.stockItemId, -(a._sum.quantity ?? 0)]));
+  const itemIds = count.lines.map((l) => l.stockItemId);
+  const until = count.approvedAt ? { lte: count.approvedAt } : {};
+  const [sales, others, positions] = await Promise.all([
+    prisma.stockMovement.groupBy({
+      by: ["stockItemId"],
+      where: {
+        organizationId,
+        stockItemId: { in: itemIds },
+        type: "sale",
+        location: "own",
+        occurredAt: { gt: count.referenceAt, ...until },
+      },
+      _sum: { quantity: true },
+    }),
+    prisma.stockMovement.groupBy({
+      by: ["stockItemId"],
+      where: {
+        organizationId,
+        stockItemId: { in: itemIds },
+        location: "own",
+        type: { notIn: ["sale", "sale_reversal"] },
+        createdAt: { gt: count.referenceAt, ...until },
+      },
+      _count: { _all: true },
+    }),
+    prisma.stockItemMlPosition.findMany({
+      where: { organizationId, stockItemId: { in: itemIds } },
+      select: { stockItemId: true, depositQty: true, fetchedAt: true, error: true },
+    }),
+  ]);
+  const salesById = new Map(sales.map((a) => [a.stockItemId, -(a._sum.quantity ?? 0)]));
+  const othersById = new Map(others.map((a) => [a.stockItemId, a._count._all]));
+  const depositById = new Map(
+    positions.map((p) => [p.stockItemId, p.fetchedAt && !p.error ? p.depositQty : null]),
+  );
   return {
     id: count.id,
     status: count.status,
@@ -363,19 +318,26 @@ export async function loadStockCount(organizationId: string, countId: string): P
     approvedAt: count.approvedAt?.toISOString() ?? null,
     supplierName: count.supplierName,
     blind: count.blind,
-    lines: count.lines.map((l) => ({
-      stockItemId: l.stockItemId,
-      position: l.position,
-      title: l.title,
-      sku: l.sku,
-      supplierName: l.supplierName,
-      expectedOwnQty: l.expectedOwnQty,
-      pendingShipmentQty: l.pendingShipmentQty,
-      countedQty: l.countedQty,
-      note: l.note,
-      unitCost: l.unitCost == null ? null : Number(l.unitCost),
-      adjustmentQty: l.adjustmentQty,
-      salesAfterReference: afterById.get(l.stockItemId) ?? 0,
-    })),
+    lines: count.lines.map((l) => {
+      const salesSinceOpening = salesById.get(l.stockItemId) ?? 0;
+      return {
+        stockItemId: l.stockItemId,
+        position: l.position,
+        title: l.title,
+        sku: l.sku,
+        supplierName: l.supplierName,
+        expectedOwnQty: l.expectedOwnQty,
+        pendingShipmentQty: l.pendingShipmentQty,
+        countedQty: l.countedQty,
+        countedAt: l.countedAt?.toISOString() ?? null,
+        note: l.note,
+        unitCost: l.unitCost == null ? null : Number(l.unitCost),
+        adjustmentQty: l.adjustmentQty,
+        expectedAtCountQty: l.expectedAtCountQty,
+        salesSinceOpening,
+        changedSinceOpening: salesSinceOpening > 0 || (othersById.get(l.stockItemId) ?? 0) > 0,
+        depositNow: depositById.get(l.stockItemId) ?? null,
+      };
+    }),
   };
 }

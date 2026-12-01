@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { parseJsonBody } from "@/lib/api/api-validation";
+import { parseJsonBody, parseQuery } from "@/lib/api/api-validation";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
-import { deleteStockCount, saveStockCountLines } from "@/lib/stock/stock-counts";
+import { saveStockCountLines } from "@/lib/stock/stock-count-lines";
+import { deleteStockCount } from "@/lib/stock/stock-counts";
+
+const paramsSchema = z.object({ countId: z.string().min(1).max(64) });
 
 const bodySchema = z.object({
   lines: z
@@ -18,19 +21,24 @@ const bodySchema = z.object({
     .max(2000),
 });
 
-/** Salva o que foi contado (digitação da folha). */
+/** Salva o que foi contado (digitação da folha) e devolve a hora da contagem de cada linha. */
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ countId: string }> },
 ) {
   const auth = await requireOrganization();
   if (!auth.ok) return NextResponse.json({ error: auth.reason }, { status: auth.status });
-  const { countId } = await params;
+  const parsedParams = parseQuery(await params, paramsSchema);
+  if (!parsedParams.ok) return parsedParams.response;
   const parsed = await parseJsonBody(request, bodySchema);
   if (!parsed.ok) return parsed.response;
   try {
-    await saveStockCountLines({ organizationId: auth.ctx.organizationId, countId, lines: parsed.data.lines });
-    return NextResponse.json({ ok: true });
+    const result = await saveStockCountLines({
+      organizationId: auth.ctx.organizationId,
+      countId: parsedParams.data.countId,
+      lines: parsed.data.lines,
+    });
+    return NextResponse.json({ ok: true, countedAt: result.countedAt });
   } catch (e) {
     return stockActionErrorResponse("api/stock/counts/[countId] PATCH", e);
   }
@@ -43,9 +51,10 @@ export async function DELETE(
 ) {
   const auth = await requireOrganization();
   if (!auth.ok) return NextResponse.json({ error: auth.reason }, { status: auth.status });
-  const { countId } = await params;
+  const parsedParams = parseQuery(await params, paramsSchema);
+  if (!parsedParams.ok) return parsedParams.response;
   try {
-    await deleteStockCount(auth.ctx.organizationId, countId);
+    await deleteStockCount(auth.ctx.organizationId, parsedParams.data.countId);
     return NextResponse.json({ ok: true });
   } catch (e) {
     return stockActionErrorResponse("api/stock/counts/[countId] DELETE", e);

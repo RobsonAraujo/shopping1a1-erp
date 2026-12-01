@@ -27,7 +27,9 @@ export class StockActionError extends Error {
       | "count_closed"
       | "count_empty"
       | "count_open_exists"
-      | "count_approved",
+      | "count_approved"
+      | "count_changed"
+      | "sync_busy",
   ) {
     super(code);
   }
