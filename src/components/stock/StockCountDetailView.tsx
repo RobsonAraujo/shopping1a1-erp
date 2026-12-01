@@ -35,7 +35,7 @@ type View = "all" | "pending" | "diff";
 type ConfirmAction = "cancel" | "delete";
 
 const EXPECTED_HINT =
-  "O que deveria estar fisicamente no galpão na abertura do inventário: o Total no galpão (Depósito Flex/Agência + não separado) mais o vendido que ainda não tinha saído. O Full não entra. Produto com venda ou lançamento depois da abertura é acertado na aprovação, pela hora em que você contou.";
+  "Quanto você deve encontrar no galpão (Depósito Flex/Agência + não separado). Já soma os pedidos vendidos que ainda estão aí esperando a coleta: a venda baixa na hora, mas a mercadoria só sai quando o pedido é despachado. Exemplo: o sistema tem 20 e há 2 pedidos esperando a coleta, então o esperado é 22. O estoque do Full não entra nesta conta. Se o produto vender depois que o inventário foi aberto, a conta final sai na aprovação, pela hora em que você contou.";
 
 function parseCounted(raw: string): number | null {
   return raw.trim() === "" ? null : Math.max(0, Math.floor(Number(raw) || 0));
@@ -157,6 +157,13 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
     if (await save()) setApproveOpen(true);
   }
 
+  /** Sai da contagem sem aprovar: salva o que falta e o inventário fica em andamento. */
+  async function finishLater() {
+    if (!(await save())) return;
+    toast.success("Contagem salva. O inventário fica em andamento até você aprovar.");
+    router.push("/dashboard/inventory/inventario");
+  }
+
   async function finish(action: ConfirmAction) {
     setBusy(true);
     try {
@@ -228,7 +235,10 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
             {editable ? (
               <>
                 <Button variant="ghost" onClick={() => setConfirm("cancel")}>
-                  Cancelar
+                  Cancelar inventário
+                </Button>
+                <Button variant="outline" onClick={() => void finishLater()} disabled={saving}>
+                  Terminar depois
                 </Button>
                 <Button onClick={() => void openApprove()} disabled={summary.counted === 0 || saving}>
                   <CheckCircle2 aria-hidden />
@@ -241,9 +251,9 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
         <StockCountSummaryCards summary={summary} total={count.lines.length} />
         {editable ? (
           <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-            {saving ? "Salvando…" : dirty.size > 0 ? "Alterações não salvas…" : "Tudo salvo."} Deixe em branco o que não
-            foi contado: em branco é diferente de 0. Enter pula para o próximo produto. Para recontar, apague e digite de
-            novo: a hora da contagem muda.
+            {saving ? "Salvando…" : dirty.size > 0 ? "Alterações não salvas…" : "Tudo salvo."} A contagem salva sozinha:
+            pode sair e voltar depois. Deixe em branco o que não foi contado: em branco é diferente de 0. Enter pula para o
+            próximo produto. Para recontar, apague e digite de novo: a hora da contagem muda.
           </p>
         ) : null}
       </Card>
@@ -299,7 +309,8 @@ export function StockCountDetailView({ count, companyName }: { count: StockCount
                       <span className="block text-[11px] text-[var(--muted-foreground)]">na hora da contagem</span>
                     ) : l.pendingShipmentQty > 0 ? (
                       <span className="block text-[11px] text-[var(--muted-foreground)]">
-                        inclui {formatUnits(l.pendingShipmentQty)} a enviar
+                        inclui {formatUnits(l.pendingShipmentQty)} vendido{l.pendingShipmentQty === 1 ? "" : "s"} esperando
+                        coleta
                       </span>
                     ) : null}
                   </td>

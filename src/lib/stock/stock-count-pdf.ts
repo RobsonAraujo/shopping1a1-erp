@@ -111,7 +111,7 @@ export function downloadStockCountPdf(count: StockCountDetail, companyName: stri
   );
   if (!count.blind) {
     doc.text(
-      "\"Esperado\" (na abertura) já inclui o que foi vendido e ainda não saiu para entrega (\"A enviar\"): esses itens ainda estão na prateleira.",
+      "\"Esperado\" já soma os pedidos vendidos que ainda estão no galpão esperando a coleta (coluna \"A enviar\"). O Full não entra.",
       14,
       y + 10,
     );
