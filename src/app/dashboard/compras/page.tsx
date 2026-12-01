@@ -18,6 +18,8 @@ import { readSession } from "@/lib/mercadolibre/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import { DEFAULT_KANBAN_APPEARANCE } from "@/lib/kanban/kanban-column-colors";
+import type { KanbanBoardNoteView } from "@/lib/kanban/kanban-notes";
+import { loadKanbanBoardNotesOrEmpty } from "@/lib/kanban/kanban-notes-data";
 
 const DEFAULT_SETTINGS: KanbanBoardSettingsRow = {
   background: "",
@@ -27,11 +29,14 @@ const DEFAULT_SETTINGS: KanbanBoardSettingsRow = {
 async function ComprasDataSection({
   boardsPromise,
   columnsPromise,
+  notesPromise,
   background,
   appearance,
 }: {
   boardsPromise: Promise<OperationsBoardsData>;
   columnsPromise: Promise<KanbanColumnRow[]>;
+  /** Nunca rejeita: sem notas, o quadro abre com o painel vazio. */
+  notesPromise: Promise<KanbanBoardNoteView[]>;
   background: string;
   appearance: KanbanBoardSettingsRow["appearance"];
 }) {
@@ -67,6 +72,7 @@ async function ComprasDataSection({
       initialColumns={columns}
       initialBackground={background}
       initialAppearance={appearance}
+      initialNotes={await notesPromise}
     />
   );
 }
@@ -95,6 +101,7 @@ export default async function ComprasPage() {
     organizationId,
     "purchase",
   );
+  const notesPromise = loadKanbanBoardNotesOrEmpty(organizationId, "purchase");
 
   let settings = DEFAULT_SETTINGS;
   try {
@@ -110,6 +117,7 @@ export default async function ComprasPage() {
       <ComprasDataSection
         boardsPromise={boardsPromise}
         columnsPromise={columnsPromise}
+        notesPromise={notesPromise}
         background={settings.background}
         appearance={settings.appearance}
       />

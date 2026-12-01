@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { cva } from "class-variance-authority";
 import { ChevronDown, LogOut, Store } from "lucide-react";
 import { NavPendingHint } from "@/components/shared/NavPendingHint";
 import { Badge } from "@/components/ui/badge";
@@ -18,10 +19,53 @@ import {
   isDashboardNavGroupActive,
   isDashboardNavItemActive,
 } from "@/lib/dashboard-nav";
+import {
+  OVERLAY_HEADER_ACTIVE_CLASS,
+  OVERLAY_HEADER_BUTTON_CLASS,
+} from "@/lib/ui/overlay-header";
 import { cn } from "@/lib/utils";
 
 const SECTION_LABEL_CLASS =
   "px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]";
+
+/**
+ * `default`: barra do topo do dashboard. `overlay`: barra translúcida do
+ * quadro em tela cheia (Kanban), por cima do fundo escolhido pelo usuário.
+ */
+export type DashboardNavVariant = "default" | "overlay";
+
+const navEntryVariants = cva("shrink-0", {
+  variants: {
+    variant: { default: "", overlay: OVERLAY_HEADER_BUTTON_CLASS },
+    active: { true: "", false: "" },
+  },
+  compoundVariants: [
+    {
+      variant: "default",
+      active: true,
+      className: "bg-[var(--accent)] text-[var(--accent-foreground)]",
+    },
+    { variant: "overlay", active: true, className: OVERLAY_HEADER_ACTIVE_CLASS },
+  ],
+  defaultVariants: { variant: "default", active: false },
+});
+
+const navContainerVariants = cva(
+  "hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] sm:flex [&::-webkit-scrollbar]:hidden",
+  {
+    variants: {
+      variant: { default: "ml-4 lg:ml-6", overlay: "ml-1" },
+    },
+    defaultVariants: { variant: "default" },
+  },
+);
+
+const navDividerVariants = cva("mx-2 h-5 w-px shrink-0", {
+  variants: {
+    variant: { default: "bg-[var(--border)]", overlay: "bg-white/25" },
+  },
+  defaultVariants: { variant: "default" },
+});
 
 /**
  * Aberto/fechado de um menu da barra. A navegação terminou: fecha. Ajuste no
@@ -142,9 +186,11 @@ function NavGroupSections({
 function NavDropdownGroup({
   group,
   pathname,
+  variant,
 }: {
   group: DashboardNavGroup;
   pathname: string;
+  variant: DashboardNavVariant;
 }) {
   const [open, setOpen] = useNavMenuOpen(pathname);
   const groupActive = isDashboardNavGroupActive(pathname, group);
@@ -158,10 +204,7 @@ function NavDropdownGroup({
           size="sm"
           aria-haspopup="menu"
           aria-expanded={open}
-          className={cn(
-            "shrink-0 gap-1",
-            groupActive && "bg-[var(--accent)] text-[var(--accent-foreground)]",
-          )}
+          className={cn("gap-1", navEntryVariants({ variant, active: groupActive }))}
         >
           {group.label}
           <ChevronDown
@@ -192,9 +235,11 @@ function NavDropdownGroup({
 function TopNavLink({
   item,
   pathname,
+  variant,
 }: {
   item: DashboardNavItem;
   pathname: string;
+  variant: DashboardNavVariant;
 }) {
   const Icon = item.icon;
   const active = isDashboardNavItemActive(pathname, item);
@@ -203,10 +248,7 @@ function TopNavLink({
     <Button variant="ghost" size="sm" asChild>
       <Link
         href={item.href}
-        className={cn(
-          "relative shrink-0 gap-2",
-          active && "bg-[var(--accent)] text-[var(--accent-foreground)]",
-        )}
+        className={cn("relative gap-2", navEntryVariants({ variant, active }))}
         aria-current={active ? "page" : undefined}
         aria-label={item.shortLabel ? item.label : undefined}
         title={item.shortLabel ? item.label : (item.title ?? item.description)}
@@ -229,24 +271,24 @@ function TopNavLink({
 /**
  * Barra do topo: os links do dia a dia (Início, Ações do dia), um divisor e as
  * áreas em menus. Configurações e Sair ficam no menu da conta, à direita.
+ * Só a partir de `sm`; no celular o caminho é o menu lateral.
  */
-export function DashboardNav() {
+export function DashboardNav({ variant = "default" }: { variant?: DashboardNavVariant }) {
   const pathname = usePathname();
 
   return (
-    <nav
-      className="ml-4 hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] sm:flex lg:ml-6 [&::-webkit-scrollbar]:hidden"
-      aria-label="Principal"
-    >
+    <nav className={navContainerVariants({ variant })} aria-label="Principal">
       {DASHBOARD_TOP_NAV_ITEMS.map((item) => (
-        <TopNavLink key={item.href} item={item} pathname={pathname} />
+        <TopNavLink key={item.href} item={item} pathname={pathname} variant={variant} />
       ))}
-      <span
-        aria-hidden
-        className="mx-2 h-5 w-px shrink-0 bg-[var(--border)]"
-      />
+      <span aria-hidden className={navDividerVariants({ variant })} />
       {DASHBOARD_DROPDOWN_NAV_GROUPS.map((group) => (
-        <NavDropdownGroup key={group.id} group={group} pathname={pathname} />
+        <NavDropdownGroup
+          key={group.id}
+          group={group}
+          pathname={pathname}
+          variant={variant}
+        />
       ))}
     </nav>
   );

@@ -102,6 +102,11 @@ export function useOperationsBoardCards(
   /** Movimentos em voo: id do ciclo → quantos PATCHs ainda sem resposta. */
   const pending = useRef(new Map<string, number>());
 
+  /** Produtos desativados nesta visita ao quadro. Um snapshot do servidor
+   * (fim do stream, Sincronizar) que partiu antes da desativação ainda traz
+   * o card; ele não volta. Reativar em Produtos e reabrir o quadro traz. */
+  const removedMlItemIds = useRef(new Set<string>());
+
   const queuedPatches = useRef(new Map<string, OperationsCardSalesPatch>());
   const frame = useRef<number | null>(null);
 
@@ -121,10 +126,20 @@ export function useOperationsBoardCards(
       // Patch de venda acumulado é mais velho que o snapshot — aplica antes.
       flushSalesPatches();
       const pendingIds = new Set(pending.current.keys());
-      setCards((prev) => mergeOperationsBoardCards(prev, incoming, pendingIds));
+      const removed = removedMlItemIds.current;
+      const visible =
+        removed.size > 0 ? incoming.filter((card) => !removed.has(card.mlItemId)) : incoming;
+      setCards((prev) => mergeOperationsBoardCards(prev, visible, pendingIds));
     },
     [flushSalesPatches],
   );
+
+  /** Tira do quadro os cards de um produto desativado (o servidor já gravou;
+   * o próximo load nem traz o card). */
+  const removeCardsByMlItemId = useCallback((mlItemId: string) => {
+    removedMlItemIds.current.add(mlItemId);
+    setCards((prev) => prev.filter((card) => card.mlItemId !== mlItemId));
+  }, []);
 
   /** Linhas devolvidas pelo servidor (move ou exclusão de coluna). */
   const applyServerRows = useCallback((rows: MovedCycleRow[]) => {
@@ -286,5 +301,6 @@ export function useOperationsBoardCards(
     refresh,
     moveCycles,
     applyServerRows,
+    removeCardsByMlItemId,
   };
 }

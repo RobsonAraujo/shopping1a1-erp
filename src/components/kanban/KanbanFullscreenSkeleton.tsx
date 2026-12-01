@@ -17,8 +17,11 @@ export function KanbanFullscreenSkeleton({
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div className="flex shrink-0 items-center gap-2 border-b border-white/10 bg-black/15 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:gap-3 sm:px-6 sm:py-3 sm:pt-3">
           <Skeleton className="size-8 rounded-md bg-white/20" />
-          <Skeleton className="size-8 rounded-md bg-white/20" />
-          <h2 className="min-w-0 truncate text-base font-semibold text-white sm:text-lg">{title}</h2>
+          <h2 className="min-w-0 truncate text-base font-semibold text-white sm:shrink-0 sm:text-lg">{title}</h2>
+          {/* Lugar da barra do menu principal (só a partir de sm) e, à direita,
+              do botão Notas e do ☰ do celular. */}
+          <Skeleton className="ml-2 hidden h-8 w-96 rounded-md bg-white/15 sm:block" />
+          <Skeleton className="ml-auto size-8 rounded-md bg-white/20" />
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-3 pt-3 sm:gap-5 sm:overflow-visible sm:px-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">

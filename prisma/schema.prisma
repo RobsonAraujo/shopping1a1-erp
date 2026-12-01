@@ -38,9 +38,10 @@ model Organization {
   createdAt       DateTime           @default(now()) @map("created_at")
   updatedAt       DateTime           @updatedAt @map("updated_at")
 
-  members         OrganizationMember[]
-  mlSellers       OrganizationMlSeller[]
-  dashboardLayout DashboardLayout?
+  members          OrganizationMember[]
+  mlSellers        OrganizationMlSeller[]
+  dashboardLayout  DashboardLayout?
+  kanbanBoardNotes KanbanBoardNote[]
 
   @@map("organizations")
 }
@@ -332,6 +333,22 @@ model KanbanBoardSettings {
 
   @@unique([organizationId, kind])
   @@map("kanban_board_settings")
+}
+
+/// Nota avulsa de um quadro (Compras ou Agendamento Full), não de um card:
+/// lembretes de quem organiza o quadro, vistos pela equipe toda. Só cria e
+/// apaga, sem edição.
+model KanbanBoardNote {
+  id             String             @id @default(cuid())
+  organizationId String             @map("organization_id")
+  kind           OperationCycleKind
+  text           String             @db.Text
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, kind, createdAt])
+  @@map("kanban_board_notes")
 }
 
 model CatalogCompetitionSnapshot {

@@ -1,18 +1,24 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { PowerOff } from "lucide-react";
+import { toast } from "sonner";
+import { DeactivateProductDialog } from "@/components/shared/DeactivateProductDialog";
 import { itemListSearchEmptyMessage } from "@/components/shared/ItemListSearch";
 import { OperationsCardBody } from "@/components/operacoes-full/OperationsKanbanCard";
 import { KanbanBoard } from "@/components/kanban/KanbanBoard";
+import type { KanbanCardExtraAction } from "@/components/kanban/KanbanCardMenu";
 import { KanbanFullscreenFrame } from "@/components/kanban/KanbanFullscreenFrame";
 import { KanbanToolbar } from "@/components/kanban/KanbanToolbar";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import type { OperationsBoardCard } from "@/lib/compras/replenishment-cycle-data";
 import { matchesItemListSearch } from "@/lib/item-list-search";
+import { requestProductActive } from "@/lib/products/product-status-client";
 import { useKanbanBoard, type KanbanColumnRow } from "@/hooks/use-kanban-columns";
 import { useOperationsBoardCards } from "@/hooks/use-operations-board-cards";
 import type { OperationCycleKind } from "@/generated/prisma/client";
 import type { KanbanAppearance } from "@/lib/kanban/kanban-column-colors";
+import type { KanbanBoardNoteView } from "@/lib/kanban/kanban-notes";
 
 type OperationsKanbanProps = {
   initialCards: OperationsBoardCard[];
@@ -24,6 +30,8 @@ type OperationsKanbanProps = {
   initialColumns: KanbanColumnRow[];
   initialBackground: string;
   initialAppearance: KanbanAppearance;
+  /** Notas avulsas do quadro, carregadas no servidor. */
+  initialNotes: KanbanBoardNoteView[];
 };
 
 const KIND_LABEL: Record<OperationCycleKind, string> = {
@@ -47,6 +55,7 @@ export function OperationsKanban({
   initialColumns,
   initialBackground,
   initialAppearance,
+  initialNotes,
 }: OperationsKanbanProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const board = useKanbanBoard(kind, {
@@ -65,7 +74,38 @@ export function OperationsKanban({
     refresh,
     moveCycles,
     applyServerRows,
+    removeCardsByMlItemId,
   } = useOperationsBoardCards(kind, initialCards, columns);
+  const [pendingDeactivate, setPendingDeactivate] = useState<OperationsBoardCard | null>(null);
+  const [deactivating, setDeactivating] = useState(false);
+
+  // Estável: as colunas e os cards do board são memoizados.
+  const getCardActions = useCallback(
+    (card: OperationsBoardCard): readonly KanbanCardExtraAction[] => [
+      {
+        id: "deactivate",
+        label: "Desativar produto",
+        icon: PowerOff,
+        destructive: true,
+        onSelect: () => setPendingDeactivate(card),
+      },
+    ],
+    [],
+  );
+
+  async function confirmDeactivate() {
+    if (!pendingDeactivate) return;
+    setDeactivating(true);
+    const result = await requestProductActive(pendingDeactivate.mlItemId, false);
+    setDeactivating(false);
+    if (!result.ok) {
+      toast.error(result.message, { duration: 8000 });
+      return;
+    }
+    removeCardsByMlItemId(pendingDeactivate.mlItemId);
+    setPendingDeactivate(null);
+    toast.success("Produto desativado.");
+  }
 
   const filterCard = useMemo(
     () =>
@@ -104,7 +144,12 @@ export function OperationsKanban({
   const errors = [...new Set([cardsError, board.error, streamError].filter(Boolean))];
 
   return (
-    <KanbanFullscreenFrame title={KIND_LABEL[kind]} count={cards.length} background={board.background}>
+    <KanbanFullscreenFrame
+      title={KIND_LABEL[kind]}
+      count={cards.length}
+      background={board.background}
+      notes={{ kind, initialNotes }}
+    >
       <div className="flex h-full min-h-0 flex-col gap-3 max-sm:overflow-hidden sm:gap-5">
         <div className="flex shrink-0 flex-col gap-3 px-3 pt-3 sm:gap-5 sm:px-4">
           <KanbanToolbar
@@ -156,8 +201,20 @@ export function OperationsKanban({
           onToggleCollapse={board.toggleCollapse}
           appearance={board.appearance}
           setColumnColor={board.setColumnColor}
+          getCardActions={getCardActions}
         />
       </div>
+
+      <DeactivateProductDialog
+        product={
+          pendingDeactivate
+            ? { mlItemId: pendingDeactivate.mlItemId, label: getCycleLabel(pendingDeactivate) }
+            : null
+        }
+        pending={deactivating}
+        onConfirm={() => void confirmDeactivate()}
+        onCancel={() => setPendingDeactivate(null)}
+      />
     </KanbanFullscreenFrame>
   );
 }

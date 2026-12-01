@@ -17,6 +17,7 @@ import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { KitsModal } from "@/components/produtos/KitsModal";
 import { ImportAllProductsModal } from "@/components/produtos/ImportAllProductsModal";
+import { DeactivateProductDialog } from "@/components/shared/DeactivateProductDialog";
 import { ItemListSearch } from "@/components/shared/ItemListSearch";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -64,6 +65,7 @@ import {
 import { readApiError } from "@/lib/api/api-client-error";
 import { filterByItemListSearch } from "@/lib/item-list-search";
 import type { ProductView } from "@/lib/products/product-data";
+import { requestProductActive } from "@/lib/products/product-status-client";
 import {
   listingOptionsSummary,
   type ListingOptionChip,
@@ -833,6 +835,7 @@ export function ProductsClient() {
   const [showInactive, setShowInactive] = useState(false);
   const [pendingDeactivate, setPendingDeactivate] =
     useState<ProductView | null>(null);
+  const [deactivating, setDeactivating] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<ProductView | null>(null);
   const [levelingSuggestion, setLevelingSuggestion] = useState<{
     sku: string;
@@ -1112,36 +1115,22 @@ export function ProductsClient() {
   }
 
   async function setProductActive(mlItemId: string, active: boolean) {
-    try {
-      const res = await fetch(
-        `/api/products/${encodeURIComponent(mlItemId)}/status`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ active }),
-        },
-      );
-      if (!res.ok) {
-        toastError(await readApiError(res, "product_status_update_failed"));
-        return;
-      }
-      const { product } = (await res.json()) as {
-        product: { mlItemId: string; active: boolean };
-      };
-      setData((prev) =>
-        prev
-          ? {
-              ...prev,
-              products: prev.products.map((p) =>
-                p.mlItemId === mlItemId ? { ...p, active: product.active } : p,
-              ),
-            }
-          : prev,
-      );
-      toast.success(active ? "Produto ativado." : "Produto desativado.");
-    } catch {
-      toastError("Falha de rede ao atualizar o status do produto.");
+    const result = await requestProductActive(mlItemId, active);
+    if (!result.ok) {
+      toastError(result.message);
+      return;
     }
+    setData((prev) =>
+      prev
+        ? {
+            ...prev,
+            products: prev.products.map((p) =>
+              p.mlItemId === mlItemId ? { ...p, active: result.active } : p,
+            ),
+          }
+        : prev,
+    );
+    toast.success(active ? "Produto ativado." : "Produto desativado.");
   }
 
   function onToggleActive(mlItemId: string, nextActive: boolean) {
@@ -1155,7 +1144,9 @@ export function ProductsClient() {
 
   async function confirmDeactivate() {
     if (!pendingDeactivate) return;
+    setDeactivating(true);
     await setProductActive(pendingDeactivate.mlItemId, false);
+    setDeactivating(false);
     setPendingDeactivate(null);
   }
 
@@ -1498,30 +1489,19 @@ export function ProductsClient() {
         />
       ) : null}
 
-      <AlertDialog
-        open={pendingDeactivate != null}
-        onOpenChange={(next) => !next && setPendingDeactivate(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Desativar produto?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingDeactivate
-                ? `"${pendingDeactivate.sku ?? pendingDeactivate.mlItemId}" some das telas operacionais (Compras, Operações Full, Estoque e Relatório de Estoque, Alertas de PMA, quadro de Fornecedores). Continua aparecendo em Meus Produtos e nos relatórios (DRE, Lucratividade, Relatório Tributário).`
-                : ""}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => void confirmDeactivate()}
-            >
-              Desativar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeactivateProductDialog
+        product={
+          pendingDeactivate
+            ? {
+                mlItemId: pendingDeactivate.mlItemId,
+                label: pendingDeactivate.sku ?? pendingDeactivate.mlItemId,
+              }
+            : null
+        }
+        pending={deactivating}
+        onConfirm={() => void confirmDeactivate()}
+        onCancel={() => setPendingDeactivate(null)}
+      />
 
       <AlertDialog
         open={pendingDelete != null}

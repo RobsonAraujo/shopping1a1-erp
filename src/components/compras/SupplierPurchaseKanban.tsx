@@ -32,6 +32,7 @@ import { supplierPathSegment } from "@/lib/compras/purchase-analysis";
 import type { OperationsBoardCard } from "@/lib/compras/replenishment-cycle-data";
 import { matchesItemListSearch } from "@/lib/item-list-search";
 import type { KanbanAppearance } from "@/lib/kanban/kanban-column-colors";
+import type { KanbanBoardNoteView } from "@/lib/kanban/kanban-notes";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useKanbanBoard, type KanbanColumnRow } from "@/hooks/use-kanban-columns";
 import {
@@ -69,6 +70,7 @@ export function SupplierPurchaseKanban({
   initialColumns,
   initialBackground,
   initialAppearance,
+  initialNotes,
 }: {
   initialCards: OperationsBoardCard[];
   /** Colunas + fundo + aparência já carregadas no servidor —
@@ -77,6 +79,8 @@ export function SupplierPurchaseKanban({
   initialColumns: KanbanColumnRow[];
   initialBackground: string;
   initialAppearance: KanbanAppearance;
+  /** Notas avulsas do quadro, carregadas no servidor. */
+  initialNotes: KanbanBoardNoteView[];
 }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [pendingBackwardMove, setPendingBackwardMove] = useState<PlannedSupplierMove | null>(null);
@@ -199,7 +203,12 @@ export function SupplierPurchaseKanban({
 
   return (
     <>
-      <KanbanFullscreenFrame title="Compras" count={supplierCards.length} background={board.background}>
+      <KanbanFullscreenFrame
+        title="Compras"
+        count={supplierCards.length}
+        background={board.background}
+        notes={{ kind: "purchase", initialNotes }}
+      >
         <div className="flex h-full min-h-0 flex-col gap-3 max-sm:overflow-hidden sm:gap-5">
           <div className="flex shrink-0 flex-col gap-3 px-3 pt-3 sm:gap-5 sm:px-4">
             <KanbanToolbar

@@ -62,8 +62,11 @@ function MobileNavLink({
 
 export function MobileDashboardMenu({
   accountName,
+  triggerClassName,
 }: {
   accountName?: string;
+  /** Estilo extra do botão ☰ (ex.: branco na barra translúcida do Kanban). */
+  triggerClassName?: string;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -75,7 +78,7 @@ export function MobileDashboardMenu({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="size-10 sm:hidden"
+          className={cn("size-10 sm:hidden", triggerClassName)}
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label="Abrir menu principal"

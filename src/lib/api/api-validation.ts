@@ -114,3 +114,6 @@ export async function readSingleFileField(
   const buffer = Buffer.from(await value.arrayBuffer());
   return { ok: true, file: value, buffer, form };
 }
+
+/** Id de anúncio do Mercado Livre (`MLB123…`) vindo de param ou body. */
+export const mlItemIdSchema = z.string().regex(/^[A-Z]{3}\d+$/, "mlItemId inválido");

@@ -31,6 +31,7 @@ const TENANT_SCOPED_MODELS = new Set([
   "SimplesRevenueMonthSnapshot",
   "KanbanColumn",
   "KanbanBoardSettings",
+  "KanbanBoardNote",
   "InventoryStockMonthSnapshot",
   "DashboardLayout",
   "ListingTarget",

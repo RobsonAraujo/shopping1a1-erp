@@ -13,6 +13,7 @@ import type { Edge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/types";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   KanbanCardMenu,
+  type KanbanCardExtraAction,
   type KanbanCardMenuAction,
 } from "@/components/kanban/KanbanCardMenu";
 import type { KanbanColumnRow } from "@/hooks/use-kanban-columns";
@@ -64,6 +65,8 @@ type KanbanCardSlotProps<T> = {
   isLast: boolean;
   menuColumns: readonly KanbanColumnRow[];
   onMenuAction: (cardId: string, action: KanbanCardMenuAction) => void;
+  /** Ações do board além de mover, no fim do menu ⋯ deste card. */
+  getCardActions?: (card: T) => readonly KanbanCardExtraAction[];
 };
 
 /**
@@ -97,6 +100,7 @@ function KanbanCardSlotImpl<T>({
   isLast,
   menuColumns,
   onMenuAction,
+  getCardActions,
 }: KanbanCardSlotProps<T>) {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [edge, setEdge] = useState<Edge | null>(null);
@@ -191,6 +195,7 @@ function KanbanCardSlotImpl<T>({
               isFirst={isFirst}
               isLast={isLast}
               onAction={(action) => onMenuAction(cardId, action)}
+              extraActions={getCardActions?.(card)}
             />,
           )}
         </div>

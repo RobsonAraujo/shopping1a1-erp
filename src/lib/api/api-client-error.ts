@@ -1,3 +1,4 @@
+import { kanbanNotesConfig } from "@/config/kanban";
 import { captureError } from "@/lib/infra/error-tracking";
 
 export const GENERIC_USER_ERROR =
@@ -16,6 +17,14 @@ export const INVALID_DATE_RANGE_USER_ERROR =
   "Escolha um período válido: a data inicial precisa ser anterior ou igual à final, com no máximo 90 dias.";
 
 const API_ERROR_MESSAGES: Record<string, string> = {
+  // Quadros (Kanban): notas e "Desativar produto" pelo card
+  product_status_update_failed: "Não foi possível mudar o status do produto.",
+  product_not_registered:
+    "Esse anúncio não tem cadastro em Produtos. Cadastre para poder desativar.",
+  kanban_note_create_failed: "Não foi possível salvar a nota. Tente de novo.",
+  kanban_note_delete_failed: "Não foi possível apagar a nota. Tente de novo.",
+  kanban_notes_limit: `Este quadro já tem ${kanbanNotesConfig.maxPerBoard} notas. Apague algumas para adicionar novas.`,
+  kanban_note_not_found: "Essa nota já tinha sido apagada. Atualize a página.",
   rotina_refresh_busy:
     "Já tem uma atualização dos anúncios rodando (talvez em outra aba). Espere ela terminar.",
   rotina_refresh_failed:

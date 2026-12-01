@@ -5,7 +5,10 @@ import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-sc
 import { extractClosestEdge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge";
 import type { Edge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/types";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { KanbanCardMenuAction } from "@/components/kanban/KanbanCardMenu";
+import type {
+  KanbanCardExtraAction,
+  KanbanCardMenuAction,
+} from "@/components/kanban/KanbanCardMenu";
 import { KanbanColumn } from "@/components/kanban/KanbanColumn";
 import { KanbanAddColumn } from "@/components/kanban/KanbanColumnHeader";
 import {
@@ -74,6 +77,9 @@ export type KanbanBoardProps<T> = {
   onToggleCollapse: (id: string, isCollapsed: boolean) => void;
   appearance: KanbanAppearance;
   setColumnColor: (columnId: string, colorId: string) => void;
+  /** Ações além de mover no menu ⋯ de cada card. Precisa ser estável
+   * (`useCallback`): as colunas e os cards são memoizados. */
+  getCardActions?: (card: T) => readonly KanbanCardExtraAction[];
 };
 
 function compareByPosition<T>(
@@ -120,6 +126,7 @@ export function KanbanBoard<T>({
   onToggleCollapse,
   appearance,
   setColumnColor,
+  getCardActions,
 }: KanbanBoardProps<T>) {
   const [drag, setDrag] = useState<DragState>(IDLE);
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
@@ -388,6 +395,7 @@ export function KanbanBoard<T>({
               onRequestDelete={requestDelete}
               onColorChange={setColumnColor}
               onCardMenuAction={handleCardMenuAction}
+              getCardActions={getCardActions}
             />
           );
         })}

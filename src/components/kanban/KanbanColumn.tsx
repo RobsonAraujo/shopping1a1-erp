@@ -12,7 +12,10 @@ import { extractClosestEdge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/clo
 import type { Edge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/types";
 import { ChevronRight } from "lucide-react";
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { KanbanCardMenuAction } from "@/components/kanban/KanbanCardMenu";
+import type {
+  KanbanCardExtraAction,
+  KanbanCardMenuAction,
+} from "@/components/kanban/KanbanCardMenu";
 import { KanbanCardSlot, KanbanDropShadow } from "@/components/kanban/KanbanCardSlot";
 import { KanbanColumnHeader } from "@/components/kanban/KanbanColumnHeader";
 import type { KanbanColumnRow } from "@/hooks/use-kanban-columns";
@@ -55,6 +58,7 @@ type KanbanColumnProps<T> = {
   onRequestDelete: (columnId: string) => void;
   onColorChange: (columnId: string, colorId: string) => void;
   onCardMenuAction: (cardId: string, action: KanbanCardMenuAction) => void;
+  getCardActions?: (card: T) => readonly KanbanCardExtraAction[];
 };
 
 /**
@@ -92,6 +96,7 @@ function KanbanColumnImpl<T>({
   onRequestDelete,
   onColorChange,
   onCardMenuAction,
+  getCardActions,
 }: KanbanColumnProps<T>) {
   const [shellEl, setShellEl] = useState<HTMLElement | null>(null);
   const [headerEl, setHeaderEl] = useState<HTMLElement | null>(null);
@@ -248,6 +253,7 @@ function KanbanColumnImpl<T>({
                     isLast={index === cards.length - 1}
                     menuColumns={menuColumns}
                     onMenuAction={onCardMenuAction}
+                    getCardActions={getCardActions}
                   />
                 );
               })}
