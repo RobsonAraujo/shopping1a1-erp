@@ -1,53 +1,12 @@
 import Image from "next/image";
 import { formatMoneyBRL } from "@/lib/format-money";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ArrowUpDown, ImageOff, RotateCcw, Undo2, X } from "lucide-react";
+import { ImageOff, RotateCcw, Undo2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { FormInput } from "@/components/ui/form-input";
+import { SortableTh } from "@/components/ui/sortable-th";
 import { cn } from "@/lib/utils";
-import type {
-  RevenuePotentialTableProps,
-  SortKey,
-  SortDir,
-} from "@/components/insights/revenue-potential-table/types";
-
-function SortableTh({
-  label,
-  sortKey,
-  activeKey,
-  activeDir,
-  onSort,
-  className,
-  align = "left",
-}: {
-  label: string;
-  sortKey: SortKey;
-  activeKey: SortKey;
-  activeDir: SortDir;
-  onSort: (key: SortKey) => void;
-  className?: string;
-  align?: "left" | "right";
-}) {
-  const active = activeKey === sortKey;
-  const Icon = !active ? ArrowUpDown : activeDir === "asc" ? ArrowUp : ArrowDown;
-
-  return (
-    <th className={cn(className, "cursor-pointer")}>
-      <button
-        type="button"
-        className={cn(
-          "inline-flex cursor-pointer items-center gap-1 font-medium hover:text-[var(--foreground)]",
-          align === "right" && "ml-auto flex-row-reverse",
-          active && "text-[var(--foreground)]",
-        )}
-        onClick={() => onSort(sortKey)}
-      >
-        {label}
-        <Icon className="size-3.5 shrink-0 opacity-70" aria-hidden />
-      </button>
-    </th>
-  );
-}
+import type { RevenuePotentialTableProps } from "@/components/insights/revenue-potential-table/types";
 
 export function RevenuePotentialTableDesktop({
   rows,
@@ -59,6 +18,8 @@ export function RevenuePotentialTableDesktop({
   clearOverride,
   toggleExcluded,
 }: RevenuePotentialTableProps) {
+  const sort = { key: sortKey, direction: sortDir };
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -67,55 +28,43 @@ export function RevenuePotentialTableDesktop({
             <SortableTh
               label="SKU"
               sortKey="product"
-              activeKey={sortKey}
-              activeDir={sortDir}
-              onSort={onSort}
-              className="pb-2 pr-3"
+              sort={sort}
+              onSortChange={onSort}
             />
             <th className="pb-2 pr-3 font-medium">Status</th>
             <SortableTh
               label="Preço"
               sortKey="price"
-              activeKey={sortKey}
-              activeDir={sortDir}
-              onSort={onSort}
-              className="pb-2 pr-3"
+              sort={sort}
+              onSortChange={onSort}
               align="right"
             />
             <SortableTh
               label="Média/dia"
               sortKey="dailyAvg"
-              activeKey={sortKey}
-              activeDir={sortDir}
-              onSort={onSort}
-              className="pb-2 pr-3"
+              sort={sort}
+              onSortChange={onSort}
               align="right"
             />
             <SortableTh
               label="Potencial/mês"
               sortKey="potential"
-              activeKey={sortKey}
-              activeDir={sortDir}
-              onSort={onSort}
-              className="pb-2 pr-3"
+              sort={sort}
+              onSortChange={onSort}
               align="right"
             />
             <SortableTh
               label="Atual/mês"
               sortKey="current"
-              activeKey={sortKey}
-              activeDir={sortDir}
-              onSort={onSort}
-              className="pb-2 pr-3"
+              sort={sort}
+              onSortChange={onSort}
               align="right"
             />
             <SortableTh
               label="Gap"
               sortKey="gap"
-              activeKey={sortKey}
-              activeDir={sortDir}
-              onSort={onSort}
-              className="pb-2 pr-3"
+              sort={sort}
+              onSortChange={onSort}
               align="right"
             />
             <th className="pb-2 text-right font-medium">

@@ -41,6 +41,7 @@ paths:
 | Modal ou painel lateral | `Sheet` (`SheetContent`, `SheetHeader`, `SheetBody`, `SheetFooter`) |
 | Confirmar ação destrutiva | `AlertDialog`. **Nunca** `window.confirm`/`alert` (o lint bloqueia) |
 | Carregando | `Skeleton` |
+| Bloquear a tela durante uma ação longa | `BlockingOverlay` + `BlockingOverlayProgress` |
 | Data e período | `DatePicker`, `DateRangePicker`, `Calendar` |
 | Cabeçalho de tabela ordenável | `SortableTh` + `useTableSort` |
 | Aviso dentro da página (erro, atenção, sucesso, info) | `UserFeedback` (`tone`) |
@@ -59,7 +60,7 @@ paths:
 
 ## Padrões de produto (já decididos)
 
-- **Ação longa no servidor** (sync, geração de relatório, importação) bloqueia a tela com overlay de progresso + `useBeforeUnloadGuard` (aviso ao fechar a aba). **(dívida)** existem 5 overlays quase iguais (`DreSyncOverlay`, `TaxReportGenerationOverlay`, `FullShipmentImportOverlay`, `StockBlockingOverlay`, `RotinaRefreshOverlay`). **(alvo)** `ui/blocking-overlay.tsx`. Ao criar o sexto, proponha extrair (regra dos dois).
+- **Ação longa no servidor** (sync, geração de relatório, importação) bloqueia a tela com `BlockingOverlay` (`components/ui/blocking-overlay.tsx`: título, `description`, conteúdo na coluna, `footer` em largura total) + `BlockingOverlayProgress` para a barra, e `useBeforeUnloadGuard` para avisar ao fechar a aba. Os overlays de cada módulo (`DreSyncOverlay`, `TaxReportGenerationOverlay`, `TaxActionOverlay`, `StockBlockingOverlay`, `RotinaRefreshOverlay`, `FullShipmentImportOverlay`) só montam o conteúdo sobre ele: não recrie o portal, o fundo ou o spinner.
 - **Avisos de auditoria** (inconsistências informativas) são discretos: ícone `Info` cinza, abertos sob demanda. Nunca âmbar ou exclamação. Item que exige ação do usuário fica separado.
 - **Tabelas:** **(dívida)** 29 arquivos com `<table>` cru. **(alvo)** `ui/table` via `npx shadcn add table` na próxima tabela nova.
 - **Copy** em português do Brasil, frase curta, sem jargão técnico para o vendedor. A marca é "a Maipo" (feminino), vinda do módulo `lib/brand`.

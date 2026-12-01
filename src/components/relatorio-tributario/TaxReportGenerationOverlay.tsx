@@ -1,22 +1,9 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
-import { Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { BlockingOverlay, BlockingOverlayProgress } from "@/components/ui/blocking-overlay";
 import { cn } from "@/lib/utils";
-
-const emptySubscribe = () => () => {};
-
-/** O overlay vai num portal no `body` — só existe no navegador. */
-export function useIsClient() {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  );
-}
 
 export type TaxReportProgressState = {
   phase: "orders" | "billing" | "compute" | "save" | "done" | "error";
@@ -114,7 +101,6 @@ export function TaxReportGenerationOverlay({
   /** Interrompe a geração — nada é gravado antes da etapa "Salvando". */
   onCancel?: () => void;
 }) {
-  const mounted = useIsClient();
   const activeIndex = phaseIndex(progress.phase);
   const percent = progressPercent(progress);
   const showCounter =
@@ -123,107 +109,77 @@ export function TaxReportGenerationOverlay({
     progress.total > 0 &&
     progress.current != null;
 
-  if (!mounted) return null;
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[200] flex h-[100dvh] w-screen items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
-      role="alertdialog"
-      aria-modal="true"
-      aria-busy="true"
-      aria-labelledby="tax-report-overlay-title"
-      aria-describedby="tax-report-overlay-desc"
-    >
-      <Card className="w-full max-w-md p-6 shadow-xl">
-        <div className="flex items-start gap-3">
-          <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-[var(--primary)]" />
-          <div className="min-w-0 flex-1">
-            <p
-              id="tax-report-overlay-title"
-              className="text-sm font-semibold text-[var(--foreground)]"
-            >
-              {title}
-            </p>
-            <p
-              id="tax-report-overlay-desc"
-              className="mt-1 text-sm text-[var(--muted-foreground)]"
-            >
-              {progress.message}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-5">
-          <div className="h-2 overflow-hidden rounded-full bg-[var(--muted)]">
-            <div
-              className={cn(
-                "h-full rounded-full bg-[var(--primary)] transition-all duration-500 ease-out",
-                progress.phase === "save" && "animate-pulse",
-              )}
-              style={{ width: `${percent}%` }}
+  return (
+    <BlockingOverlay
+      title={title}
+      description={progress.message}
+      footer={
+        <>
+          <div className="mt-5">
+            <BlockingOverlayProgress
+              percent={percent}
+              pulse={progress.phase === "save"}
+              label={
+                showCounter
+                  ? `${progress.current} de ${progress.total} ${progress.phase === "billing" ? "pedidos" : "vendas"}`
+                  : undefined
+              }
             />
+            {progress.phase === "save" ? <SaveElapsedHint /> : null}
           </div>
-          {showCounter ? (
-            <p className="mt-2 text-xs tabular-nums text-[var(--muted-foreground)]">
-              {progress.current} de {progress.total}{" "}
-              {progress.phase === "billing" ? "pedidos" : "vendas"}
-            </p>
-          ) : null}
-          {progress.phase === "save" ? <SaveElapsedHint /> : null}
-        </div>
 
-        <ol className="mt-5 space-y-2">
-          {PHASES.map((step, index) => {
-            const done = index < activeIndex || progress.phase === "done";
-            const active =
-              index === activeIndex &&
-              progress.phase !== "done" &&
-              progress.phase !== "error";
-            return (
-              <li
-                key={step.id}
-                className={cn(
-                  "flex items-center gap-2 text-xs",
-                  done && "text-emerald-700",
-                  active && "font-medium text-[var(--foreground)]",
-                  !done && !active && "text-[var(--muted-foreground)]",
-                )}
-              >
-                <span
+          <ol className="mt-5 space-y-2">
+            {PHASES.map((step, index) => {
+              const done = index < activeIndex || progress.phase === "done";
+              const active =
+                index === activeIndex &&
+                progress.phase !== "done" &&
+                progress.phase !== "error";
+              return (
+                <li
+                  key={step.id}
                   className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
-                    done && "border-emerald-300 bg-emerald-50",
-                    active && "border-[var(--primary)] bg-[var(--primary)]/10",
-                    !done && !active && "border-[var(--border)]",
+                    "flex items-center gap-2 text-xs",
+                    done && "text-emerald-700",
+                    active && "font-medium text-[var(--foreground)]",
+                    !done && !active && "text-[var(--muted-foreground)]",
                   )}
                 >
-                  {done ? "✓" : index + 1}
-                </span>
-                {step.label}
-              </li>
-            );
-          })}
-        </ol>
-        {note ? (
-          <p className="mt-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
-            {note}
-          </p>
-        ) : null}
-        {onCancel ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            disabled={progress.phase === "save" || progress.phase === "done"}
-            onClick={onCancel}
-          >
-            Cancelar
-          </Button>
-        ) : null}
-      </Card>
-    </div>,
-    document.body,
+                  <span
+                    className={cn(
+                      "flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
+                      done && "border-emerald-300 bg-emerald-50",
+                      active && "border-[var(--primary)] bg-[var(--primary)]/10",
+                      !done && !active && "border-[var(--border)]",
+                    )}
+                  >
+                    {done ? "✓" : index + 1}
+                  </span>
+                  {step.label}
+                </li>
+              );
+            })}
+          </ol>
+          {note ? (
+            <p className="mt-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
+              {note}
+            </p>
+          ) : null}
+          {onCancel ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              disabled={progress.phase === "save" || progress.phase === "done"}
+              onClick={onCancel}
+            >
+              Cancelar
+            </Button>
+          ) : null}
+        </>
+      }
+    />
   );
 }
 
@@ -239,37 +195,5 @@ export function TaxActionOverlay({
   title: string;
   message: string;
 }) {
-  const mounted = useIsClient();
-  if (!mounted) return null;
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[200] flex h-[100dvh] w-screen items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
-      role="alertdialog"
-      aria-modal="true"
-      aria-busy="true"
-      aria-labelledby="tax-action-overlay-title"
-      aria-describedby="tax-action-overlay-desc"
-    >
-      <Card className="w-full max-w-md p-6 shadow-xl">
-        <div className="flex items-start gap-3">
-          <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-[var(--primary)]" />
-          <div className="min-w-0 flex-1">
-            <p
-              id="tax-action-overlay-title"
-              className="text-sm font-semibold text-[var(--foreground)]"
-            >
-              {title}
-            </p>
-            <p
-              id="tax-action-overlay-desc"
-              className="mt-1 text-sm text-[var(--muted-foreground)]"
-            >
-              {message}
-            </p>
-          </div>
-        </div>
-      </Card>
-    </div>,
-    document.body,
-  );
+  return <BlockingOverlay title={title} description={message} />;
 }

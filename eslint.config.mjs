@@ -72,13 +72,6 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": ["error", { paths: [NO_DB_IN_UI] }],
     },
   },
-  // (dívida) usa window.confirm/alert: alvo é AlertDialog + toast.
-  {
-    files: ["src/components/envios-full/FullShipmentsClient.tsx"],
-    rules: {
-      "no-alert": "off",
-    },
-  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

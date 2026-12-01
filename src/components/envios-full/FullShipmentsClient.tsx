@@ -2,10 +2,21 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Plus, Truck } from "lucide-react";
+import { toast } from "sonner";
 import { FullShipmentImportOverlay } from "@/components/envios-full/FullShipmentImportOverlay";
 import { FullShipmentsTable } from "@/components/envios-full/full-shipments-table";
 import { formatShipmentDate } from "@/components/envios-full/full-shipments-table/shared";
 import { MaskedMoneyField } from "@/components/shared/FinancialCostInputFields";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,7 +32,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { readApiError } from "@/lib/api/api-client-error";
+import { NETWORK_USER_ERROR, readApiError } from "@/lib/api/api-client-error";
 import {
   computeCostPerUnit,
   type FullShipmentRecord,
@@ -151,6 +162,7 @@ export function FullShipmentsClient({
     "success" | "warning" | "info"
   >("info");
   const [error, setError] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<FullShipmentRecord | null>(null);
   const [viewYear, setViewYear] = useState(initialYear);
   const [viewMonth, setViewMonth] = useState(initialMonth);
   const loadRequestIdRef = useRef(0);
@@ -360,28 +372,20 @@ export function FullShipmentsClient({
     }
   }
 
+  /** Chamado pela confirmação (`pendingDelete`), nunca direto pela tabela. */
   async function handleDelete(shipment: FullShipmentRecord) {
-    if (
-      !window.confirm(
-        `Excluir o envio de ${formatShipmentDate(shipment.shippedAt)}?`,
-      )
-    ) {
-      return;
-    }
-
     try {
       const res = await fetch(
         `/api/full-shipments/${encodeURIComponent(shipment.id)}`,
         { method: "DELETE" },
       );
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        window.alert(data.error ?? "Não foi possível excluir.");
+        toast.error(await readApiError(res, "full_shipment_delete_failed"));
         return;
       }
       setShipments((prev) => prev.filter((s) => s.id !== shipment.id));
     } catch {
-      window.alert("Falha de rede. Tente de novo.");
+      toast.error(NETWORK_USER_ERROR);
     }
   }
 
@@ -563,7 +567,7 @@ export function FullShipmentsClient({
         viewMonthName={viewMonthName}
         viewYear={viewYear}
         onEdit={openEdit}
-        onDelete={(shipment) => void handleDelete(shipment)}
+        onDelete={setPendingDelete}
       />
 
       {modalOpen ? (
@@ -577,6 +581,33 @@ export function FullShipmentsClient({
           onChange={setForm}
           onSave={() => void handleSave()}
         />
+      ) : null}
+
+      {pendingDelete ? (
+        <AlertDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) setPendingDelete(null);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Excluir envio Full</AlertDialogTitle>
+              <AlertDialogDescription>
+                Excluir o envio de {formatShipmentDate(pendingDelete.shippedAt)}?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                onClick={() => void handleDelete(pendingDelete)}
+              >
+                Excluir
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       ) : null}
     </div>
   );
