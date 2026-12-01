@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { cva } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -30,30 +31,45 @@ const SheetOverlay = React.forwardRef<
 ));
 SheetOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
+const sheetContentVariants = cva(
+  "fixed z-[110] flex flex-col border-[var(--border)] bg-[var(--card)] shadow-xl outline-none",
+  {
+    variants: {
+      side: {
+        bottom: cn(
+          "border inset-x-0 bottom-0 max-h-[90vh] rounded-t-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[85vh] sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95",
+        ),
+        right: "sheet-drawer-right inset-y-0 right-0 h-dvh w-[min(20rem,100vw)] border-l",
+      },
+    },
+    defaultVariants: { side: "bottom" },
+  },
+);
+
 /**
- * Slides up from the bottom on mobile (<640px); on desktop it behaves
- * as a centered modal. Same content, one primitive — no separate
- * mobile/desktop component pair needed for this piece.
+ * `side="bottom"` (padrão): sobe de baixo no celular (<640px) e vira um modal
+ * centralizado no desktop — o mesmo conteúdo, um primitivo só.
+ * `side="right"`: gaveta lateral que desliza da direita por cima da página,
+ * com o fundo escurecido, em qualquer largura (ex.: notas do Kanban).
  */
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
     hideClose?: boolean;
+    side?: "bottom" | "right";
   }
->(({ className, children, hideClose, ...props }, ref) => (
+>(({ className, children, hideClose, side = "bottom", ...props }, ref) => (
   <SheetPortal>
-    <SheetOverlay />
+    <SheetOverlay className={side === "right" ? "sheet-overlay-fade" : undefined} />
     <DialogPrimitive.Content
       ref={ref}
-      className={cn(
-        "fixed z-[110] flex flex-col border border-[var(--border)] bg-[var(--card)] shadow-xl outline-none",
-        "inset-x-0 bottom-0 max-h-[90vh] rounded-t-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
-        "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[85vh] sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95",
-        className,
-      )}
+      className={cn(sheetContentVariants({ side }), className)}
       {...props}
     >
-      <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-[var(--border)] sm:hidden" aria-hidden />
+      {side === "bottom" ? (
+        <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-[var(--border)] sm:hidden" aria-hidden />
+      ) : null}
       {children}
       {!hideClose ? (
         <DialogPrimitive.Close

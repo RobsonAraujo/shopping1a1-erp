@@ -8,28 +8,9 @@ import { DashboardNav } from "@/components/shared/DashboardNav";
 import { MobileDashboardMenu } from "@/components/shared/MobileDashboardMenu";
 import { Button } from "@/components/ui/button";
 import type { OperationCycleKind } from "@/generated/prisma/client";
-import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useKanbanBoardNotes } from "@/hooks/use-kanban-board-notes";
-import { usePersistedOpen } from "@/hooks/use-persisted-open";
 import type { KanbanBoardNoteView } from "@/lib/kanban/kanban-notes";
 import { OVERLAY_HEADER_BUTTON_CLASS } from "@/lib/ui/overlay-header";
-
-/**
- * Painel de notas aberto ou fechado. No desktop é lembrado por pessoa e por
- * quadro (fica aberto ao voltar); no celular o `Sheet` cobre o quadro, então
- * sempre começa fechado.
- */
-function useNotesPanelOpen(kind: OperationCycleKind) {
-  const mobile = useIsMobile();
-  const docked = usePersistedOpen(`kanban-notes-open-${kind}`, false);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  return {
-    mobile,
-    open: mobile ? sheetOpen : docked.open,
-    toggle: () => (mobile ? setSheetOpen((value) => !value) : docked.toggle()),
-    close: () => (mobile ? setSheetOpen(false) : docked.setOpen(false)),
-  };
-}
 
 /** Quadro em tela cheia (estilo Trello) dos Kanbans de Compras e Operações
  * Full — é o único modo desses boards. Cobre o layout do dashboard, então a
@@ -53,7 +34,7 @@ export function KanbanFullscreenFrame({
 }) {
   const router = useRouter();
   const notes = useKanbanBoardNotes(notesInput.kind, notesInput.initialNotes);
-  const notesPanel = useNotesPanelOpen(notesInput.kind);
+  const [notesOpen, setNotesOpen] = useState(false);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -93,28 +74,24 @@ export function KanbanFullscreenFrame({
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <KanbanNotesToggle
               count={notes.notes.length}
-              open={notesPanel.open}
-              onToggle={notesPanel.toggle}
+              open={notesOpen}
+              onToggle={() => setNotesOpen((value) => !value)}
             />
             <MobileDashboardMenu triggerClassName={OVERLAY_HEADER_BUTTON_CLASS} />
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 sm:min-h-full">
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden sm:min-h-full sm:overflow-visible">
-            {children}
-          </div>
-          <KanbanNotesPanel
-            open={notesPanel.open}
-            mobile={notesPanel.mobile}
-            onClose={notesPanel.close}
-            notes={notes.notes}
-            adding={notes.adding}
-            onAdd={notes.add}
-            onRemove={(id) => void notes.remove(id)}
-          />
-        </div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden sm:min-h-full sm:overflow-visible">{children}</div>
       </div>
+
+      <KanbanNotesPanel
+        open={notesOpen}
+        onOpenChange={setNotesOpen}
+        notes={notes.notes}
+        adding={notes.adding}
+        onAdd={notes.add}
+        onRemove={(id) => void notes.remove(id)}
+      />
     </div>
   );
 }

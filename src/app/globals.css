@@ -260,6 +260,31 @@ a,
   animation: marketing-nav-drawer-out 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
+/* Gaveta lateral do Sheet (`side="right"`, ex.: notas do Kanban): o mesmo
+   deslize e o mesmo escurecer do menu do celular, mais curtos — entra leve. */
+.sheet-drawer-right[data-state="open"] {
+  animation: marketing-nav-drawer-in 0.3s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.sheet-drawer-right[data-state="closed"] {
+  animation: marketing-nav-drawer-out 0.22s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.sheet-overlay-fade[data-state="open"] {
+  animation: marketing-nav-overlay-in 0.3s ease-out both;
+}
+
+.sheet-overlay-fade[data-state="closed"] {
+  animation: marketing-nav-overlay-out 0.22s ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-drawer-right,
+  .sheet-overlay-fade {
+    animation: none !important;
+  }
+}
+
 .marketing-nav-drawer[data-state="open"] .marketing-nav-item {
   animation: marketing-nav-item-in 0.4s cubic-bezier(0.32, 0.72, 0, 1) both;
 }

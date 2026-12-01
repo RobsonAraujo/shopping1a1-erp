@@ -51,19 +51,22 @@ describe("KanbanFullscreenFrame", () => {
     assert.equal(screen.queryByRole("button", { name: "Ir para o início" }), null);
   });
 
-  it("abre e fecha o painel de notas pelo botão Notas", () => {
+  it("abre as notas numa gaveta por cima do quadro e fecha pelo X", () => {
     const screen = render();
-    assert.equal(screen.queryByRole("complementary", { name: "Notas do quadro" }), null);
+    // A gaveta vai para um portal no `body`, fora do quadro.
+    const page = within(document.body);
+    assert.equal(page.queryByRole("dialog", { name: "Notas do quadro" }), null);
 
     act(() => {
       screen.getByRole("button", { name: /Notas/ }).click();
     });
-    const panel = within(screen.getByRole("complementary", { name: "Notas do quadro" }));
-    assert.ok(panel.getByText("Coleta 12/12 às 9h"));
+    const drawer = within(page.getByRole("dialog", { name: "Notas do quadro" }));
+    assert.ok(drawer.getByText("Coleta 12/12 às 9h"));
+    assert.ok(drawer.getByText("Toda a equipe vê estas notas neste quadro."));
 
     act(() => {
-      panel.getByRole("button", { name: "Fechar notas" }).click();
+      drawer.getByRole("button", { name: "Fechar notas" }).click();
     });
-    assert.equal(screen.queryByRole("complementary", { name: "Notas do quadro" }), null);
+    assert.equal(page.queryByRole("dialog", { name: "Notas do quadro" }), null);
   });
 });
