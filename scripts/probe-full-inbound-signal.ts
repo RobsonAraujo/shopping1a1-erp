@@ -19,6 +19,10 @@
  * Uso:
  *   npx tsx scripts/probe-full-inbound-signal.ts
  *   npx tsx scripts/probe-full-inbound-signal.ts --days=60 --max-inbounds=6 --shipments=10
+ *   npx tsx scripts/probe-full-inbound-signal.ts --max-inventories=10   # menos chamadas ao ML
+ *
+ * A busca de operações exige `inventory_id` (conferido em 01/12/2026): cada
+ * inventário dos envios é lido uma vez, um por vez, com o progresso impresso.
  *
  * Grava o resumo em tmp/probe-full-inbound-signal.json.
  */
@@ -275,7 +279,8 @@ async function main() {
   const days = numberArg("days", 60, 60);
   const maxInbounds = numberArg("max-inbounds", 6, 30);
   const maxShipments = numberArg("shipments", 10, 30);
-  const maxInventories = numberArg("inventories-per-inbound", 8, 40);
+  const maxInventories = numberArg("inventories-per-inbound", 6, 40);
+  const maxTotalInventories = numberArg("max-inventories", 20, 80);
 
   const { sellerId, organizationId, token } = await resolveProbeSeller();
   const now = new Date();
@@ -306,36 +311,44 @@ async function main() {
   const sellerWorks = sellerNoType.status === 200 && sellerNoType.ops.length > 0;
 
   // Operações do período inteiro (quando a busca por seller funciona, uma busca só).
-  let periodOps: Json[] = [];
+  const periodOps: Json[] = [];
   if (sellerWorks) {
     const all = await searchOps(token, { seller_id: String(sellerId), date_from: ymd(since), date_to: ymd(now) }, 30);
-    periodOps = all.ops;
+    periodOps.push(...all.ops);
     console.log(`   período inteiro por seller: HTTP ${all.status}, ${all.ops.length} operações em ${all.pages} página(s)`);
+  } else {
+    console.log("   → a busca exige inventory_id: as operações serão lidas inventário por inventário.");
   }
 
   // 2. Envios ao Full.
   console.log("\n2. envios ao Full do período");
   const inbounds = (await loadInbounds({ organizationId, token, since })).slice(0, maxInbounds);
-  const reports: InboundReport[] = [];
-  const perInventoryOps: Json[] = [];
-  for (const ib of inbounds) {
-    if (sellerWorks) {
-      reports.push(reportInbound(ib, periodOps, "seller_search"));
-      continue;
-    }
-    const center = ib.date ? new Date(ib.date) : now;
-    const from = new Date(Math.max(since.getTime(), center.getTime() - 3 * DAY_MS));
-    const to = new Date(Math.min(now.getTime(), center.getTime() + 30 * DAY_MS));
-    const ops: Json[] = [];
-    for (const inventoryId of [...new Set(ib.billed.map((l) => l.inventoryId))].slice(0, maxInventories)) {
-      const r = await searchOps(token, { seller_id: String(sellerId), inventory_id: inventoryId, date_from: ymd(from), date_to: ymd(to) }, 10);
-      ops.push(...r.ops.map((op) => ({ inventory_id: inventoryId, ...op })));
+  console.log(`  ${inbounds.length} envio(s) para conferir: ${inbounds.map((ib) => ib.inboundId).join(", ") || "nenhum"}`);
+  if (!sellerWorks) {
+    // A API exige inventory_id: cada inventário é lido uma vez só, na janela
+    // inteira, mesmo que apareça em mais de um envio.
+    const inventories = [
+      ...new Set(inbounds.flatMap((ib) => [...new Set(ib.billed.map((l) => l.inventoryId))].slice(0, maxInventories))),
+    ].slice(0, maxTotalInventories);
+    const opsFrom = ymd(new Date(now.getTime() - Math.min(days, 59) * DAY_MS));
+    console.log(`  lendo as operações de ${inventories.length} inventário(s), um por vez (${opsFrom}..${ymd(now)})`);
+    for (const [index, inventoryId] of inventories.entries()) {
+      const r = await searchOps(
+        token,
+        { seller_id: String(sellerId), inventory_id: inventoryId, date_from: opsFrom, date_to: ymd(now) },
+        10,
+      );
+      console.log(
+        `   [${index + 1}/${inventories.length}] ${inventoryId}: HTTP ${r.status}, ${r.ops.length} operações${r.error ? ` · ${r.error.slice(0, 160)}` : ""}`,
+      );
+      periodOps.push(...r.ops.map((op) => ({ inventory_id: inventoryId, ...op })));
       await sleep(1500);
     }
-    perInventoryOps.push(...ops);
-    reports.push(reportInbound(ib, ops, "per_inventory"));
   }
-  for (const r of reports) {
+  const reports: InboundReport[] = [];
+  for (const ib of inbounds) {
+    const r = reportInbound(ib, periodOps, sellerWorks ? "seller_search" : "per_inventory");
+    reports.push(r);
     console.log(
       `  envio ${r.inboundId} (${r.date ?? "sem data"}) · tela ${r.localUnits ?? "—"} un · faturado ${r.billedUnits} un em ${r.inventories} inventário(s)`,
     );
@@ -343,11 +356,14 @@ async function main() {
       console.log(`     ${t}: ${v.count} op, ${v.units} un, ${v.first} → ${v.last}`);
     }
     if (Object.keys(r.opsByType).length === 0) console.log("     nenhuma operação cita este envio");
+    for (const inv of r.byInventory) {
+      console.log(`     inv ${inv.inventoryId}: faturado ${inv.billed} · operações do envio ${JSON.stringify(inv.opsUnitsByType)}`);
+    }
   }
 
   // 3. Tipos de operação do período.
   console.log("\n3. tipos de operação do período");
-  const opTypes = summarizeTypes(sellerWorks ? periodOps : perInventoryOps);
+  const opTypes = summarizeTypes(periodOps);
   for (const [t, v] of Object.entries(opTypes).sort((a, b) => b[1].count - a[1].count)) {
     console.log(`  ${t}: ${v.count} op, ${v.units} un, refs ${JSON.stringify(v.refTypes)}`);
   }

@@ -16,21 +16,41 @@ export function asRecord(value: unknown): Json | null {
     : null;
 }
 
+/** Sem resposta depois disto, a chamada é refeita (uma conexão presa não trava a sondagem). */
+const REQUEST_TIMEOUT_MS = 30_000;
+
 /**
  * GET com espera no limite de requisições. O faturamento devolve o 429
- * embrulhado num 400 ("Http status error with code 429").
+ * embrulhado num 400 ("Http status error with code 429"). Cada espera é
+ * impressa: sondagem parada sem aviso parece travada.
  */
 export async function getJson(
   url: string,
   token: string,
   headers: Record<string, string> = {},
 ): Promise<{ status: number; body: unknown }> {
+  const path = new URL(url).pathname;
   for (let attempt = 0; attempt < 6; attempt += 1) {
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, ...headers }, cache: "no-store" });
-    const text = await res.text();
+    const wait = 3000 * (attempt + 1);
+    let res: Response;
+    let text: string;
+    try {
+      res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}`, ...headers },
+        cache: "no-store",
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      text = await res.text();
+    } catch (err) {
+      const reason = err instanceof Error ? err.name : "erro";
+      console.log(`     … ${path}: sem resposta (${reason}); nova tentativa em ${wait / 1000}s`);
+      await new Promise((r) => setTimeout(r, wait));
+      continue;
+    }
     const throttled = res.status === 429 || res.status >= 500 || (res.status === 400 && text.includes("429"));
     if (throttled) {
-      await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+      console.log(`     … ${path}: o ML pediu para esperar (HTTP ${res.status}); nova tentativa em ${wait / 1000}s`);
+      await new Promise((r) => setTimeout(r, wait));
       continue;
     }
     try {
