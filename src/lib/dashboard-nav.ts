@@ -15,6 +15,7 @@ import {
   ShoppingCart,
   SlidersHorizontal,
   TrendingUp,
+  Trophy,
   Truck,
   Warehouse,
 } from "lucide-react";
@@ -150,6 +151,12 @@ export const DASHBOARD_NAV_GROUPS: DashboardNavGroup[] = [
     label: "Análises",
     kind: "dropdown",
     items: [
+      {
+        href: "/dashboard/insights/curva-a",
+        label: "Curva A",
+        description: "Os poucos produtos que fazem a maior parte do faturamento",
+        icon: Trophy,
+      },
       {
         href: "/dashboard/catalog-report",
         label: "Relatório de catálogo",

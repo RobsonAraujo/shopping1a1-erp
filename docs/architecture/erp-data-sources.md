@@ -21,6 +21,7 @@
 | `/dashboard/dre` | DRE mensal (receita, COGS, resultado) | ML API + DB |
 | `/dashboard/relatorio-tributario` | Apuração fiscal PIS/COFINS + ICMS/DIFAL por venda | DB `tax_report_month_snapshots` + ML API |
 | `/dashboard/configuracoes-tributarias` | Regime tributário, alíquotas | DB `company_tax_settings` + `icms_internal_rates` |
+| `/dashboard/insights/curva-a` | **Curva A**: os produtos que somam 80% do faturamento dos últimos 30 dias (até ontem), com dias de estoque, dinheiro para guardar e variação contra os 30 dias anteriores. Pedidos lidos no máximo 1 vez por dia, só quando alguém abre (sem cron); abrir a página não chama o ML | DB `curva_a_snapshots` (1 linha por vendedor, reescrita) + `stock_items`/`products`/`warehouse_stock` só dos produtos da curva; leitura diária via ML API. Código: `src/lib/insights/curva-a/` |
 | `/dashboard/insights/potencial-faturamento` | Potencial de faturamento sem ruptura + capital de giro (a página "Insights" foi removida em 2026-11) | ML API + DB `products` |
 
 ---

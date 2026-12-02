@@ -23,7 +23,7 @@ import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
 import { loadStockReportProductsByMlItemId } from "@/lib/products/product-data";
 import { loadSupplierNamesByMlItemId } from "@/lib/products/product-resolver";
 import { loadListingGroups } from "@/lib/products/listing-groups";
-import { skuKeyFromListing } from "@/lib/inventory/inventory-stock-report";
+import { groupRowsByProduct } from "@/lib/products/group-rows-by-product";
 import { zonedYmd } from "@/lib/report-timezone";
 import { DAYS_IN_MONTH } from "@/lib/insights/revenue-potential-math";
 import type { RevenuePotentialRow } from "@/lib/insights/types";
@@ -49,29 +49,11 @@ export function mergeRevenuePotentialRowsBySku(
    */
   principalOf?: (mlItemId: string) => string,
 ): RevenuePotentialRow[] {
-  const byProduct = principalOf ? mergeRows(rows, (row) => `up:${principalOf(row.mlItemId)}`) : rows;
-  return mergeRows(byProduct, (row) => skuKeyFromListing(row.sku, row.mlItemId));
-}
-
-function mergeRows(
-  rows: RevenuePotentialRow[],
-  keyOf: (row: RevenuePotentialRow) => string,
-): RevenuePotentialRow[] {
-  const groupsBySku = new Map<string, RevenuePotentialRow[]>();
-  for (const row of rows) {
-    const skuKey = keyOf(row);
-    const group = groupsBySku.get(skuKey);
-    if (group) group.push(row);
-    else groupsBySku.set(skuKey, [row]);
-  }
-
-  return [...groupsBySku.values()].map((group) => {
+  return groupRowsByProduct(rows, activeOrFirst, principalOf).map((group) => {
     if (group.length === 1) return group[0]!;
 
-    const canonical =
-      group.find((row) => row.status === "active") ?? group[0]!;
     return {
-      ...canonical,
+      ...activeOrFirst(group),
       dailyAvgEstimate: group.reduce((sum, r) => sum + r.dailyAvgEstimate, 0),
       potentialMonthlyRevenue: group.reduce(
         (sum, r) => sum + r.potentialMonthlyRevenue,
@@ -87,6 +69,10 @@ function mergeRows(
         : "historical",
     };
   });
+}
+
+function activeOrFirst(group: RevenuePotentialRow[]): RevenuePotentialRow {
+  return group.find((row) => row.status === "active") ?? group[0]!;
 }
 
 export async function loadRevenuePotentialData(

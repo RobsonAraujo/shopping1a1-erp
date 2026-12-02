@@ -43,6 +43,7 @@ model Organization {
   dashboardLayout  DashboardLayout?
   kanbanBoardNotes KanbanBoardNote[]
   tutorialViews    TutorialView[]
+  curvaASnapshots  CurvaASnapshot[]
 
   @@map("organizations")
 }
@@ -1013,6 +1014,28 @@ model RevenueSimulation {
   @@index([sellerId])
   @@index([organizationId])
   @@map("revenue_simulations")
+}
+
+/// Curva A pronta para a tela: uma linha por organização + seller, reescrita
+/// no máximo 1 vez por dia (só quando alguém abre a página). Guarda o resultado
+/// da conta, nunca os pedidos. É derivada: pode ser apagada sem perda.
+model CurvaASnapshot {
+  organizationId   String    @map("organization_id")
+  mlUserId         BigInt    @map("ml_user_id")
+  /// `CurvaAPayload` (lib/insights/curva-a/curva-a-payload.ts). Nulo até a primeira leitura terminar.
+  payload          Json?
+  /// Versão do formato do `payload`: outra versão conta como "sem resultado".
+  payloadVersion   Int?      @map("payload_version")
+  /// Último dia incluído na conta (`YYYY-MM-DD`, fuso do relatório).
+  windowEnd        String?   @map("window_end")
+  computedAt       DateTime? @map("computed_at")
+  /// Trava contra duas leituras ao mesmo tempo: preenchida só enquanto roda.
+  refreshStartedAt DateTime? @map("refresh_started_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, mlUserId])
+  @@map("curva_a_snapshots")
 }
 
 /// Cache de verificação de contribuinte ICMS por CNPJ. Global — é sobre o

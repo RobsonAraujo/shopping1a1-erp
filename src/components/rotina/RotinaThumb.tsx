@@ -7,11 +7,14 @@ export function RotinaThumb({
   src,
   size,
   className,
+  unoptimized,
 }: {
   src: string | null;
   /** Lado em px da imagem pedida ao otimizador. */
   size: number;
   className?: string;
+  /** Foto direto do servidor do ML, sem gastar a cota de otimização de imagem da Vercel. */
+  unoptimized?: boolean;
 }) {
   return (
     <span
@@ -28,6 +31,7 @@ export function RotinaThumb({
           height={size}
           className="size-full object-contain"
           sizes={`${size}px`}
+          unoptimized={unoptimized}
         />
       ) : (
         <ImageOff className="size-1/2 max-h-4 max-w-4 text-[var(--muted-foreground)]/70" aria-hidden />

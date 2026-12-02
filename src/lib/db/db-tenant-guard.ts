@@ -52,6 +52,7 @@ const TENANT_SCOPED_MODELS = new Set([
   "StockSyncState",
   "IcmsIncentive",
   "TutorialView",
+  "CurvaASnapshot",
 ]);
 
 /**

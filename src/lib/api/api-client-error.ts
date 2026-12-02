@@ -126,6 +126,8 @@ const API_ERROR_MESSAGES: Record<string, string> = {
   tax_fixed_cost_month_exclude_failed:
     "Não foi possível excluir o custo neste mês.",
   tax_fixed_cost_value_failed: "Não foi possível salvar o valor do custo fixo.",
+  curva_a_refresh_failed:
+    "Não foi possível ler suas vendas no Mercado Livre agora. Tente de novo em instantes.",
   revenue_simulations_list_failed: "Não foi possível carregar as simulações salvas.",
   revenue_simulation_create_failed: "Não foi possível salvar a simulação.",
   revenue_simulation_get_failed: "Não foi possível abrir a simulação.",

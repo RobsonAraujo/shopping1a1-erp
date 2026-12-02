@@ -462,6 +462,31 @@ export async function fetchOrdersInDateRange(
 }
 
 /**
+ * Percorre os pedidos pagos da janela página a página, sem guardar todos na
+ * memória: quem chama soma o que precisa de cada lote.
+ */
+export async function forEachPaidOrdersBatch(
+  accessToken: string,
+  sellerId: number,
+  from: Date,
+  to: Date,
+  onOrders: (orders: OrderSearchOrder[]) => void,
+  options: { onProgress?: ForEachOrdersSearchPageOptions["onProgress"] } = {},
+): Promise<void> {
+  await forEachOrdersSearchPage({
+    from,
+    to,
+    fetchPage: ordersSearchPageFetcher(accessToken, sellerId, {
+      dateField: stockPlanningConfig.salesWindowDateField,
+      orderStatus: "paid",
+    }),
+    onOrders,
+    concurrency: 6,
+    onProgress: options.onProgress,
+  });
+}
+
+/**
  * Dia civil do pedido no fuso do relatório (São Paulo) — usado para casar o
  * pedido com o período do nivelamento de custo. Não usar `getDate()`: no
  * servidor (UTC) um pedido das 21h–24h BRT caía no dia seguinte.

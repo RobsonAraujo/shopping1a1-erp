@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { bestItemImageUrl, toMlListingThumbnailUrl } from "../item-image";
+import { bestItemImageUrl, mlImageUrlForSize, toMlListingThumbnailUrl } from "../item-image";
 import type { ItemBody } from "../types";
 
 function item(overrides: Partial<ItemBody> = {}): ItemBody {
@@ -59,5 +59,26 @@ describe("bestItemImageUrl", () => {
       thumbnail: "http://thumb/1.jpg",
     } as Partial<ItemBody>);
     assert.equal(bestItemImageUrl(it1), "http://thumb/1.jpg");
+  });
+});
+
+describe("mlImageUrlForSize", () => {
+  it("asks for the large photo even when only the 90px one was saved", () => {
+    assert.equal(
+      mlImageUrlForSize("https://http2.mlstatic.com/D_601234-MLA1_112025-I.jpg", "large"),
+      "https://http2.mlstatic.com/D_601234-MLA1_112025-F.webp",
+    );
+  });
+
+  it("asks for a light photo in lists, always in https", () => {
+    assert.equal(
+      mlImageUrlForSize("http://http2.mlstatic.com/D_601234-MLA1_112025-O.webp", "small"),
+      "https://http2.mlstatic.com/D_601234-MLA1_112025-V.webp",
+    );
+  });
+
+  it("leaves photos from other hosts alone", () => {
+    const url = "https://cdn.example.com/photo-O.jpg";
+    assert.equal(mlImageUrlForSize(url, "large"), url);
   });
 });
