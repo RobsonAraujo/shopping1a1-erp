@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
-import { RotinaSimulationNotFoundError, readSimulationAds } from "@/lib/rotina/simulate";
+import { RotinaSimulationNotFoundError, readSimulationAds } from "@/lib/rotina/simulator/simulate";
 
 export const maxDuration = 30;
 

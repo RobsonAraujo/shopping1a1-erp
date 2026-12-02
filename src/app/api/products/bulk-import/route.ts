@@ -7,8 +7,8 @@ import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
-import { loadListingGroups } from "@/lib/products/listing-groups";
-import { linkAfterCadastro, planProductImport } from "@/lib/products/product-options";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
+import { linkAfterCadastro, planProductImport } from "@/lib/products/listing-groups/product-options";
 
 const bulkImportSchema = z.object({
   mlItemIds: z.array(z.string().trim().min(1)).min(1).max(500),

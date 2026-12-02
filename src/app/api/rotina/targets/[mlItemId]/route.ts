@@ -7,8 +7,8 @@ import {
   ListingTargetConflictError,
   listingBelongsToOrganization,
   saveListingTarget,
-} from "@/lib/rotina/listing-targets";
-import { ROTINA_MARGIN_LIMITS, ROTINA_TACOS_LIMITS } from "@/lib/rotina/settings-shared";
+} from "@/lib/rotina/settings/listing-targets";
+import { ROTINA_MARGIN_LIMITS, ROTINA_TACOS_LIMITS } from "@/lib/rotina/settings/settings-shared";
 
 type RouteContext = { params: Promise<{ mlItemId: string }> };
 

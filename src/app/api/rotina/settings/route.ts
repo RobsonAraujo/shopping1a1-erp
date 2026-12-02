@@ -4,15 +4,15 @@ import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
-import { loadRotinaSettings, updateRotinaSettings } from "@/lib/rotina/rotina-settings";
-import { ROTINA_RULE_KEYS } from "@/lib/rotina/rule-registry";
+import { loadRotinaSettings, updateRotinaSettings } from "@/lib/rotina/settings/rotina-settings";
+import { ROTINA_RULE_KEYS } from "@/lib/rotina/rules/rule-registry";
 import {
   ROTINA_MARGIN_LIMITS,
   ROTINA_RAISE_CUSHION_LIMITS,
   ROTINA_RAISE_MIN_LIMITS,
   ROTINA_SALES_WINDOW_OPTIONS,
   ROTINA_TACOS_LIMITS,
-} from "@/lib/rotina/settings-shared";
+} from "@/lib/rotina/settings/settings-shared";
 
 export async function GET() {
   const auth = await requireOrganization();

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db/db";
-import { repairTaxReportPayload } from "@/lib/tax-report/repair-snapshot-apuracao";
+import { repairTaxReportPayload } from "@/lib/tax-report/snapshot/repair-snapshot-apuracao";
 import { slimTaxReportPayloadForStorage } from "@/lib/tax-report/service/snapshot-storage";
-import { stripTransacoesForResponse } from "@/lib/tax-report/strip-transacoes-for-response";
+import { stripTransacoesForResponse } from "@/lib/tax-report/snapshot/strip-transacoes-for-response";
 import type { TaxReportPayload } from "@/lib/tax-report/types";
 
 const SCENARIO_LUCRO_REAL = "LUCRO_REAL";

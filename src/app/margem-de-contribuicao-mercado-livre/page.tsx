@@ -3,14 +3,14 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { getMarketingCtaState } from "@/lib/mercadolibre/account/session";
 import { siteUrl } from "@/lib/infra/site-url";
-import { CtaBand } from "@/components/marketing/CtaBand";
-import { DemoLucratividade } from "@/components/marketing/DemoLucratividade";
-import { DemoLucratividadeSummary } from "@/components/marketing/DemoLucratividadeSummary";
+import { CtaBand } from "@/components/marketing/sections/CtaBand";
+import { DemoLucratividade } from "@/components/marketing/demos/DemoLucratividade";
+import { DemoLucratividadeSummary } from "@/components/marketing/demos/DemoLucratividadeSummary";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/MarketingChrome";
-import { MarketingSection } from "@/components/marketing/MarketingSection";
+import { MarketingSection } from "@/components/marketing/sections/MarketingSection";
 import { MarginCalculator } from "@/components/marketing/MarginCalculator";
-import { PageHero } from "@/components/marketing/PageHero";
-import { MarketingStickyCta } from "@/components/marketing/StickyCta";
+import { PageHero } from "@/components/marketing/sections/PageHero";
+import { MarketingStickyCta } from "@/components/marketing/sections/StickyCta";
 
 const title =
   "Margem de contribuição no Mercado Livre — calcule por anúncio";

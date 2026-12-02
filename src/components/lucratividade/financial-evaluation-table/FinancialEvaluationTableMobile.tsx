@@ -8,8 +8,8 @@ import { FormSelect } from "@/components/ui/form-select";
 import {
   ListingStatusBadge,
   listingRowMutedClass,
-} from "@/components/shared/ListingStatusBadge";
-import { BlurredValue } from "@/components/shared/BlurredValue";
+} from "@/components/shared/listings/ListingStatusBadge";
+import { BlurredValue } from "@/components/shared/metrics/BlurredValue";
 import {
   formatFinancialMoney,
   formatFinancialPercent,
@@ -27,13 +27,13 @@ import type {
   FinancialEvaluationTableProps,
   SortKey,
 } from "@/components/lucratividade/financial-evaluation-table/types";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import {
   aggregateProductGroup,
   groupEvaluationRowsByProduct,
   type EvaluationProductGroup,
 } from "@/lib/lucratividade/product-groups";
-import { listingOptionsSummary } from "@/lib/products/listing-option-label";
+import { listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
 
 const SORT_OPTIONS: Array<{ value: string; label: string; key: SortKey; dir: "asc" | "desc"; periodOnly?: boolean }> = [
   { value: "sales-desc", label: "Mais vendidos", key: "sales", dir: "desc", periodOnly: true },

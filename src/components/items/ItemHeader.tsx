@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Calculator, ExternalLink, ImageOff } from "lucide-react";
-import { StatusPill } from "@/components/shared/StatusPill";
+import { StatusPill } from "@/components/shared/metrics/StatusPill";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { bestItemImageUrl, mlImageUrlForSize } from "@/lib/mercadolibre/listings/item-image";
 import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import type { ItemBody } from "@/lib/mercadolibre/types";
-import { listingTypeName } from "@/lib/products/listing-option-label";
+import { listingTypeName } from "@/lib/products/listing-groups/listing-option-label";
 import { stockChannelLabel } from "@/lib/stock/stock-channel";
 import type { StatusTone } from "@/lib/ui/tone";
 

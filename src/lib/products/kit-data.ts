@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/db";
-import { loadListingGroups, type ListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups, type ListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import { normalizeProductSku, type ResolvedProductPricing } from "@/lib/pricing/product-pricing";
 
 export type KitComponent = { sku: string; quantity: number };

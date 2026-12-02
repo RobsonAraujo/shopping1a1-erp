@@ -3,8 +3,8 @@ import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
 import { getItemSku, isKitItem } from "@/lib/mercadolibre/listings/item-sku";
 import { itemUserProductId, upsertListingsFromItems } from "@/lib/mercadolibre/listings/listing-sync";
 import type { ItemBody } from "@/lib/mercadolibre/types";
-import { pickPrincipal } from "@/lib/products/listing-groups";
-import type { ListingStockTarget } from "@/lib/stock/stock-order-effects";
+import { pickPrincipal } from "@/lib/products/listing-groups/listing-groups";
+import type { ListingStockTarget } from "@/lib/stock/sync/stock-order-effects";
 
 /**
  * Anúncio → item de estoque (produto físico).

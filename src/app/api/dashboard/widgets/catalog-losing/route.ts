@@ -3,7 +3,7 @@ import { requireOrganization } from "@/lib/api/api-auth";
 import {
   CATALOG_LOSING_FULL_LIMIT,
   loadCatalogLosingAlerts,
-} from "@/lib/home/catalog-losing-data";
+} from "@/lib/home/widgets/catalog-losing-data";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 
 /**

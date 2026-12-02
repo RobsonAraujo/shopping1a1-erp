@@ -1,11 +1,11 @@
 import type { OperationCycleKind } from "@/generated/prisma/client";
 import { resolveClosedPeriods } from "@/lib/closed-periods";
-import { loadOrMaterializeKanbanColumns } from "@/lib/compras/kanban-columns-data";
+import { loadOrMaterializeKanbanColumns } from "@/lib/compras/board/kanban-columns-data";
 import { pooledMlStock } from "@/lib/compras/sale-options-fold";
 import {
   computeStockPlanningDisplay,
   type StockPlanningDisplay,
-} from "@/lib/compras/stock-planning";
+} from "@/lib/compras/analysis/stock-planning";
 import {
   loadOperationalSettings,
   toStockPlanningValues,
@@ -17,14 +17,14 @@ import {
   type ListingSales,
 } from "@/lib/items/listing-sales";
 import { buildSaleSplit, type SaleSplit } from "@/lib/items/sale-split";
-import { loadFinancialEvaluationRowsForItems } from "@/lib/lucratividade/financial-evaluation-data";
+import { loadFinancialEvaluationRowsForItems } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { marginExclusionReason } from "@/lib/lucratividade/margin-summary";
 import { buildRowIssues, type RowIssue } from "@/lib/lucratividade/row-issues";
 import { fetchItemsByIdsBatched, fetchOrdersInDateRange } from "@/lib/mercadolibre/api";
 import { isFulfillmentListing } from "@/lib/mercadolibre/fulfillment/fulfillment-stock";
 import { mlAvailableStockUnits } from "@/lib/mercadolibre/fulfillment/ml-available-stock";
 import type { ItemBody, OrderSearchOrder } from "@/lib/mercadolibre/types";
-import { loadListingGroups, type ListingOption } from "@/lib/products/listing-groups";
+import { loadListingGroups, type ListingOption } from "@/lib/products/listing-groups/listing-groups";
 import { ensureCompanySettings } from "@/lib/products/product-data";
 import { automaticWarehouseQtyByListing } from "@/lib/stock/stock-bridge";
 

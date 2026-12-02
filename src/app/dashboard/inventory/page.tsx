@@ -6,17 +6,17 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
-import { StockAutoActivation } from "@/components/stock/StockAutoActivation";
-import { StockCountOpenNotice } from "@/components/stock/StockCountOpenNotice";
-import { StockExitButton } from "@/components/stock/StockExitForm";
+import { StockAutoActivation } from "@/components/stock/sync/StockAutoActivation";
+import { StockCountOpenNotice } from "@/components/stock/counts/StockCountOpenNotice";
+import { StockExitButton } from "@/components/stock/movements/StockExitForm";
 import { StockPageHeader } from "@/components/stock/StockPageHeader";
-import { StockPositionView } from "@/components/stock/StockPositionView";
-import { StockSyncBar } from "@/components/stock/StockSyncBar";
+import { StockPositionView } from "@/components/stock/position/StockPositionView";
+import { StockSyncBar } from "@/components/stock/sync/StockSyncBar";
 import { StockTabsNav } from "@/components/stock/StockTabsNav";
 import { TutorialAutoStart } from "@/components/tutorials/TutorialAutoStart";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import { getOrganizationContext } from "@/lib/organizations/context";
-import { loadOpenStockCounts } from "@/lib/stock/stock-counts";
+import { loadOpenStockCounts } from "@/lib/stock/counts/stock-counts";
 import { loadSeenTutorialVersion } from "@/lib/tutorials/tutorial-views-data";
 import {
   loadOpenStockReviews,

@@ -1,7 +1,7 @@
 import { reportsConfig } from "@/config/reports";
 import { prisma } from "@/lib/db/db";
-import { loadListingGroups } from "@/lib/products/listing-groups";
-import { listingOptionLabel, listingOptionsSummary } from "@/lib/products/listing-option-label";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
+import { listingOptionLabel, listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
 import {
   toCalculatorListings,
   type CalculatorData,

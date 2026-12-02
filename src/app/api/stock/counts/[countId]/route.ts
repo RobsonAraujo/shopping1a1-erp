@@ -3,8 +3,8 @@ import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody, parseQuery } from "@/lib/api/api-validation";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
-import { saveStockCountLines } from "@/lib/stock/stock-count-lines";
-import { deleteStockCount } from "@/lib/stock/stock-counts";
+import { saveStockCountLines } from "@/lib/stock/counts/stock-count-lines";
+import { deleteStockCount } from "@/lib/stock/counts/stock-counts";
 
 const paramsSchema = z.object({ countId: z.string().min(1).max(64) });
 

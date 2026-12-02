@@ -1,6 +1,6 @@
 import { computeEffectivePricingCost } from "@/lib/pricing/product-pricing";
 import type { MlCostsAtPrice } from "@/lib/pricing/refine-min-sale-price";
-import { simulateMarginAtPrice } from "@/lib/rotina/simulate-margin";
+import { simulateMarginAtPrice } from "@/lib/rotina/simulator/simulate-margin";
 import type { RotinaPricingInputs } from "@/lib/rotina/types";
 
 /**

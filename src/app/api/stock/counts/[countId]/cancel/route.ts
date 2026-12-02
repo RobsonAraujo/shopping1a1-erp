@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
-import { cancelStockCount } from "@/lib/stock/stock-counts";
+import { cancelStockCount } from "@/lib/stock/counts/stock-counts";
 
 /** Cancela um inventário ainda não aprovado (nada muda no estoque). */
 export async function POST(

@@ -7,7 +7,7 @@ import {
   KanbanCardMenu,
   type KanbanCardExtraAction,
 } from "@/components/kanban/KanbanCardMenu";
-import type { KanbanColumnRow } from "@/hooks/use-kanban-columns";
+import type { KanbanColumnRow } from "@/components/kanban/hooks/use-kanban-columns";
 
 const COLUMNS: KanbanColumnRow[] = [
   { id: "c1", kind: "full", label: "A agendar", position: 0, isLocked: true, isCollapsed: false },

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
 import { fullCardActions } from "@/components/operacoes-full/full-card-actions";
-import type { OperationsBoardCard } from "@/lib/compras/replenishment-cycle-data";
+import type { OperationsBoardCard } from "@/lib/compras/board/replenishment-cycle-data";
 
 function card(isRegistered: boolean): OperationsBoardCard {
   return { mlItemId: "MLB1", isRegistered } as OperationsBoardCard;

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db/db";
 import { getCatalogPollStats } from "@/lib/catalog-report/catalog-competition-poll-stats";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import { groupCatalogReportRows } from "@/lib/catalog-report/catalog-report-groups";
 
 export async function GET() {

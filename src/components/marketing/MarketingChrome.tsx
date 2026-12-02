@@ -1,9 +1,9 @@
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import Link from "next/link";
-import { MARKETING_NAV_LINKS } from "@/components/marketing/marketing-nav-links";
+import { MARKETING_NAV_LINKS } from "@/components/marketing/nav/marketing-nav-links";
 import { LEGAL } from "@/lib/marketing/legal";
 
-export { MarketingHeader } from "@/components/marketing/MarketingHeader";
+export { MarketingHeader } from "@/components/marketing/nav/MarketingHeader";
 
 const FOOTER_PRODUCT_LINKS = [
   { href: "/precos", label: "Preços" },

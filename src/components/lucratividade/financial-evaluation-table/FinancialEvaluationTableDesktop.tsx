@@ -6,9 +6,9 @@ import { ChevronRight } from "lucide-react";
 import {
   ListingStatusBadge,
   listingRowMutedClass,
-} from "@/components/shared/ListingStatusBadge";
-import { BlurredValue } from "@/components/shared/BlurredValue";
-import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
+} from "@/components/shared/listings/ListingStatusBadge";
+import { BlurredValue } from "@/components/shared/metrics/BlurredValue";
+import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
 import { SortableTh } from "@/components/ui/sortable-th";
 import {
   formatFinancialMoney,
@@ -27,13 +27,13 @@ import {
   tableHeadPad,
 } from "@/components/lucratividade/financial-evaluation-table/shared";
 import type { FinancialEvaluationTableProps } from "@/components/lucratividade/financial-evaluation-table/types";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import {
   aggregateProductGroup,
   groupEvaluationRowsByProduct,
   type EvaluationProductGroup,
 } from "@/lib/lucratividade/product-groups";
-import { listingOptionsSummary } from "@/lib/products/listing-option-label";
+import { listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
 
 export function FinancialEvaluationTableDesktop({
   rows,

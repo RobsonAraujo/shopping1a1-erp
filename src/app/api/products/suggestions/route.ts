@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { fetchOperationalListings } from "@/lib/mercadolibre/api";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { loadListingGroups } from "@/lib/products/listing-groups";
-import { planProductImport } from "@/lib/products/product-options";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
+import { planProductImport } from "@/lib/products/listing-groups/product-options";
 
 /**
  * Anúncios sem cadastro em Meus Produtos — **um por produto físico**: as

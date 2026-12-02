@@ -34,11 +34,11 @@ import {
 } from "@/components/dre/sync/dre-recalc";
 import { useDreSync } from "@/components/dre/sync/use-dre-sync";
 import { useDreTaxActions } from "@/components/dre/sync/use-dre-tax-actions";
-import { TaxRecalcConfirmDialog } from "@/components/relatorio-tributario/TaxRecalcConfirmDialog";
+import { TaxRecalcConfirmDialog } from "@/components/tax-report/recalc/TaxRecalcConfirmDialog";
 import {
   TaxActionOverlay,
   TaxReportGenerationOverlay,
-} from "@/components/relatorio-tributario/TaxReportGenerationOverlay";
+} from "@/components/tax-report/recalc/TaxReportGenerationOverlay";
 import { useBeforeUnloadGuard } from "@/hooks/use-before-unload-guard";
 import {
   AlertDialog,

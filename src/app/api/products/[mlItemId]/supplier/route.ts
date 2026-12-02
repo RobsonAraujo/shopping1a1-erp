@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db/db";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 
 type RouteContext = { params: Promise<{ mlItemId: string }> };
 

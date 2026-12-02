@@ -44,7 +44,7 @@ npm run test
 - **Toda lista tem limite** (`take` + paginação ou cursor). Nunca carregue uma tabela inteira de pedidos, transações ou anúncios.
 - **Nada de query dentro de loop (N+1):** busque em lote com `where: { id: { in: ids } }`, monte um `Map` e cruze em memória.
 - Queries independentes em paralelo (`Promise.all`). Escrita em massa com `createMany`/`updateMany`.
-- Transação longa (livro de estoque, inventário) com timeout explícito: reuse `LEDGER_TX_OPTIONS` (`src/lib/stock/stock-ledger.ts`) ou defina um igual. O padrão do Prisma (5 s) já derrubou aprovação de inventário.
+- Transação longa (livro de estoque, inventário) com timeout explícito: reuse `LEDGER_TX_OPTIONS` (`src/lib/stock/ledger/stock-ledger.ts`) ou defina um igual. O padrão do Prisma (5 s) já derrubou aprovação de inventário.
 - Payload grande (relatório tributário de um mês tem milhares de pedidos): agregue no servidor e mande para o client só o que a tela mostra.
 - Antes de otimizar, meça (logs `[tax-report]`, tempo de query). Não otimize por palpite.
 

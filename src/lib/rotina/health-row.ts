@@ -1,5 +1,5 @@
 import { Prisma, type ListingHealth } from "@/generated/prisma";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { decimalToNumber } from "@/lib/catalog-report/catalog-competition";
 import type { PromotionWindow } from "@/lib/mercadolibre/prices/promotion-coverage";
 import type {

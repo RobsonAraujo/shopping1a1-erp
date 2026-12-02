@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, before, describe, it } from "node:test";
 import { act, renderIntoDocument, waitFor } from "@/test-setup/render";
 import { computeFinancialMargin } from "@/lib/pricing/financial-margin";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { DEFAULT_WHOLESALE_REDUCTIONS } from "@/lib/pricing/wholesale-pricing";
 import { FinancialEvaluationClient } from "../FinancialEvaluationClient";
 

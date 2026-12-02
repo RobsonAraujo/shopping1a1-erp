@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseQuery } from "@/lib/api/api-validation";
-import { resolveHomeWidgetData } from "@/lib/home/dashboard/home-widget-data";
-import { parseHomeWidgetDataKeys } from "@/lib/home/dashboard/widget-data-keys";
+import { resolveHomeWidgetData } from "@/lib/home/widgets/home-widget-data";
+import { parseHomeWidgetDataKeys } from "@/lib/home/widgets/widget-data-keys";
 
 /**
  * O único request extra da Home: resolve de uma vez as chaves de dado de

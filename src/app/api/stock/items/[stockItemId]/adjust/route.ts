@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
-import { recordManualStockChange } from "@/lib/stock/stock-actions";
+import { recordManualStockChange } from "@/lib/stock/ledger/stock-actions";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
 
 const bodySchema = z.object({

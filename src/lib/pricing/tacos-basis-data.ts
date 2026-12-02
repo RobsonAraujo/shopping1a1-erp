@@ -1,4 +1,4 @@
-import { loadAdsMetricsByItem } from "@/lib/lucratividade/financial-evaluation-data";
+import { loadAdsMetricsByItem } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { siteIdFromItemId } from "@/lib/mercadolibre/costs/listing-fees";
 import { getProductAdsDateRange } from "@/lib/mercadolibre/costs/product-ads-metrics";
 import {

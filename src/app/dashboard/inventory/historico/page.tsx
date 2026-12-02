@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Camera, Snowflake } from "lucide-react";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Breadcrumbs } from "@/components/shared/navigation/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { UserFeedback } from "@/components/ui/user-feedback";

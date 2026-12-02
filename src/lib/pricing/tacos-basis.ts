@@ -1,6 +1,6 @@
-import type { AdsLoad } from "@/lib/lucratividade/financial-evaluation-data";
+import type { AdsLoad } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { listingTypeLabelFromId } from "@/lib/pricing/financial-margin";
-import { simulateMarginAtPrice, type SimulatedPrice } from "@/lib/rotina/simulate-margin";
+import { simulateMarginAtPrice, type SimulatedPrice } from "@/lib/rotina/simulator/simulate-margin";
 import type { RotinaPricingInputs } from "@/lib/rotina/types";
 
 /**

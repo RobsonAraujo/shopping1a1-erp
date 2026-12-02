@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/db";
 import { loadListingImageUrlsByMlItemId } from "@/lib/products/product-data";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 
 export type SupplierRow = {
   id: string;

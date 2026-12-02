@@ -3,7 +3,7 @@ import { positionBetween } from "@/lib/kanban/kanban-position";
 
 /**
  * A parte pura do arrasto dos Kanbans (Compras e Operações Full) — mesmo
- * desenho de `lib/home/dashboard/drop-target.ts`.
+ * desenho de `lib/home/drop-target.ts`.
  *
  * O Pragmatic drag and drop passa dados como `Record<string | symbol, unknown>`,
  * sem tipo. Este módulo é o **único** lugar que lê esses dados e o único que

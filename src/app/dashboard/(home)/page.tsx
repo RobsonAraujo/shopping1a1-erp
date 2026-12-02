@@ -3,23 +3,23 @@ import { cache, Suspense } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { HomeDashboardHeader } from "@/components/home/dashboard/HomeDashboardHeader";
-import { HomeDashboardProvider } from "@/components/home/dashboard/HomeDashboardProvider";
-import { HomeWidgetGrid } from "@/components/home/dashboard/HomeWidgetGrid";
+import { HomeDashboardHeader } from "@/components/home/HomeDashboardHeader";
+import { HomeDashboardProvider } from "@/components/home/HomeDashboardProvider";
+import { HomeWidgetGrid } from "@/components/home/grid/HomeWidgetGrid";
 import { fetchMe } from "@/lib/mercadolibre/api";
 import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { buildSellerReputationBadge } from "@/lib/mercadolibre/account/seller-reputation";
-import { DashboardSalesCard } from "@/components/home/DashboardSalesCard";
-import { buildDashboardSalesSnapshot } from "@/lib/home/sales-card-data";
-import { loadHomeCoreSnapshot } from "@/lib/home/dashboard/home-core-snapshot";
-import { loadDashboardLayout } from "@/lib/home/dashboard/dashboard-layout-data";
-import { HOME_VIEW_COOKIE } from "@/lib/home/dashboard/dashboard-preferences";
+import { DashboardSalesCard } from "@/components/home/widgets/DashboardSalesCard";
+import { buildDashboardSalesSnapshot } from "@/lib/home/widgets/sales-card-data";
+import { loadHomeCoreSnapshot } from "@/lib/home/home-core-snapshot";
+import { loadDashboardLayout } from "@/lib/home/preferences/dashboard-layout-data";
+import { HOME_VIEW_COOKIE } from "@/lib/home/preferences/dashboard-preferences";
 import { cn } from "@/lib/utils";
 
 /**
  * A Home é um **workspace configurável**: a grade de widgets sai do registry
- * (`src/lib/home/dashboard/widget-registry.ts`) e a seleção/ordem/tamanho
+ * (`src/lib/home/widgets/widget-registry.ts`) e a seleção/ordem/tamanho
  * saem das preferências do usuário. Adicionar um card não passa mais por
  * aqui — é uma entrada no registry mais um componente no mapa do renderer.
  *

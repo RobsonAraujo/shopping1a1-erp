@@ -14,7 +14,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
-import type { RotinaRuleKey, RotinaSegment } from "@/lib/rotina/rule-registry";
+import type { RotinaRuleKey, RotinaSegment } from "@/lib/rotina/rules/rule-registry";
 import {
   CATEGORY_BADGE_CLASS,
   CATEGORY_TEXT_CLASS,

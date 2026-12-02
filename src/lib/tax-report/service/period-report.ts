@@ -1,6 +1,6 @@
 import { monthsInRange } from "@/lib/date-range";
 import { agregarPorSku, consolidarRelatorio } from "@/lib/tax-report/aggregation/agregador-por-sku";
-import { collectDetalhes } from "@/lib/tax-report/repair-snapshot-apuracao";
+import { collectDetalhes } from "@/lib/tax-report/snapshot/repair-snapshot-apuracao";
 import { loadTaxReportSnapshot } from "@/lib/tax-report/service/generate-monthly-report";
 import type { DetalhamentoTributario, TaxReportPayload } from "@/lib/tax-report/types";
 

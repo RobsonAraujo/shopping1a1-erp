@@ -17,7 +17,7 @@ import type {
 } from "@/lib/tax-report/types";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { stripTransacoesForResponse } from "@/lib/tax-report/strip-transacoes-for-response";
+import { stripTransacoesForResponse } from "@/lib/tax-report/snapshot/strip-transacoes-for-response";
 
 export const maxDuration = 300;
 

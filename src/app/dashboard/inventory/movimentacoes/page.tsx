@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { StockExitButton } from "@/components/stock/StockExitForm";
-import { StockMovementsView } from "@/components/stock/StockMovementsView";
-import { MOVEMENT_GROUPS, type MovementGroup } from "@/lib/stock/stock-movement-groups";
+import { StockExitButton } from "@/components/stock/movements/StockExitForm";
+import { StockMovementsView } from "@/components/stock/movements/StockMovementsView";
+import { MOVEMENT_GROUPS, type MovementGroup } from "@/lib/stock/ledger/stock-movement-groups";
 import { StockPageHeader } from "@/components/stock/StockPageHeader";
-import { StockReviewsPanel } from "@/components/stock/StockReviewsPanel";
+import { StockReviewsPanel } from "@/components/stock/position/StockReviewsPanel";
 import { StockTabsNav } from "@/components/stock/StockTabsNav";
 import { reportsConfig } from "@/config/reports";
 import { getOrganizationContext } from "@/lib/organizations/context";

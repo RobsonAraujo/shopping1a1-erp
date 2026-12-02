@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db/db";
 import type { Product } from "@/generated/prisma/client";
 import { getSkuSupplier } from "@/lib/mercadolibre/listings/item-sku";
-import { loadListingGroups, type ListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups, type ListingGroups } from "@/lib/products/listing-groups/listing-groups";
 
 export type ProductResolution = {
   product: Product | null;

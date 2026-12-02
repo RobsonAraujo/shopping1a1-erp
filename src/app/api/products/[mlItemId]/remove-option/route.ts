@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
-import { OptionCadastroError, removeOptionCadastro } from "@/lib/products/product-options";
+import { OptionCadastroError, removeOptionCadastro } from "@/lib/products/listing-groups/product-options";
 
 type RouteContext = { params: Promise<{ mlItemId: string }> };
 

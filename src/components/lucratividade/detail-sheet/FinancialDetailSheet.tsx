@@ -17,9 +17,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ListingStatusBadge } from "@/components/shared/ListingStatusBadge";
+import { ListingStatusBadge } from "@/components/shared/listings/ListingStatusBadge";
 import { CALCULATOR_PARAM } from "@/lib/calculadora/calculator-listings";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import type { LucratividadeTaxContext } from "@/lib/lucratividade/row-issues";
 import {
   formatFinancialMoney,

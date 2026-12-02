@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getMarketingCtaState } from "@/lib/mercadolibre/account/session";
 import { siteUrl } from "@/lib/infra/site-url";
 import { MarketingLanding } from "@/components/marketing/Landing";
-import { faqStructuredData } from "@/components/marketing/Faq";
+import { faqStructuredData } from "@/components/marketing/sections/Faq";
 import {
   organizationStructuredData,
   softwareApplicationStructuredData,

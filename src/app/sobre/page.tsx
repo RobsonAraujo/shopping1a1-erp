@@ -3,10 +3,10 @@ import { cookies } from "next/headers";
 import { Mail, Scale, ScanSearch, Split, Workflow } from "lucide-react";
 import { getMarketingCtaState } from "@/lib/mercadolibre/account/session";
 import { siteUrl } from "@/lib/infra/site-url";
-import { CtaBand } from "@/components/marketing/CtaBand";
+import { CtaBand } from "@/components/marketing/sections/CtaBand";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/MarketingChrome";
-import { MarketingSection } from "@/components/marketing/MarketingSection";
-import { PageHero } from "@/components/marketing/PageHero";
+import { MarketingSection } from "@/components/marketing/sections/MarketingSection";
+import { PageHero } from "@/components/marketing/sections/PageHero";
 import { LEGAL } from "@/lib/marketing/legal";
 
 const title = "Sobre a Maipo";

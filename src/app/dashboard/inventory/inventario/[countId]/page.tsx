@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
-import { StockCountDetailView } from "@/components/stock/StockCountDetailView";
+import { Breadcrumbs } from "@/components/shared/navigation/Breadcrumbs";
+import { StockCountDetailView } from "@/components/stock/counts/StockCountDetailView";
 import { TutorialAutoStart } from "@/components/tutorials/TutorialAutoStart";
 import { getOrganizationContext } from "@/lib/organizations/context";
-import { loadStockCount } from "@/lib/stock/stock-counts";
+import { loadStockCount } from "@/lib/stock/counts/stock-counts";
 import { loadStockSettings } from "@/lib/stock/stock-page-data";
 import { loadSeenTutorialVersion } from "@/lib/tutorials/tutorial-views-data";
 

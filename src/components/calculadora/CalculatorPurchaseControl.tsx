@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { FormInput } from "@/components/ui/form-input";
-import { parseBrlInput } from "@/components/rotina/RotinaPriceSimulator";
+import { parseBrlInput } from "@/components/rotina/simulator/RotinaPriceSimulator";
 import {
   effectiveCostFromNf,
   nfDiffersFromEffective,

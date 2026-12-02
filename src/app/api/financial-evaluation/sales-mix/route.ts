@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
-import { calendarYmdRangeToUtc } from "@/lib/lucratividade/financial-evaluation-period";
-import { loadSalesMixForItem } from "@/lib/lucratividade/sales-mix-orders";
+import { calendarYmdRangeToUtc } from "@/lib/lucratividade/evaluation/financial-evaluation-period";
+import { loadSalesMixForItem } from "@/lib/lucratividade/sales/sales-mix-orders";
 
 export const maxDuration = 300;
 

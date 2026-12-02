@@ -6,9 +6,9 @@ import { UserFeedback } from "@/components/ui/user-feedback";
 import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
-import { loadRevenuePotentialData } from "@/lib/insights/revenue-potential";
-import { RevenuePotentialView } from "@/components/insights/RevenuePotentialView";
-import { RevenuePotentialSkeleton } from "@/components/insights/RevenuePotentialSkeleton";
+import { loadRevenuePotentialData } from "@/lib/insights/revenue-potential/revenue-potential";
+import { RevenuePotentialView } from "@/components/insights/revenue-potential/RevenuePotentialView";
+import { RevenuePotentialSkeleton } from "@/components/insights/revenue-potential/RevenuePotentialSkeleton";
 
 const LOAD_ERROR_MESSAGE =
   "Não foi possível carregar as vendas do Mercado Livre agora. Tente de novo em instantes.";

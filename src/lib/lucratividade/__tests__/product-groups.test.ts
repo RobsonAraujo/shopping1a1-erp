@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { computeFinancialMargin } from "@/lib/pricing/financial-margin";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { computeMarginSummary } from "../margin-summary";
 import { aggregateProductGroup, groupEvaluationRowsByProduct } from "../product-groups";
 

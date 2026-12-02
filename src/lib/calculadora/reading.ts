@@ -1,9 +1,9 @@
 import type { CalculatorPurchaseBasis } from "@/lib/calculadora/purchase-cost";
-import type { FinancialTaxSource } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialTaxSource } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import type { MlCostsAtPrice } from "@/lib/pricing/refine-min-sale-price";
 import { inputsWithAds, type TacosAds } from "@/lib/pricing/tacos-basis";
-import type { SimulationBlock } from "@/lib/rotina/simulate";
-import { simulateMarginAtPrice, type SimulatedPrice } from "@/lib/rotina/simulate-margin";
+import type { SimulationBlock } from "@/lib/rotina/simulator/simulate";
+import { simulateMarginAtPrice, type SimulatedPrice } from "@/lib/rotina/simulator/simulate-margin";
 import type { CatalogLiveStatus, RotinaPricingInputs } from "@/lib/rotina/types";
 
 /**

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ItemBody } from "@/lib/mercadolibre/types";
-import { buildListingGroups, type ListingGroupListing } from "@/lib/products/listing-groups";
+import { buildListingGroups, type ListingGroupListing } from "@/lib/products/listing-groups/listing-groups";
 import {
   foldSaleOptions,
   foldSalesByKey,

@@ -8,8 +8,8 @@ import { formatSellerListingStartedLabel } from "@/lib/mercadolibre/listings/lis
 import {
   ListingStatusBadge,
   listingRowMutedClass,
-} from "@/components/shared/ListingStatusBadge";
-import { MetricWithHint } from "@/components/shared/MetricWithHint";
+} from "@/components/shared/listings/ListingStatusBadge";
+import { MetricWithHint } from "@/components/shared/metrics/MetricWithHint";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -38,7 +38,7 @@ import {
   statusVariants,
   type SupplierPurchaseAnalysisTableDesktopProps,
 } from "@/components/compras/supplier-purchase-analysis-table/types";
-import { listingOptionsSummary } from "@/lib/products/listing-option-label";
+import { listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
 
 export function SupplierPurchaseAnalysisTableDesktop({
   rows,

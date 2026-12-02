@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { loadFinancialEvaluationRows } from "@/lib/lucratividade/financial-evaluation-data";
+import { loadFinancialEvaluationRows } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import type { MarginBasis } from "@/lib/pricing/financial-margin";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";

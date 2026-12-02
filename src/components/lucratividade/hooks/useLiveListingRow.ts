@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { NETWORK_USER_ERROR, readApiError } from "@/lib/api/api-client-error";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import type { MarginBasis } from "@/lib/pricing/financial-margin";
 
 export type LiveListingRowState =

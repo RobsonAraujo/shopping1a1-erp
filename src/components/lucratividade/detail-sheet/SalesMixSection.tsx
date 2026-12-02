@@ -1,10 +1,10 @@
 "use client";
 
 import { ChevronDown, Layers, Loader2 } from "lucide-react";
-import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
+import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import type { OrderChannel } from "@/lib/mercadolibre/orders/order-channel";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import type { LucratividadeTaxContext } from "@/lib/lucratividade/row-issues";
 import {
   buildSalesMixTable,
@@ -14,7 +14,7 @@ import {
   type MarginPrecisionStatus,
   type SalesMixRowExplanation,
   type SalesMixTableRow,
-} from "@/lib/lucratividade/sales-mix";
+} from "@/lib/lucratividade/sales/sales-mix";
 import {
   formatFinancialMoney,
   formatFinancialPercent,

@@ -1,4 +1,4 @@
-import { RevenueChange } from "@/components/shared/RevenueChange";
+import { RevenueChange } from "@/components/shared/metrics/RevenueChange";
 import { curvaAConfig } from "@/config/curva-a";
 import { formatMoneyWhole } from "@/lib/format-money";
 import { formatPercent } from "@/lib/format-percent";

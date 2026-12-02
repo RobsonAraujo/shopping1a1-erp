@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import {
   OptionCadastroError,
   pendingOptionCadastros,
   removeOptionCadastro,
-} from "@/lib/products/product-options";
+} from "@/lib/products/listing-groups/product-options";
 
 /**
  * Remove de uma vez os cadastros de opção de venda ainda com custo pendente

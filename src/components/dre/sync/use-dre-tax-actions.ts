@@ -11,10 +11,10 @@ import { toast } from "sonner";
 import {
   TAX_REPORT_INTERRUPTED_MESSAGE,
   dreFollowUpMessage,
-} from "@/components/relatorio-tributario/TaxReportStatusPanel";
-import type { TaxRecalcKind } from "@/components/relatorio-tributario/TaxRecalcConfirmDialog";
-import type { TaxReportProgressState } from "@/components/relatorio-tributario/TaxReportGenerationOverlay";
-import { useTaxRecalcConfirm } from "@/components/relatorio-tributario/use-tax-recalc-confirm";
+} from "@/components/tax-report/TaxReportStatusPanel";
+import type { TaxRecalcKind } from "@/components/tax-report/recalc/TaxRecalcConfirmDialog";
+import type { TaxReportProgressState } from "@/components/tax-report/recalc/TaxReportGenerationOverlay";
+import { useTaxRecalcConfirm } from "@/components/tax-report/recalc/use-tax-recalc-confirm";
 import type { DreTaxAction } from "@/components/dre/year-table/DreYearTableShared";
 import { consumeSSEStream } from "@/hooks/use-sse-stream";
 import { formatApiErrorMessage, readApiError } from "@/lib/api/api-client-error";

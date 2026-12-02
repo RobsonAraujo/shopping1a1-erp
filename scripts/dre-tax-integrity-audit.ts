@@ -28,12 +28,12 @@ import { dreEditableLineLabel } from "../src/lib/dre/table/dre-table-rows";
 import { checkLineAuditConsistency } from "../src/lib/dre/audit/dre-line-audit";
 import { parseSnapshotPayload } from "../src/lib/dre/dre-month-data";
 import { impostoOperacionalTotalRelatorio } from "../src/lib/tax-report/imposto-operacional";
-import { repairTaxReportPayload } from "../src/lib/tax-report/repair-snapshot-apuracao";
+import { repairTaxReportPayload } from "../src/lib/tax-report/snapshot/repair-snapshot-apuracao";
 import {
   isLegacyTaxReport,
   taxReportOrdersFetchedAt,
-} from "../src/lib/tax-report/tax-report-meta";
-import { taxReportStaleness } from "../src/lib/tax-report/tax-report-staleness";
+} from "../src/lib/tax-report/snapshot/tax-report-meta";
+import { taxReportStaleness } from "../src/lib/tax-report/snapshot/tax-report-staleness";
 import type { TaxReportPayload } from "../src/lib/tax-report/types";
 
 type Args = { org: string | null; backup: string | null };

@@ -4,7 +4,7 @@ import {
   streamOperationsBoardResync,
   type OperationsCardSalesPatch,
   type SingleBoardData,
-} from "@/lib/compras/replenishment-cycle-data";
+} from "@/lib/compras/board/replenishment-cycle-data";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { logServerError } from "@/lib/infra/server-public-error";
 import { parseJsonBody } from "@/lib/api/api-validation";

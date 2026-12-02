@@ -1,5 +1,5 @@
 import { DailySalesChart } from "@/components/items/DailySalesChart";
-import { RevenueChange } from "@/components/shared/RevenueChange";
+import { RevenueChange } from "@/components/shared/metrics/RevenueChange";
 import { formatMoneyWhole } from "@/lib/format-money";
 import type { ListingSales } from "@/lib/items/listing-sales";
 import { formatYmdRangeShort } from "@/lib/lucratividade/period-presets";

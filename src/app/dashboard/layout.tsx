@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Toaster } from "sonner";
 import { BrandLogo } from "@/components/shared/BrandLogo";
-import { DashboardAccountMenu, DashboardNav } from "@/components/shared/DashboardNav";
-import { DashboardMobileTabBar } from "@/components/shared/DashboardMobileTabBar";
-import { MobileDashboardMenu } from "@/components/shared/MobileDashboardMenu";
+import { DashboardAccountMenu, DashboardNav } from "@/components/shared/navigation/DashboardNav";
+import { DashboardMobileTabBar } from "@/components/shared/navigation/DashboardMobileTabBar";
+import { MobileDashboardMenu } from "@/components/shared/navigation/MobileDashboardMenu";
 import { AccountBlockedNotice } from "@/components/shared/AccountBlockedNotice";
 import { getOrganizationContext } from "@/lib/organizations/context";
-import { StockBackgroundSync } from "@/components/stock/StockBackgroundSync";
+import { StockBackgroundSync } from "@/components/stock/sync/StockBackgroundSync";
 import { TutorialHost } from "@/components/tutorials/TutorialHost";
 
 export default async function DashboardLayout({

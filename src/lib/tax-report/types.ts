@@ -1,5 +1,5 @@
 import type { IcmsIncentivoVenda } from "@/lib/tax-incentives/types";
-import type { TaxReportStaleness } from "@/lib/tax-report/tax-report-staleness";
+import type { TaxReportStaleness } from "@/lib/tax-report/snapshot/tax-report-staleness";
 
 export type BuyerDocumentType = "CPF" | "CNPJ" | "UNKNOWN";
 

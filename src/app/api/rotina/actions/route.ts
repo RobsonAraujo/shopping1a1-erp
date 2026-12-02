@@ -6,11 +6,11 @@ import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error
 import {
   RotinaActionNotFoundError,
   applyRotinaActionOp,
-} from "@/lib/rotina/action-state-data";
+} from "@/lib/rotina/view/action-state-data";
 import {
   ACTIONABLE_ROTINA_RULE_KEYS,
   type RotinaRuleKey,
-} from "@/lib/rotina/rule-registry";
+} from "@/lib/rotina/rules/rule-registry";
 
 const actionableRuleKeys = ACTIONABLE_ROTINA_RULE_KEYS as [
   RotinaRuleKey,

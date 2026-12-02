@@ -224,7 +224,7 @@ export async function loadProductTaxRolling30d(
       generatedAtByMonth.get(`${row.year}-${row.month}`) ?? metas[0].generatedAt,
   }));
 
-  const { loadListingGroups } = await import("@/lib/products/listing-groups");
+  const { loadListingGroups } = await import("@/lib/products/listing-groups/listing-groups");
   const groups = await loadListingGroups(organizationId);
   const lookup = buildRollingTaxLookup({
     window,

@@ -34,7 +34,7 @@ O PIS/COFINS se ajusta sozinho. Com "excluir ICMS da base" ligado, menos ICMS de
 | Banco | `icms-incentive-data.ts`, com `organizationId` primeiro. `IcmsIncentive` está em `TENANT_SCOPED_MODELS`. |
 | API | `GET/PUT /api/tax-incentives`, `DELETE /api/tax-incentives/[ncm]` (`requireOrganization`). A resposta vem de `icms-incentive-screen.ts`. |
 | Motor | O índice é carregado na geração (`generate-monthly-report.ts`) e no recálculo (`recomputeTaxReportPayload`). Fica gravado na venda (`TransacaoVenda.incentivoIcms`) e é aplicado em `obterAliquotaIcmsSaidaInterna` (`tax-report/calculators/icms-difal.ts`). |
-| Tela | `components/produtos/IcmsIncentiveField.tsx`: aviso abaixo do NCM, switch em Classificação fiscal e tela do incentivo com os outros produtos do NCM. Também o selo na tabela e a lista em Configurações fiscais (`IcmsIncentivesCard`). |
+| Tela | `components/products/IcmsIncentiveField.tsx`: aviso abaixo do NCM, switch em Classificação fiscal e tela do incentivo com os outros produtos do NCM. Também o selo na tabela e a lista em Configurações fiscais (`IcmsIncentivesCard`). |
 
 ## Quando o número muda
 

@@ -9,7 +9,7 @@ import { UserFeedback } from "@/components/ui/user-feedback";
 import {
   TaxReportGenerationOverlay,
   type TaxReportProgressState,
-} from "@/components/relatorio-tributario/TaxReportGenerationOverlay";
+} from "@/components/tax-report/recalc/TaxReportGenerationOverlay";
 import { SimplesSimuladorSkuTable } from "@/components/simples-nacional/SimplesSimuladorSkuTable";
 import { readApiError } from "@/lib/api/api-client-error";
 import { useSSEStream } from "@/hooks/use-sse-stream";

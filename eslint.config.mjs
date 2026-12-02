@@ -65,8 +65,8 @@ const eslintConfig = defineConfig([
   // (dívida) importam Radix direto: alvo é um `ui/dialog`.
   {
     files: [
-      "src/components/shared/MobileDashboardMenu.tsx",
-      "src/components/marketing/MarketingMobileNav.tsx",
+      "src/components/shared/navigation/MobileDashboardMenu.tsx",
+      "src/components/marketing/nav/MarketingMobileNav.tsx",
     ],
     rules: {
       "no-restricted-imports": ["error", { paths: [NO_DB_IN_UI] }],

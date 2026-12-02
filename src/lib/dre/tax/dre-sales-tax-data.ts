@@ -8,7 +8,7 @@ import {
 import {
   isLegacyTaxReport,
   taxReportOrdersFetchedAt,
-} from "@/lib/tax-report/tax-report-meta";
+} from "@/lib/tax-report/snapshot/tax-report-meta";
 import type { TaxReportPayload } from "@/lib/tax-report/types";
 import type { DreTaxRateEntry, DreTaxRates } from "@/lib/dre/tax/dre-sales-tax";
 

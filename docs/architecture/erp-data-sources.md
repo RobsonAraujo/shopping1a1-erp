@@ -40,26 +40,26 @@
 | `TaxReportPayload` | Payload completo do snapshot | `consolidado`, `porSku[]`, `year`, `month` |
 | `RelatorioConsolidado` | Resumo do mês | `faturamento`, `pisCofinsLiquido`, `margemOperacional` |
 
-### Avaliação financeira (`src/lib/financial-evaluation-data.ts`)
+### Avaliação financeira (`src/lib/lucratividade/evaluation/financial-evaluation-data.ts`)
 
 | Tipo | Campos-chave |
 |------|---------------------------|
 | `FinancialEvaluationRow` | `sku`, `title`, `tacosPercent`, `marginAfterAdsPercent`, `marginAfterAdsValue`, `hasActiveAds`, `breakdown.marginPercent` |
 
-### Análise de margem (`src/lib/financial-margin.ts`)
+### Análise de margem (`src/lib/pricing/financial-margin.ts`)
 
 | Tipo | Descrição |
 |------|-----------|
 | `FinancialMarginBreakdown` | `marginPercent` (margem base sem ads), `marginValue`, `totalCosts`, `salePrice` |
 
-### Análise de compras (`src/lib/purchase-analysis.ts`, `src/lib/purchase-analysis-rows.ts`)
+### Análise de compras (`src/lib/compras/analysis/purchase-analysis.ts`, `src/lib/compras/analysis/purchase-analysis-rows.ts`)
 
 | Tipo | Campos-chave |
 |------|---------------------------|
 | `PurchaseAnalysisResult` | `coverageDays` (dias de cobertura), `dailyAvg` (média/dia), `performanceTier` ("alta"\|"media"\|"baixa"\|"zero"), `unitsSoldInWindow`, `purchaseStatus` |
 | `PurchaseAnalysisItemRow` | `item` (dados ML), `sku`, `totalStock`, `mlStock`, `warehouseStock`, `purchaseLeadTimeDays`, `analysis: PurchaseAnalysisResult` |
 
-### Estoque por relatório (`src/lib/inventory-stock-report.ts`)
+### Estoque por relatório (`src/lib/inventory/inventory-stock-report.ts`)
 
 | Tipo | Descrição |
 |------|-----------|
@@ -95,4 +95,4 @@
 - **Sessão**: `const { accessToken } = getSessionAccessState(cookieStore)` + `const { userId } = readSession(cookieStore)`. `userId` = `sellerId` no banco.
 - **Redirecionamento**: `if (session.needsRefresh) redirect(refreshSessionPath(pathname))`
 - **UI**: Usar componentes de `src/components/ui/` (Button, Card, Badge, etc.)
-- **Tipos canônicos**: Sempre importar de `src/lib/tax-report/types.ts` ou `src/lib/financial-evaluation-data.ts` — nunca redefinir localmente.
+- **Tipos canônicos**: Sempre importar de `src/lib/tax-report/types.ts` ou `src/lib/lucratividade/evaluation/financial-evaluation-data.ts` — nunca redefinir localmente.

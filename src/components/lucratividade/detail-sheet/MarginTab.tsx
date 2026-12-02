@@ -6,13 +6,13 @@ import {
   MaskedMoneyField,
   MaskedPercentField,
 } from "@/components/shared/FinancialCostInputFields";
-import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
+import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
 import {
   formatFinancialMoney,
   formatFinancialPercent,
   type MarginBasis,
 } from "@/lib/pricing/financial-margin";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { marginExclusionReason } from "@/lib/lucratividade/margin-summary";
 import {
   buildRowIssues,

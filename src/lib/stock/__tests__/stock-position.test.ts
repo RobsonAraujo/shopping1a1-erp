@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { computeStockPosition, fullBreakdownOf, type MlPositionInput } from "../stock-position";
-import { combineStockItemReads, parseUserProductStock } from "../stock-ml-read";
+import { combineStockItemReads, parseUserProductStock } from "@/lib/stock/sync/stock-ml-read";
 import { stockChannelLabel, storedChannelFromShipment } from "../stock-channel";
 
 const read = (partial: Partial<MlPositionInput>): MlPositionInput => ({

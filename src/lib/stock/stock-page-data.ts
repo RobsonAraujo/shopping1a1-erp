@@ -3,10 +3,10 @@ import type { StockMovementType, StockReviewKind } from "@/generated/prisma";
 import { getSkuSupplier } from "@/lib/mercadolibre/listings/item-sku";
 import { computeEffectivePricingCost } from "@/lib/pricing/product-pricing";
 import { stockChannelLabel } from "@/lib/stock/stock-channel";
-import { loadUndoneFullInbounds } from "@/lib/stock/stock-full-inbound";
+import { loadUndoneFullInbounds } from "@/lib/stock/sync/stock-full-inbound";
 import { movementTypeLabel } from "@/lib/stock/stock-labels";
 import { computeStockPosition, type FullBreakdownPart, type StockAlert } from "@/lib/stock/stock-position";
-import { loadStockSyncStatus } from "@/lib/stock/stock-sync";
+import { loadStockSyncStatus } from "@/lib/stock/sync/stock-sync";
 
 /**
  * Leituras do banco para as telas do estoque automático. Tudo serializável

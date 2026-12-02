@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db/db";
 import type { CurvaARefreshDeps } from "@/lib/insights/curva-a/curva-a-refresh";
 import { forEachPaidOrdersBatch } from "@/lib/mercadolibre/api";
 import { toDbSellerId } from "@/lib/mercadolibre/account/seller-id";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 
 /** Banco e Mercado Livre de verdade para `refreshCurvaA`. */
 export function createCurvaARefreshDeps(

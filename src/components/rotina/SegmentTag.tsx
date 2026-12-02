@@ -1,5 +1,5 @@
 import { SEGMENT_VISUALS } from "@/components/rotina/rule-visuals";
-import type { RotinaSegment } from "@/lib/rotina/rule-registry";
+import type { RotinaSegment } from "@/lib/rotina/rules/rule-registry";
 import { cn } from "@/lib/utils";
 
 /** Etiqueta "Próprio" / "Catálogo" — diz em que tipo de anúncio você está mexendo. */

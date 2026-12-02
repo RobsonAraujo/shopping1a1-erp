@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Package } from "lucide-react";
-import { ProductsClient } from "@/components/produtos/ProductsClient";
+import { ProductsClient } from "@/components/products/ProductsClient";
 
 export const metadata: Metadata = {
   title: "Meus produtos",

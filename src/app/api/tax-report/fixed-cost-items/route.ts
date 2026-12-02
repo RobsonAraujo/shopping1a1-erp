@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   createTaxFixedCostItem,
   loadTaxFixedCostItemsWithMonthValue,
-} from "@/lib/tax-report/tax-fixed-cost-data";
+} from "@/lib/tax-report/fixed-costs/tax-fixed-cost-data";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";

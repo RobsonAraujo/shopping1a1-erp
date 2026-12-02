@@ -5,7 +5,7 @@ import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormInput } from "@/components/ui/form-input";
 import { formatPercent } from "@/lib/rotina/format";
-import { ROTINA_MARGIN_LIMITS } from "@/lib/rotina/settings-shared";
+import { ROTINA_MARGIN_LIMITS } from "@/lib/rotina/settings/settings-shared";
 
 /** Passo dos botões −/+ e das setas do teclado (pontos percentuais). */
 export const TARGET_STEP = 0.5;

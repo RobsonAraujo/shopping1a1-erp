@@ -5,8 +5,8 @@ import { parseJsonBody } from "@/lib/api/api-validation";
 import {
   loadDashboardLayout,
   saveDashboardLayout,
-} from "@/lib/home/dashboard/dashboard-layout-data";
-import { MAX_DASHBOARD_VIEWS } from "@/lib/home/dashboard/dashboard-preferences";
+} from "@/lib/home/preferences/dashboard-layout-data";
+import { MAX_DASHBOARD_VIEWS } from "@/lib/home/preferences/dashboard-preferences";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 
 /**

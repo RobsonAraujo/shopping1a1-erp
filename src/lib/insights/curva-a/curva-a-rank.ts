@@ -1,7 +1,7 @@
 import { curvaAConfig } from "@/config/curva-a";
 import type { CurvaAPayload } from "@/lib/insights/curva-a/curva-a-payload";
 import type { CurvaAListingSales, CurvaAWindow } from "@/lib/insights/curva-a/curva-a-sales";
-import { groupRowsByProduct } from "@/lib/products/group-rows-by-product";
+import { groupRowsByProduct } from "@/lib/products/listing-groups/group-rows-by-product";
 
 type ProductSales = CurvaAListingSales & { lookupIds: string[] };
 

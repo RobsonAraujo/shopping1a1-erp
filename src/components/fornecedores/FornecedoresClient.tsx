@@ -37,7 +37,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ItemListSearch, itemListSearchEmptyMessage } from "@/components/shared/ItemListSearch";
+import { ItemListSearch, itemListSearchEmptyMessage } from "@/components/shared/listings/ItemListSearch";
 import { DraggableChip, parseChipDragId } from "@/components/shared/DraggableChip";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { filterByItemListSearch } from "@/lib/item-list-search";

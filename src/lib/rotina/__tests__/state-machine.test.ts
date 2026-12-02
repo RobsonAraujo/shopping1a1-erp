@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { resolveStatusSince } from "@/lib/rotina/catalog-history";
-import { reconcileRefreshStates, stateKey } from "@/lib/rotina/reconcile";
-import { resolveActionVisibility } from "@/lib/rotina/visibility";
+import { resolveStatusSince } from "@/lib/rotina/view/catalog-history";
+import { reconcileRefreshStates, stateKey } from "@/lib/rotina/rules/reconcile";
+import { resolveActionVisibility } from "@/lib/rotina/view/visibility";
 import { NOW, state } from "./fixtures";
 
 describe("resolveActionVisibility", () => {

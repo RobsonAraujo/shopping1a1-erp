@@ -11,11 +11,11 @@ import type {
   FinancialEvaluationMeta,
   FinancialEvaluationProgress,
   FinancialEvaluationRow,
-} from "@/lib/lucratividade/financial-evaluation-data";
+} from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import type {
   FinancialEvaluationCompletePayload,
   FinancialEvaluationStreamEvent,
-} from "@/lib/lucratividade/financial-evaluation-stream";
+} from "@/lib/lucratividade/evaluation/financial-evaluation-stream";
 
 export type EvaluationRequest =
   | { kind: "period"; from: string; to: string }

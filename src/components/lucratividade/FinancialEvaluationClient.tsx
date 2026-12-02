@@ -6,12 +6,12 @@ import { MousePointerClick, RefreshCw } from "lucide-react";
 import {
   ItemListSearch,
   itemListSearchEmptyMessage,
-} from "@/components/shared/ItemListSearch";
+} from "@/components/shared/listings/ItemListSearch";
 import {
   ShowPausedListingsSwitch,
   countPausedListings,
   filterListingsByPausedVisibility,
-} from "@/components/shared/ShowPausedListingsSwitch";
+} from "@/components/shared/listings/ShowPausedListingsSwitch";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -24,7 +24,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { readApiError } from "@/lib/api/api-client-error";
 import { filterByItemListSearch } from "@/lib/item-list-search";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import {
   computeMarginSummary,
   marginExclusionReason,
@@ -43,7 +43,7 @@ import {
   type LucratividadeView,
 } from "@/lib/lucratividade/period-presets";
 import type { LucratividadeTaxContext } from "@/lib/lucratividade/row-issues";
-import { computeChannelSplit } from "@/lib/lucratividade/sales-mix";
+import { computeChannelSplit } from "@/lib/lucratividade/sales/sales-mix";
 import {
   isRowBelowTarget,
   resolveTargetPriceCell,

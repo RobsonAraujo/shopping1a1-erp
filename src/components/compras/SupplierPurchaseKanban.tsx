@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { itemListSearchEmptyMessage } from "@/components/shared/ItemListSearch";
+import { itemListSearchEmptyMessage } from "@/components/shared/listings/ItemListSearch";
 import { FormSelect } from "@/components/ui/form-select";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import {
@@ -27,18 +27,18 @@ import {
   withCurrentColumnInfo,
   type MoveDirection,
   type SupplierBoardCard,
-} from "@/lib/compras/supplier-board";
-import { supplierPathSegment } from "@/lib/compras/purchase-analysis";
-import type { OperationsBoardCard } from "@/lib/compras/replenishment-cycle-data";
+} from "@/lib/compras/board/supplier-board";
+import { supplierPathSegment } from "@/lib/compras/analysis/purchase-analysis";
+import type { OperationsBoardCard } from "@/lib/compras/board/replenishment-cycle-data";
 import { matchesItemListSearch } from "@/lib/item-list-search";
 import type { KanbanAppearance } from "@/lib/kanban/kanban-column-colors";
 import type { KanbanBoardNoteView } from "@/lib/kanban/kanban-notes";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useKanbanBoard, type KanbanColumnRow } from "@/hooks/use-kanban-columns";
+import { useKanbanBoard, type KanbanColumnRow } from "@/components/kanban/hooks/use-kanban-columns";
 import {
   useOperationsBoardCards,
   type CardMoveTarget,
-} from "@/hooks/use-operations-board-cards";
+} from "@/components/kanban/hooks/use-operations-board-cards";
 
 type PlannedSupplierMove = {
   supplier: string;

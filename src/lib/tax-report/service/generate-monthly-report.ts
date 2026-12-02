@@ -23,7 +23,7 @@ import {
   loadFixedCostResolutionForMonth,
   recomputeTaxReportPayload,
 } from "@/lib/tax-report/service/report-inputs";
-import { taxReportOrdersFetchedAt } from "@/lib/tax-report/tax-report-meta";
+import { taxReportOrdersFetchedAt } from "@/lib/tax-report/snapshot/tax-report-meta";
 import {
   fetchOrderBillingInfo,
   mapWithConcurrency,
@@ -36,8 +36,8 @@ import {
 } from "@/lib/tax-report/ml/sku-from-order-line";
 import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import { resolveEffectiveSkuByItemId } from "@/lib/products/product-resolver";
-import { repairTaxReportPayload } from "@/lib/tax-report/repair-snapshot-apuracao";
-import { stripTransacoesForResponse } from "@/lib/tax-report/strip-transacoes-for-response";
+import { repairTaxReportPayload } from "@/lib/tax-report/snapshot/repair-snapshot-apuracao";
+import { stripTransacoesForResponse } from "@/lib/tax-report/snapshot/strip-transacoes-for-response";
 import { buildTaxDailyTotals } from "@/lib/tax-report/aggregation/daily-totals";
 import { calcularRelatorioFromTransacoes } from "@/lib/tax-report/service/compute-report";
 import {

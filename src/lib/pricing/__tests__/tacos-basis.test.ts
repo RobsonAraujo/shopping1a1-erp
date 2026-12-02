@@ -6,7 +6,7 @@ import {
   rescoreWithInputs,
   type TacosAds,
 } from "@/lib/pricing/tacos-basis";
-import { simulateMarginAtPrice } from "@/lib/rotina/simulate-margin";
+import { simulateMarginAtPrice } from "@/lib/rotina/simulator/simulate-margin";
 import type { RotinaPricingInputs } from "@/lib/rotina/types";
 
 const range = { dateFrom: "2026-11-18", dateTo: "2026-11-18" };

@@ -8,7 +8,7 @@ import {
   nfUnitPriceForCost,
   type CalculatorNfBasis,
 } from "@/lib/calculadora/purchase-cost";
-import { simulateMarginAtPrice } from "@/lib/rotina/simulate-margin";
+import { simulateMarginAtPrice } from "@/lib/rotina/simulator/simulate-margin";
 import type { RotinaPricingInputs } from "@/lib/rotina/types";
 
 function inputs(overrides: Partial<RotinaPricingInputs> = {}): RotinaPricingInputs {

@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { HOME_DASHBOARD_GRID_CLASS } from "@/lib/home/dashboard/widget-registry";
+import { HOME_DASHBOARD_GRID_CLASS } from "@/lib/home/widgets/widget-registry";
 import { cn } from "@/lib/utils";
 
 /**

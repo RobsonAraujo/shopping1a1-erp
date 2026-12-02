@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   listingOptionLabel,
   type ListingOptionChip,
-} from "@/lib/products/listing-option-label";
+} from "@/lib/products/listing-groups/listing-option-label";
 import { cn } from "@/lib/utils";
 
 /**

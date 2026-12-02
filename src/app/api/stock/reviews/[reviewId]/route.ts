@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
-import { resolveStockReview } from "@/lib/stock/stock-actions";
+import { resolveStockReview } from "@/lib/stock/ledger/stock-actions";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
 
 const quantity = z.number().int().min(1).max(10_000_000);

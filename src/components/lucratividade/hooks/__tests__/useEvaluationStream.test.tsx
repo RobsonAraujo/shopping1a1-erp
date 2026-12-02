@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { StrictMode, useEffect } from "react";
 import { act, renderHook, renderIntoDocument, waitFor } from "@/test-setup/render";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import {
   useEvaluationStream,
   type EvaluationRequest,

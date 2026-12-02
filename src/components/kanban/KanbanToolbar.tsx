@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { RefreshCw } from "lucide-react";
 import { KanbanAppearancePicker } from "@/components/kanban/KanbanAppearancePicker";
 import { KanbanBackgroundPicker } from "@/components/kanban/KanbanBackgroundPicker";
-import { ItemListSearch } from "@/components/shared/ItemListSearch";
+import { ItemListSearch } from "@/components/shared/listings/ItemListSearch";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

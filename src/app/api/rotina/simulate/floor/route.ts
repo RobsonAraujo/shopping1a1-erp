@@ -7,8 +7,8 @@ import {
   computeSimulationFloor,
   RotinaSimulationNotFoundError,
   SIMULATABLE_LISTING_TYPES,
-} from "@/lib/rotina/simulate";
-import { ROTINA_MARGIN_LIMITS } from "@/lib/rotina/settings-shared";
+} from "@/lib/rotina/simulator/simulate";
+import { ROTINA_MARGIN_LIMITS } from "@/lib/rotina/settings/settings-shared";
 
 export const maxDuration = 60;
 

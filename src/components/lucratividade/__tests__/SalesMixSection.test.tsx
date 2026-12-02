@@ -3,8 +3,8 @@ import { afterEach, describe, it } from "node:test";
 import { renderIntoDocument, waitFor } from "@/test-setup/render";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { computeFinancialMargin } from "@/lib/pricing/financial-margin";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
-import type { SalesMixForItem } from "@/lib/lucratividade/sales-mix";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
+import type { SalesMixForItem } from "@/lib/lucratividade/sales/sales-mix";
 import { SalesMixPanel, SalesMixSection } from "../detail-sheet/SalesMixSection";
 
 const originalFetch = globalThis.fetch;

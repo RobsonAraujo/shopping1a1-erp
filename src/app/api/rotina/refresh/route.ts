@@ -3,9 +3,9 @@ import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
 import { logServerError } from "@/lib/infra/server-public-error";
-import { listingBelongsToOrganization } from "@/lib/rotina/listing-targets";
-import type { RotinaRefreshStreamEvent } from "@/lib/rotina/refresh-events";
-import { RotinaRefreshBusyError, runRotinaRefresh } from "@/lib/rotina/refresh";
+import { listingBelongsToOrganization } from "@/lib/rotina/settings/listing-targets";
+import type { RotinaRefreshStreamEvent } from "@/lib/rotina/refresh/refresh-events";
+import { RotinaRefreshBusyError, runRotinaRefresh } from "@/lib/rotina/refresh/refresh";
 
 export const maxDuration = 300;
 

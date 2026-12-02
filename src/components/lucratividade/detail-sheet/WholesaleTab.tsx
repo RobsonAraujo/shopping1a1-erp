@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { readApiError } from "@/lib/api/api-client-error";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import {
   formatFinancialMoney,
   formatFinancialPercent,

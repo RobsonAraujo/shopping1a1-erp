@@ -1,20 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureCompanySettings } from "@/lib/products/product-data";
-import { calendarYmdRangeToUtc } from "@/lib/lucratividade/financial-evaluation-period";
+import { calendarYmdRangeToUtc } from "@/lib/lucratividade/evaluation/financial-evaluation-period";
 import {
   loadFinancialEvaluationRows,
   loadFinancialEvaluationRowsForPeriod,
   type FinancialEvaluationMeta,
   type FinancialEvaluationProgress,
   type FinancialEvaluationRow,
-} from "@/lib/lucratividade/financial-evaluation-data";
+} from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { pickWholesaleReductions } from "@/lib/pricing/wholesale-pricing";
 import {
   sseLine,
   type FinancialEvaluationStreamEvent,
-} from "@/lib/lucratividade/financial-evaluation-stream";
+} from "@/lib/lucratividade/evaluation/financial-evaluation-stream";
 
 export const maxDuration = 300;
 

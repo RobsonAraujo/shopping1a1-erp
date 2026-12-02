@@ -10,7 +10,7 @@ import type {
   ProductTaxBasis,
   ProductTaxReportLookup,
 } from "@/lib/products/product-tax-from-report";
-import { loadListingGroups, type ListingGroups, type ListingOption } from "@/lib/products/listing-groups";
+import { loadListingGroups, type ListingGroups, type ListingOption } from "@/lib/products/listing-groups/listing-groups";
 import { loadProductResolverMaps, resolveProductForLine } from "@/lib/products/product-resolver";
 import {
   DEFAULT_WHOLESALE_REDUCTIONS,

@@ -7,11 +7,11 @@ import { ArrowLeft } from "lucide-react";
 import {
   filterRowsBySupplier,
   loadDashboardPurchaseData,
-} from "@/lib/compras/dashboard-purchase-data";
-import { decodeSupplierParam, supplierPathSegment } from "@/lib/compras/purchase-analysis";
+} from "@/lib/compras/analysis/dashboard-purchase-data";
+import { decodeSupplierParam, supplierPathSegment } from "@/lib/compras/analysis/purchase-analysis";
 import { fetchOperationalListingIds } from "@/lib/mercadolibre/api";
 import { resolveMlItemIdsForSupplier } from "@/lib/products/product-resolver";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Breadcrumbs } from "@/components/shared/navigation/Breadcrumbs";
 import { SupplierPurchaseAnalysisView } from "@/components/compras/SupplierPurchaseAnalysisView";
 import { SupplierPurchaseAnalysisSkeleton } from "@/components/compras/SupplierPurchaseAnalysisSkeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";

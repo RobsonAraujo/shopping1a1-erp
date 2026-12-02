@@ -19,9 +19,9 @@ import {
   formatShortDate,
   formatUnitsRate,
 } from "@/lib/rotina/format";
-import { ROTINA_RULES } from "@/lib/rotina/rule-registry";
+import { ROTINA_RULES } from "@/lib/rotina/rules/rule-registry";
 import { isoIsToday } from "@/lib/rotina/time";
-import type { RotinaActionView, RotinaInfoItem, RotinaView } from "@/lib/rotina/view";
+import type { RotinaActionView, RotinaInfoItem, RotinaView } from "@/lib/rotina/view/view";
 import { cn } from "@/lib/utils";
 
 const UNDO_CLASS =

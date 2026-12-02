@@ -4,7 +4,7 @@ import {
   getCompanyPisCofinsPercent,
 } from "@/lib/products/product-data";
 import { normalizeProductSku } from "@/lib/pricing/product-pricing";
-import { loadListingGroups, type ListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups, type ListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import {
   custoProdutoFromView,
   type CustoProduto,

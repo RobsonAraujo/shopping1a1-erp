@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseQuery } from "@/lib/api/api-validation";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
-import { planStockCountApproval } from "@/lib/stock/stock-count-approval";
+import { planStockCountApproval } from "@/lib/stock/counts/stock-count-approval";
 
 // Sincroniza as vendas e lê a hora de despacho dos envios no ML antes de calcular.
 export const maxDuration = 120;

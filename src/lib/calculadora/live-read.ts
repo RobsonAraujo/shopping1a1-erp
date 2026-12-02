@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/db";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import {
   decimalToNumber,
   deriveStatusFromPriceToWin,
@@ -24,7 +24,7 @@ import {
   loadFinancialEvaluationRowsForItems,
   type FinancialEvaluationMeta,
   type FinancialEvaluationRow,
-} from "@/lib/lucratividade/financial-evaluation-data";
+} from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { fetchItemPriceToWin, fetchItemsByIdsBatched } from "@/lib/mercadolibre/api";
 import { siteIdFromItemId } from "@/lib/mercadolibre/costs/listing-fees";
 import { getProductAdsDateRange } from "@/lib/mercadolibre/costs/product-ads-metrics";
@@ -32,9 +32,9 @@ import { normalizeProductSku } from "@/lib/pricing/product-pricing";
 import { adsFromLoad } from "@/lib/pricing/tacos-basis";
 import { loadListingAds } from "@/lib/pricing/tacos-basis-data";
 import { pricingInputsFromRow } from "@/lib/rotina/health-row";
-import { loadListingTargets } from "@/lib/rotina/listing-targets";
-import { loadRotinaSettings } from "@/lib/rotina/rotina-settings";
-import { effectiveMinMarginPercent } from "@/lib/rotina/rules";
+import { loadListingTargets } from "@/lib/rotina/settings/listing-targets";
+import { loadRotinaSettings } from "@/lib/rotina/settings/rotina-settings";
+import { effectiveMinMarginPercent } from "@/lib/rotina/rules/rules";
 import {
   floorWithContext,
   simulateWithContext,
@@ -42,7 +42,7 @@ import {
   type RotinaTypeFloor,
   type SimulationBlock,
   type SimulationContext,
-} from "@/lib/rotina/simulate";
+} from "@/lib/rotina/simulator/simulate";
 import type { RotinaPricingInputs } from "@/lib/rotina/types";
 
 /**

@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { KanbanNotesPanel, KanbanNotesToggle } from "@/components/kanban/KanbanNotesPanel";
-import { DashboardNav } from "@/components/shared/DashboardNav";
-import { MobileDashboardMenu } from "@/components/shared/MobileDashboardMenu";
+import { DashboardNav } from "@/components/shared/navigation/DashboardNav";
+import { MobileDashboardMenu } from "@/components/shared/navigation/MobileDashboardMenu";
 import { Button } from "@/components/ui/button";
 import type { OperationCycleKind } from "@/generated/prisma/client";
-import { useKanbanBoardNotes } from "@/hooks/use-kanban-board-notes";
+import { useKanbanBoardNotes } from "@/components/kanban/hooks/use-kanban-board-notes";
 import type { KanbanBoardNoteView } from "@/lib/kanban/kanban-notes";
 import { OVERLAY_HEADER_BUTTON_CLASS } from "@/lib/ui/overlay-header";
 

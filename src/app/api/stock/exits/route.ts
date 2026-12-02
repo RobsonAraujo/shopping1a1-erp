@@ -4,9 +4,9 @@ import { reportsConfig } from "@/config/reports";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
 import { zonedLocalToUtc } from "@/lib/report-timezone";
-import { createStockExit } from "@/lib/stock/stock-actions";
+import { createStockExit } from "@/lib/stock/ledger/stock-actions";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
-import { EXIT_REASONS, type ExitReason } from "@/lib/stock/stock-exit";
+import { EXIT_REASONS, type ExitReason } from "@/lib/stock/ledger/stock-exit";
 
 const bodySchema = z.object({
   reason: z.enum(Object.keys(EXIT_REASONS) as [ExitReason, ...ExitReason[]]),

@@ -1,4 +1,4 @@
-import type { ListingGroups } from "@/lib/products/listing-groups";
+import type { ListingGroups } from "@/lib/products/listing-groups/listing-groups";
 
 /**
  * Relatório de catálogo por **produto**: as opções de venda (Clássico,

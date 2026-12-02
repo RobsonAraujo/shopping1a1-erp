@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { ListingOption } from "@/lib/products/listing-groups";
-import { listingOptionLabel } from "@/lib/products/listing-option-label";
+import type { ListingOption } from "@/lib/products/listing-groups/listing-groups";
+import { listingOptionLabel } from "@/lib/products/listing-groups/listing-option-label";
 import { cn } from "@/lib/utils";
 
 /** Troca entre as opções de venda do mesmo produto (Clássico, Premium…). */

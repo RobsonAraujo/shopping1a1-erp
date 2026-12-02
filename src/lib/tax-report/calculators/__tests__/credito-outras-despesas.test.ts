@@ -10,7 +10,7 @@ import {
   calcularCreditoMeliFee,
   calcularCreditoOutrasDespesas,
 } from "@/lib/tax-report/calculators/credito-outras-despesas";
-import { FIXED_COST_CREDIT_RATE } from "@/lib/tax-report/fixed-cost-credit";
+import { FIXED_COST_CREDIT_RATE } from "@/lib/tax-report/fixed-costs/fixed-cost-credit";
 
 describe("calcularCreditoMeliFee", () => {
   it("credita 9,25% sobre a tarifa de venda", () => {

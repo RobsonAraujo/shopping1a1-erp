@@ -15,7 +15,7 @@ import { dashboardSummaryConfig } from "@/config/dashboard-summary";
  *
  * Sem dependências de servidor (Prisma/`pg`) de propósito — importado por
  * `operational-settings-client.tsx` ("use client"). A leitura/escrita no
- * banco fica em `@/lib/operational-settings` (server-only).
+ * banco fica em `@/lib/configuracoes/operational-settings` (server-only).
  */
 export type OperationalSettingsValues = {
   salesAverageWindowDays: number;

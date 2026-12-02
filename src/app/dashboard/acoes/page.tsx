@@ -7,7 +7,7 @@ import { UserFeedback } from "@/components/ui/user-feedback";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
-import { loadRotinaView } from "@/lib/rotina/rotina-view-data";
+import { loadRotinaView } from "@/lib/rotina/view/rotina-view-data";
 
 const LOAD_ERROR_MESSAGE =
   "Não foi possível carregar as Ações do dia agora. Tente de novo em instantes.";

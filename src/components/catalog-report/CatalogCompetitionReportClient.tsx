@@ -7,16 +7,16 @@ import { Clock, RefreshCw } from "lucide-react";
 import {
   ItemListSearch,
   itemListSearchEmptyMessage,
-} from "@/components/shared/ItemListSearch";
+} from "@/components/shared/listings/ItemListSearch";
 import {
   ListingStatusBadge,
   listingRowMutedClass,
-} from "@/components/shared/ListingStatusBadge";
+} from "@/components/shared/listings/ListingStatusBadge";
 import {
   ShowPausedListingsSwitch,
   countPausedListings,
   filterListingsByPausedVisibility,
-} from "@/components/shared/ShowPausedListingsSwitch";
+} from "@/components/shared/listings/ShowPausedListingsSwitch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserFeedback } from "@/components/ui/user-feedback";
@@ -27,7 +27,7 @@ import { SortableTh } from "@/components/ui/sortable-th";
 import { useTableSort } from "@/hooks/use-table-sort";
 import { CatalogCompetitionReportSkeleton } from "@/components/catalog-report/CatalogCompetitionReportSkeleton";
 import type { CatalogReportRow } from "@/lib/catalog-report/catalog-report-groups";
-import { listingOptionLabel } from "@/lib/products/listing-option-label";
+import { listingOptionLabel } from "@/lib/products/listing-groups/listing-option-label";
 import {
   catalogStatusHint,
   catalogStatusLabel,

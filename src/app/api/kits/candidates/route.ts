@@ -5,7 +5,7 @@ import { isKitItem } from "@/lib/mercadolibre/listings/item-sku";
 import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 
 export type KitCandidate = {
   mlItemId: string;

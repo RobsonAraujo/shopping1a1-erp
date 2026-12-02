@@ -3,8 +3,8 @@ import {
   type CalculatorAds,
   type CalculatorReading,
 } from "@/lib/calculadora/reading";
-import type { RotinaSimulation, RotinaTypeFloor } from "@/lib/rotina/simulate";
-import { postJson, type SimulatorApi } from "@/lib/rotina/simulator-api";
+import type { RotinaSimulation, RotinaTypeFloor } from "@/lib/rotina/simulator/simulate";
+import { postJson, type SimulatorApi } from "@/lib/rotina/simulator/simulator-api";
 
 /**
  * As chamadas da Calculadora atrás de uma interface: a página usa as rotas

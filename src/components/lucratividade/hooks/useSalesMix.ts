@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { NETWORK_USER_ERROR, readApiError } from "@/lib/api/api-client-error";
-import type { SalesMixForItem } from "@/lib/lucratividade/sales-mix";
+import type { SalesMixForItem } from "@/lib/lucratividade/sales/sales-mix";
 
 /** Período da linha aberta no painel — `ordersFetchedAt` corta pedidos que chegaram depois. */
 export type SalesMixPeriod = {

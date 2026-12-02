@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SectionCard } from "@/components/items/SectionCard";
-import { StatusPill } from "@/components/shared/StatusPill";
+import { StatusPill } from "@/components/shared/metrics/StatusPill";
 import { Button } from "@/components/ui/button";
 import type { ItemStockData } from "@/lib/items/item-detail-data";
 

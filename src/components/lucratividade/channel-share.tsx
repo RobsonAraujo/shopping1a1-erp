@@ -1,7 +1,7 @@
 "use client";
 
 import type { OrderChannel } from "@/lib/mercadolibre/orders/order-channel";
-import { SALES_CHANNEL_LABEL } from "@/lib/lucratividade/sales-mix";
+import { SALES_CHANNEL_LABEL } from "@/lib/lucratividade/sales/sales-mix";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
 import { cn } from "@/lib/utils";
 

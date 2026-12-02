@@ -19,13 +19,13 @@ import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import {
   cadastroBlockedMessage,
   linkAfterCadastro,
   pendingOptionCadastros,
   productOptionsView,
-} from "@/lib/products/product-options";
+} from "@/lib/products/listing-groups/product-options";
 
 const productWriteSchema = z.object({
   mlItemId: z.string().trim().min(1, "Selecione um anúncio do Mercado Livre"),

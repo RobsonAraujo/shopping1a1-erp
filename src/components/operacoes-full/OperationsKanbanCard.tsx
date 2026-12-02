@@ -6,11 +6,11 @@ import Link from "next/link";
 import { ExternalLink, ImageOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BlurredValue } from "@/components/shared/BlurredValue";
-import { MetricWithHint } from "@/components/shared/MetricWithHint";
-import { supplierPathSegment } from "@/lib/compras/purchase-analysis";
-import type { OperationsBoardCard } from "@/lib/compras/replenishment-cycle-data";
-import { listingOptionsSummary } from "@/lib/products/listing-option-label";
+import { BlurredValue } from "@/components/shared/metrics/BlurredValue";
+import { MetricWithHint } from "@/components/shared/metrics/MetricWithHint";
+import { supplierPathSegment } from "@/lib/compras/analysis/purchase-analysis";
+import type { OperationsBoardCard } from "@/lib/compras/board/replenishment-cycle-data";
+import { listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
 import { cn } from "@/lib/utils";
 
 function OperationsCardHeader({ card, menu }: { card: OperationsBoardCard; menu?: ReactNode }) {

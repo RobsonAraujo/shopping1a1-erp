@@ -11,7 +11,7 @@ import { ItemPrice } from "@/components/items/ItemPrice";
 import { ItemSalesPanel } from "@/components/items/ItemSalesPanel";
 import { ItemCardSkeleton, ItemSalesSkeleton } from "@/components/items/ItemSkeletons";
 import { ItemStockCard } from "@/components/items/ItemStockCard";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Breadcrumbs } from "@/components/shared/navigation/Breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { logServerError, publicPageLoadMessage } from "@/lib/infra/server-public-error";

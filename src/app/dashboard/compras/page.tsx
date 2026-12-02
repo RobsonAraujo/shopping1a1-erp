@@ -7,13 +7,13 @@ import { UserFeedback } from "@/components/ui/user-feedback";
 import {
   loadOperationsBoardsFast,
   type OperationsBoardsData,
-} from "@/lib/compras/replenishment-cycle-data";
+} from "@/lib/compras/board/replenishment-cycle-data";
 import {
   loadOrMaterializeKanbanBoardSettings,
   loadOrMaterializeKanbanColumns,
   type KanbanBoardSettingsRow,
   type KanbanColumnRow,
-} from "@/lib/compras/kanban-columns-data";
+} from "@/lib/compras/board/kanban-columns-data";
 import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";

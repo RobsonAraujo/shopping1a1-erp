@@ -4,7 +4,7 @@ import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
 import { zonedLocalToUtc } from "@/lib/report-timezone";
 import { reportsConfig } from "@/config/reports";
-import { createStockEntry } from "@/lib/stock/stock-actions";
+import { createStockEntry } from "@/lib/stock/ledger/stock-actions";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
 
 const money = z.number().min(0).max(100_000_000);

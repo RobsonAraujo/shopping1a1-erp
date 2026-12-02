@@ -4,7 +4,7 @@ import { ITEMS_BULK_MAX_IDS, fetchItemsByIds } from "@/lib/mercadolibre/api";
 import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
 import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import { upsertListingsFromItems } from "@/lib/mercadolibre/listings/listing-sync";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import { normalizeProductSku } from "@/lib/pricing/product-pricing";
 

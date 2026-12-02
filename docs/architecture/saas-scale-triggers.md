@@ -95,7 +95,7 @@ FAQ "¿El rate limit se aplica por IP, por Client ID o por usuario?":
 | Cansou de mudar `organizations.status` no Prisma Studio / rota admin | Gateway (Stripe ou Mercado Pago) gravando `status` via webhook. A coluna já existe (`trialing` / `active` / `past_due` / `canceled`). |
 | Precisa de contador ou 2º login na mesma empresa | Convite + `OrganizationMember`. Schema pronto; a sessão hoje é só OAuth ML (`mlUserId`). |
 | Um cliente com **duas** contas Mercado Livre | Hoje `organization_ml_sellers.ml_user_id` é único no banco (1 seller = 1 org). Mudar isso é decisão de produto + schema, não um flag. |
-| Compliance / auditoria de isolamento entre tenants | Postgres RLS por `organizationId`. Hoje o isolamento é na aplicação + `src/lib/db-tenant-guard.ts` (só operações em lote). |
+| Compliance / auditoria de isolamento entre tenants | Postgres RLS por `organizationId`. Hoje o isolamento é na aplicação + `src/lib/db/db-tenant-guard.ts` (só operações em lote). |
 | Relatório tributário / DRE de um cliente degradando os outros | Pooler, índices, timeout por request; no extremo, read replica. Não split de banco por tenant até doer de verdade. |
 
 ---

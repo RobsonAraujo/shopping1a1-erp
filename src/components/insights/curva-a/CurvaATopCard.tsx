@@ -1,7 +1,7 @@
-import { Sparkline } from "@/components/shared/Sparkline";
+import { Sparkline } from "@/components/shared/metrics/Sparkline";
 import { Card } from "@/components/ui/card";
 import { curvaAConfig } from "@/config/curva-a";
-import { RevenueChange } from "@/components/shared/RevenueChange";
+import { RevenueChange } from "@/components/shared/metrics/RevenueChange";
 import { formatMoneyWhole } from "@/lib/format-money";
 import { formatPercent } from "@/lib/format-percent";
 import type { CurvaAProductView } from "@/lib/insights/curva-a/curva-a-data";

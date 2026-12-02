@@ -10,26 +10,26 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   SNOOZE_OPTIONS,
   type RotinaActionHandlers,
-} from "@/components/rotina/RotinaActionRow";
+} from "@/components/rotina/tasks/RotinaActionRow";
 import { RotinaAllListingsTable } from "@/components/rotina/RotinaAllListingsTable";
-import type { ListingTargetDraft } from "@/components/rotina/RotinaListingTargetForm";
+import type { ListingTargetDraft } from "@/components/rotina/targets/RotinaListingTargetForm";
 import { RotinaHeader } from "@/components/rotina/RotinaHeader";
 import { RotinaInfoLists } from "@/components/rotina/RotinaInfoLists";
-import { RotinaRefreshOverlay } from "@/components/rotina/RotinaRefreshOverlay";
-import { RotinaStaleSalesGroup } from "@/components/rotina/RotinaStaleSalesGroup";
-import { RotinaTaskGroup } from "@/components/rotina/RotinaTaskGroup";
+import { RotinaRefreshOverlay } from "@/components/rotina/refresh/RotinaRefreshOverlay";
+import { RotinaStaleSalesGroup } from "@/components/rotina/tasks/RotinaStaleSalesGroup";
+import { RotinaTaskGroup } from "@/components/rotina/tasks/RotinaTaskGroup";
 import {
   RotinaTargetsSheet,
   type RotinaTargetsDraft,
-} from "@/components/rotina/RotinaTargetsSheet";
+} from "@/components/rotina/targets/RotinaTargetsSheet";
 import {
   RULE_THEME_LABEL,
   RULE_VISUALS,
   themeTextClass,
   type RuleTheme,
 } from "@/components/rotina/rule-visuals";
-import { useRotinaRefresh } from "@/components/rotina/use-rotina-refresh";
-import { useUpdatedToday } from "@/components/rotina/use-updated-today";
+import { useRotinaRefresh } from "@/components/rotina/refresh/use-rotina-refresh";
+import { useUpdatedToday } from "@/components/rotina/refresh/use-updated-today";
 import { useBeforeUnloadGuard } from "@/hooks/use-before-unload-guard";
 import { usePersistedJson } from "@/hooks/use-persisted-json";
 import { readApiError } from "@/lib/api/api-client-error";
@@ -38,10 +38,10 @@ import {
   NO_RECENT_SALES_QUICK_DAYS,
   isNoRecentSales,
   resolveNoRecentSalesDays,
-} from "@/lib/rotina/no-recent-sales";
-import { ROTINA_RULES, type RotinaRuleKey } from "@/lib/rotina/rule-registry";
-import { isRuleEnabled } from "@/lib/rotina/settings-shared";
-import type { RotinaActionView, RotinaView } from "@/lib/rotina/view";
+} from "@/lib/rotina/view/no-recent-sales";
+import { ROTINA_RULES, type RotinaRuleKey } from "@/lib/rotina/rules/rule-registry";
+import { isRuleEnabled } from "@/lib/rotina/settings/settings-shared";
+import type { RotinaActionView, RotinaView } from "@/lib/rotina/view/view";
 import {
   actionProductKey,
   applyActionOverrides,
@@ -51,8 +51,8 @@ import {
   type ActionOverride,
   type ActionGroup,
   type SegmentFilter,
-} from "@/lib/rotina/view-summary";
-import type { RotinaOtherTask } from "@/components/rotina/RotinaActionRow";
+} from "@/lib/rotina/view/view-summary";
+import type { RotinaOtherTask } from "@/components/rotina/tasks/RotinaActionRow";
 import { cn } from "@/lib/utils";
 
 const STALE_SALES_DAYS_DEFAULT = NO_RECENT_SALES_DEFAULT_DAYS;

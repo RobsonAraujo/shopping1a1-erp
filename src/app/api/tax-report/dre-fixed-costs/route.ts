@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   importDreFixedCosts,
   loadDreFixedCostSuggestions,
-} from "@/lib/tax-report/dre-fixed-cost-import";
+} from "@/lib/tax-report/fixed-costs/dre-fixed-cost-import";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";

@@ -49,7 +49,7 @@ Na fatura, o DIFAL vem separado (`MlBillingDreLines.difal`, `MlDetailsAggregatio
 
 ## Nivelamento de custo
 
-Custo unitário por produto e período, só para o DRE (`dre-product-cost-leveling*.ts`). O pedido casa pelo **dia civil em São Paulo** (`orderDateYmdFromOrder`). Alterar um nivelamento exige re-sincronizar os meses afetados: o modal acumula as faixas alteradas (na edição, a faixa antiga **e** a nova), pergunta ao fechar, e a tela do DRE avisa `levelingChangedAfterSync` quando um nivelamento que cobre o mês mudou depois da última sync (exclusões não deixam rastro no banco — só a pergunta ao fechar cobre esse caso).
+Custo unitário por produto e período, só para o DRE (`cost-leveling/dre-product-cost-leveling*.ts`). O pedido casa pelo **dia civil em São Paulo** (`orderDateYmdFromOrder`). Alterar um nivelamento exige re-sincronizar os meses afetados: o modal acumula as faixas alteradas (na edição, a faixa antiga **e** a nova), pergunta ao fechar, e a tela do DRE avisa `levelingChangedAfterSync` quando um nivelamento que cobre o mês mudou depois da última sync (exclusões não deixam rastro no banco — só a pergunta ao fechar cobre esse caso).
 
 ## Pedidos cancelados e devolvidos
 
@@ -73,13 +73,13 @@ Devolução faturada neste mês de uma venda de **outro** mês não entra neste 
   - ADS de mês com mais de 90 dias (a API de Ads só cobre 90 dias) ou com erro;
   - linhas que só a fatura traz (Devoluções parciais, Tarifa de devolução, Tarifas especiais, Full armazém, Minha Página, Afiliados, Full envios/inconf. sem Relatório Full) quando a fatura falha ou volta vazia;
   - Canceladas quando a busca de cancelados falha.
-- **Linha × auditoria.** `checkLineAuditConsistency` (`dre-line-audit.ts`) roda ao gravar: linhas cujo valor não bate com a soma da própria lista vão para `payload.lineAuditMismatches` (nota cinza no modal de auditoria). Ficam de fora ajuste manual e conciliação.
-- **Linha zerada fora do padrão.** `detectZeroLineAnomalies` (`dre-line-anomalies.ts`) é calculado na view anual, sem custo. Cobre Canceladas, Tarifa ML e Frete vendedor quando zeram num mês com vendas, se a mediana dos outros meses é ≥ 1% e o esperado é ≥ R$ 100 (no mês corrente, só a partir do dia 10). A tela mostra ponto âmbar na célula, linha no painel do mês e toast pós-sync com "Sincronizar de novo".
+- **Linha × auditoria.** `checkLineAuditConsistency` (`audit/dre-line-audit.ts`) roda ao gravar: linhas cujo valor não bate com a soma da própria lista vão para `payload.lineAuditMismatches` (nota cinza no modal de auditoria). Ficam de fora ajuste manual e conciliação.
+- **Linha zerada fora do padrão.** `detectZeroLineAnomalies` (`audit/dre-line-anomalies.ts`) é calculado na view anual, sem custo. Cobre Canceladas, Tarifa ML e Frete vendedor quando zeram num mês com vendas, se a mediana dos outros meses é ≥ 1% e o esperado é ≥ R$ 100 (no mês corrente, só a partir do dia 10). A tela mostra ponto âmbar na célula, linha no painel do mês e toast pós-sync com "Sincronizar de novo".
 - **Uma busca por sync.** Anúncios (cache por sync), cancelados, produtos, nivelamentos, tributário e kits são carregados uma vez para pedidos ativos, cancelados e devolvidos.
 
 ## Imposto sobre vendas (`taxErp`)
 
-A fonte da verdade do % é o **relatório tributário**: ele calcula venda a venda (UF de destino, contribuinte, ICMS/DIFAL, PIS/COFINS e créditos). O DRE aplica o % de cada anúncio (imposto ÷ receita, sem arredondar) à receita do anúncio no mês, sem canceladas e devolvidas. Uma função só faz isso: `computeDreSalesTax` (`dre-sales-tax.ts`), usada pelo sync e pelo "Atualizar imposto".
+A fonte da verdade do % é o **relatório tributário**: ele calcula venda a venda (UF de destino, contribuinte, ICMS/DIFAL, PIS/COFINS e créditos). O DRE aplica o % de cada anúncio (imposto ÷ receita, sem arredondar) à receita do anúncio no mês, sem canceladas e devolvidas. Uma função só faz isso: `computeDreSalesTax` (`tax/dre-sales-tax.ts`), usada pelo sync e pelo "Atualizar imposto".
 
 - **Ordem do %:** tributário do mês por anúncio → por SKU → % do próprio anúncio do kit → média dos componentes do kit → relatório de mês anterior (marcado na auditoria) → sem %.
 - **Não depende de custo cadastrado.** Antes, anúncio sem custo ficava com imposto 0.

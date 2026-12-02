@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { ROTINA_MARGIN_LIMITS } from "@/lib/rotina/settings-shared";
-import { SIMULATABLE_LISTING_TYPES } from "@/lib/rotina/simulate";
+import { ROTINA_MARGIN_LIMITS } from "@/lib/rotina/settings/settings-shared";
+import { SIMULATABLE_LISTING_TYPES } from "@/lib/rotina/simulator/simulate";
 
 /**
  * Pedidos das rotas da Calculadora. A leitura ao vivo devolve os insumos da

@@ -3,7 +3,7 @@ import {
   listingIdFromOrderLine,
   quantityFromOrderLine,
   revenueFromOrderLine,
-} from "@/lib/lucratividade/period-sales-aggregate";
+} from "@/lib/lucratividade/sales/period-sales-aggregate";
 import type { OrderSearchOrder } from "@/lib/mercadolibre/types";
 import { zonedYmd } from "@/lib/report-timezone";
 

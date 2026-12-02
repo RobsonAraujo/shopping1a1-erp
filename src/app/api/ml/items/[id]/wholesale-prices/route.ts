@@ -13,7 +13,7 @@ import {
 import { siteIdFromItemId } from "@/lib/mercadolibre/costs/listing-fees";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import { ensureCompanySettings } from "@/lib/products/product-data";
-import { loadFinancialEvaluationRows } from "@/lib/lucratividade/financial-evaluation-data";
+import { loadFinancialEvaluationRows } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import {
   computeWholesalePricesForListing,
   mlDiscountMinPurchaseUnitForLevel,

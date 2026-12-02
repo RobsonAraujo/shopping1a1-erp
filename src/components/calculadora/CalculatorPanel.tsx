@@ -12,7 +12,7 @@ import {
 import { CalculatorPurchaseControl } from "@/components/calculadora/CalculatorPurchaseControl";
 import { CalculatorPurchaseLine } from "@/components/calculadora/CalculatorPurchaseLine";
 import { CalculatorTargetControl } from "@/components/calculadora/CalculatorTargetControl";
-import { RotinaPriceSimulator } from "@/components/rotina/RotinaPriceSimulator";
+import { RotinaPriceSimulator } from "@/components/rotina/simulator/RotinaPriceSimulator";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
 import { fetchCalculatorApi, type CalculatorApi } from "@/lib/calculadora/calculator-api";
@@ -28,7 +28,7 @@ import { formatMoney, formatWhen } from "@/lib/rotina/format";
 import {
   PROMO_DISCOUNT_SHORTCUTS,
   buildSimulatorSuggestions,
-} from "@/lib/rotina/simulator-suggestions";
+} from "@/lib/rotina/simulator/simulator-suggestions";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { cn } from "@/lib/utils";
 

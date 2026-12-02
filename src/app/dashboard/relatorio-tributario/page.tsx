@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { MonthlyTaxReportClient } from "@/components/relatorio-tributario/MonthlyTaxReportClient";
-import { MonthlyTaxReportSkeleton } from "@/components/relatorio-tributario/MonthlyTaxReportSkeleton";
+import { MonthlyTaxReportClient } from "@/components/tax-report/MonthlyTaxReportClient";
+import { MonthlyTaxReportSkeleton } from "@/components/tax-report/MonthlyTaxReportSkeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { loadTaxCompanyConfig } from "@/lib/tax-report/tax-config-data";
-import { loadTaxFixedCostItemsWithMonthValue } from "@/lib/tax-report/tax-fixed-cost-data";
+import { loadTaxFixedCostItemsWithMonthValue } from "@/lib/tax-report/fixed-costs/tax-fixed-cost-data";
 import { loadTaxReportScreen } from "@/lib/tax-report/service/tax-report-screen";
-import { stripTransacoesForResponse } from "@/lib/tax-report/strip-transacoes-for-response";
+import { stripTransacoesForResponse } from "@/lib/tax-report/snapshot/strip-transacoes-for-response";
 import type { TaxReportScreenStatus } from "@/lib/tax-report/types";
 import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import { getOrganizationContext } from "@/lib/organizations/context";

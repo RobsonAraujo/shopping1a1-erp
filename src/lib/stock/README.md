@@ -30,10 +30,10 @@ O ícone ao lado do título "Estoque" abre o guia "Como funciona o estoque" (`St
 - `StockItem` é 1 por UP, e cada `Listing` aponta para o seu (`stockItemId`). Nunca por SKU: o SKU é editável e repetível.
 - MLB desconhecido numa venda: a sincronização busca o anúncio e o liga pelo UP (`stock-items.ts`).
 - Kit (tag `bundle`) não vira item: a venda baixa os componentes (`KitItem`).
-- **O principal do item é o mesmo das opções de venda no resto do ERP** (`src/lib/products/listing-groups.ts`): o anúncio cadastrado em Meus Produtos; sem cadastro, o que o item já tinha. `alignStockPrimaries` corrige `primaryMlItemId` quando o cadastro entra numa opção que não era o principal.
+- **O principal do item é o mesmo das opções de venda no resto do ERP** (`src/lib/products/listing-groups/listing-groups.ts`): o anúncio cadastrado em Meus Produtos; sem cadastro, o que o item já tinha. `alignStockPrimaries` corrige `primaryMlItemId` quando o cadastro entra numa opção que não era o principal.
 - **Item de estoque existe também sem o Estoque ativado.** A rodada de vínculo das opções de venda (`maybeLinkListingGroups`, no segundo plano, no máximo a cada 6 h por seller) cria `Listing` + `StockItem` para toda organização, sem saldo, lote ou movimentação. A ativação reaproveita esses itens.
 
-## Sincronização (`stock-sync.ts`) — sem cron
+## Sincronização (`sync/stock-sync.ts`) — sem cron
 
 Não existe cron de estoque. A sincronização roda em três situações (antes de tudo, em segundo plano, a rodada de vínculo das opções de venda, com ou sem ativação — ver "Identidade"):
 
@@ -45,13 +45,13 @@ Não existe cron de estoque. A sincronização roda em três situações (antes 
 
 Passos de cada rodada:
 
-1. **Vendas** (`stock-orders-sync.ts`):
+1. **Vendas** (`sync/stock-orders-sync.ts`):
    - Lê os pedidos alterados desde o cursor (`order.date_last_updated`, com 10 min de sobreposição) em **fatias de 6 h**, da mais antiga para a mais nova.
    - Cada fatia grava e avança o cursor. Em segundo plano, passou de 45 s, para, e a próxima rodada continua, sem perder nem repetir nada.
-   - Aplica `planOrderStockEffects` (`stock-order-effects.ts`, puro).
+   - Aplica `planOrderStockEffects` (`sync/stock-order-effects.ts`, puro).
    - O local de cada linha vem de `order_items[].stock.node_id`: um nó do vendedor (`BRP…`, guardado em `StockSyncState.sellerNodeIds`) é saída de casa; um centro do ML é Full.
    - O envio só é lido quando falta o nó, num cancelamento, ou para mostrar o canal de uma venda de casa.
-2. **Leitura do ML** (`stock-positions.ts`): lê e grava depósito e Full. Na mesma rodada, a conta do Full transforma em "Entrou no Full" a subida do Full que as vendas não explicam (ver "Entrada no Full").
+2. **Leitura do ML** (`sync/stock-positions.ts`): lê e grava depósito e Full. Na mesma rodada, a conta do Full transforma em "Entrou no Full" a subida do Full que as vendas não explicam (ver "Entrada no Full").
    - Na releitura completa, liga também os anúncios novos (ativos ou pausados) que ainda não viraram item (`linkNewSellerListings`). Assim o produto aparece no Estoque, e dá para registrar a entrada dele, antes da primeira venda.
 
 Cada evento vira o seguinte:
@@ -82,7 +82,7 @@ O ML não avisa "chegou o envio X". Conferido na conta real em dez/2026 (`script
 - As réplicas da API do Full divergem por segundos (174 × 183 no mesmo minuto, nov/2026).
 - Os agendamentos de envio ao Full não estão na API, e mudam (chega menos, atrasa, é cancelado): não servem de verdade.
 
-Por isso a fonte é o total do Full que o ML mostra (`stock-full-account.ts`, puro; `stock-full-inbound.ts`, banco e ML):
+Por isso a fonte é o total do Full que o ML mostra (`sync/stock-full-account.ts`, puro; `sync/stock-full-inbound.ts`, banco e ML):
 
 - **A conta, por item, a cada leitura:** subida sem explicação = (Full agora − Full da última conta) − (o que as movimentações explicam: venda Full −, estorno +, "Voltou do Full" −, envio registrado à mão +). Venda de kit não conta para o componente: quem sai do Full é o anúncio do kit.
 - **Subida:** lê o Full mais duas vezes e fica com a do meio (`confirmFullRead`). Confirmada, vira `full_inbound` (−qtd no galpão, origem `ml_fulfillment`, nota "O Full foi de X para Y…"), sem efeito no lote.
@@ -97,7 +97,7 @@ Onde pode errar um pouco (o inventário corrige):
 - Perda do ML (`lost`, avaria descartada) vira déficit e absorve a próxima entrada.
 - Kit montado e enviado ao Full não baixa os componentes: o kit não é item de estoque.
 
-## Custo por lote (`stock-lots.ts`)
+## Custo por lote (`ledger/stock-lots.ts`)
 
 - Cada entrada cria um `StockLot` com todos os campos fiscais de custo. A ativação cria o lote de abertura ao custo do cadastro.
 - Toda saída de propriedade consome o lote mais antigo (`planConsumption`, puro). Entrada no Full, envio registrado à mão e "Voltou do Full" só mudam o lugar.
@@ -110,10 +110,10 @@ Onde pode errar um pouco (o inventário corrige):
 
 Conta só o galpão (Depósito Flex/Agência + não separado). O Full nunca entra.
 
-- **Criar** (`stock-counts.ts`) guarda a abertura e, por produto, o Total no galpão e o "a enviar" (vendido do galpão, ainda não despachado: está na prateleira). É o "Esperado" da folha.
-- **Folha em PDF** (`stock-count-pdf.ts`): pode ser cega. A diferença não vai no papel.
-- **Contar** (`stock-count-lines.ts`): a hora da primeira digitação de cada linha é a hora da contagem (`countedAt`). Corrigir o número mantém a hora. O **Recontar** (ao lado da hora) apaga a contagem e a hora no servidor na hora, e a próxima digitação marca a hora nova. Apagar pelo teclado só zera a hora se o campo em branco chegar a ser salvo: a tela salva depois de 1,2 s sem digitar, ou na hora com Enter ou ao sair do campo, uma gravação por vez (`components/stock/use-stock-count-autosave.ts`).
-- **Aprovar** (`stock-count-approval.ts`, regra pura em `stock-count-timing.ts`):
+- **Criar** (`counts/stock-counts.ts`) guarda a abertura e, por produto, o Total no galpão e o "a enviar" (vendido do galpão, ainda não despachado: está na prateleira). É o "Esperado" da folha.
+- **Folha em PDF** (`counts/stock-count-pdf.ts`): pode ser cega. A diferença não vai no papel.
+- **Contar** (`counts/stock-count-lines.ts`): a hora da primeira digitação de cada linha é a hora da contagem (`countedAt`). Corrigir o número mantém a hora. O **Recontar** (ao lado da hora) apaga a contagem e a hora no servidor na hora, e a próxima digitação marca a hora nova. Apagar pelo teclado só zera a hora se o campo em branco chegar a ser salvo: a tela salva depois de 1,2 s sem digitar, ou na hora com Enter ou ao sair do campo, uma gravação por vez (`components/stock/counts/use-stock-count-autosave.ts`).
+- **Aprovar** (`counts/stock-count-approval.ts`, regra pura em `counts/stock-count-timing.ts`):
   1. sincroniza as vendas (toda venda até agora precisa estar no livro);
   2. lê no ML a hora em que saiu cada envio que pode ter estado na prateleira (`status_history.date_shipped`, que só o formato antigo de `/shipments/{id}` traz);
   3. ajuste = contado − (Total no galpão na hora da contagem + a enviar naquela hora), aplicado sobre o saldo de agora.
@@ -140,7 +140,7 @@ Compras, Kanban, detalhe do item e fechamento mensal usam `total = estoque do an
 
 Isso acaba com a contagem em dobro do galpão digitado, que já incluía o depósito. Organização sem ativação segue como antes.
 
-## Ativação (`stock-activation.ts`): automática
+## Ativação (`activation/stock-activation.ts`): automática
 
 Não tem tela nem perguntas. Na primeira visita ao Estoque, a própria página ativa: `StockAutoActivation` chama `POST /api/stock/activation` (SSE), com a tela de bloqueio e o progresso.
 
@@ -149,7 +149,7 @@ Não tem tela nem perguntas. Na primeira visita ao Estoque, a própria página a
 
 Regras:
 
-- **Saldo inicial** (`stock-opening.ts`, puro): o maior entre o galpão digitado (que já incluía o depósito) e o depósito do ML. Nenhum produto começa com Não separado negativo.
+- **Saldo inicial** (`activation/stock-opening.ts`, puro): o maior entre o galpão digitado (que já incluía o depósito) e o depósito do ML. Nenhum produto começa com Não separado negativo.
   - A nota da movimentação de abertura diz de onde veio o número. Começa com "Confira:" quando o galpão estava digitado em mais de uma opção de venda ou era menor que o depósito.
   - O primeiro inventário confirma o saldo inicial (o guia "Como funciona o estoque" explica).
 - **Sincronização:** começa "fresca", porque quem ativou acabou de ler tudo e o segundo plano não relê o ML logo em seguida.

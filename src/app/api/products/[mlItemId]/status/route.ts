@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { mlItemIdSchema, parseJsonBody, parseQuery } from "@/lib/api/api-validation";
-import { setProductActiveStatus } from "@/lib/products/product-status-data";
+import { setProductActiveStatus } from "@/lib/products/status/product-status-data";
 
 type RouteContext = { params: Promise<{ mlItemId: string }> };
 

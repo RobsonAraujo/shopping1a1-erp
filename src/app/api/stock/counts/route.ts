@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
-import { createStockCount } from "@/lib/stock/stock-counts";
+import { createStockCount } from "@/lib/stock/counts/stock-counts";
 
 export const maxDuration = 120;
 

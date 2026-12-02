@@ -1,5 +1,5 @@
 import { roundMoney } from "@/lib/pricing/financial-margin";
-import { FIXED_COST_CREDIT_RATE } from "@/lib/tax-report/fixed-cost-credit";
+import { FIXED_COST_CREDIT_RATE } from "@/lib/tax-report/fixed-costs/fixed-cost-credit";
 import type { CreditoOutrasDespesasBreakdown } from "@/lib/tax-report/types";
 
 /** Alíquota de crédito PIS/COFINS não-cumulativo sobre tarifa de venda do Meli. */

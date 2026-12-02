@@ -13,7 +13,7 @@ import {
 } from "@/lib/calculadora/purchase-cost";
 import type { TacosBasis } from "@/lib/pricing/tacos-basis";
 import { formatMoney, formatPercent } from "@/lib/rotina/format";
-import type { SimulatedPrice } from "@/lib/rotina/simulate-margin";
+import type { SimulatedPrice } from "@/lib/rotina/simulator/simulate-margin";
 import type { RotinaPricingInputs } from "@/lib/rotina/types";
 
 const linkClass =

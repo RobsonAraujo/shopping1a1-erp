@@ -1,13 +1,13 @@
 import { Check, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { BlurredValue } from "@/components/shared/BlurredValue";
+import { BlurredValue } from "@/components/shared/metrics/BlurredValue";
 import {
   formatFinancialMoney,
   formatFinancialPercent,
   marginBasisLabel,
   type MarginBasis,
 } from "@/lib/pricing/financial-margin";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import {
   MARGIN_EXCLUSION_LABEL,
   marginExclusionReason,

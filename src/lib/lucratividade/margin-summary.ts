@@ -1,5 +1,5 @@
 import { roundMoney } from "@/lib/pricing/financial-margin";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 
 /**
  * Por que um anúncio fica fora da média da Lucratividade. Sem custo ou sem

@@ -20,7 +20,7 @@ import {
   type DreTaxSource,
 } from "@/lib/dre/dre-calculations";
 import { groupBreakdownByProduct } from "@/lib/dre/table/dre-breakdown-options";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import {
   detectZeroLineAnomalies,
   type DreZeroLineAnomaly,
@@ -28,7 +28,7 @@ import {
 import {
   taxReportStaleness,
   type TaxReportStalenessReason,
-} from "@/lib/tax-report/tax-report-staleness";
+} from "@/lib/tax-report/snapshot/tax-report-staleness";
 import { difalCollectionKey } from "@/lib/tax-report/config";
 import { prisma } from "@/lib/db/db";
 import {

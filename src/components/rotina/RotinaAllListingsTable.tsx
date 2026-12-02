@@ -14,17 +14,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { RotinaTacosSimulator } from "@/components/rotina/RotinaTacosSimulator";
-import type { ListingTargetDraft } from "@/components/rotina/RotinaListingTargetForm";
-import { RotinaListingTargetPopover } from "@/components/rotina/RotinaListingTargetPopover";
+import { RotinaTacosSimulator } from "@/components/rotina/simulator/RotinaTacosSimulator";
+import type { ListingTargetDraft } from "@/components/rotina/targets/RotinaListingTargetForm";
+import { RotinaListingTargetPopover } from "@/components/rotina/targets/RotinaListingTargetPopover";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
 import { ListingTypeTag } from "@/components/rotina/ListingTypeTag";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
 import { STATUS_PILL_CLASS } from "@/components/rotina/rule-visuals";
 import { formatMoney, formatPercent, formatUnitsRate } from "@/lib/rotina/format";
-import { simulatorSetupForListing } from "@/lib/rotina/simulator-suggestions";
-import type { RotinaListingRow } from "@/lib/rotina/view";
-import type { SegmentFilter } from "@/lib/rotina/view-summary";
+import { simulatorSetupForListing } from "@/lib/rotina/simulator/simulator-suggestions";
+import type { RotinaListingRow } from "@/lib/rotina/view/view";
+import type { SegmentFilter } from "@/lib/rotina/view/view-summary";
 import type { CatalogLiveStatus } from "@/lib/rotina/types";
 import { valueToneClass } from "@/lib/ui/tone";
 import { cn } from "@/lib/utils";

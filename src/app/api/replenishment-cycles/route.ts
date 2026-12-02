@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { OperationCycleKind } from "@/generated/prisma/client";
-import { loadOperationsBoards } from "@/lib/compras/replenishment-cycle-data";
+import { loadOperationsBoards } from "@/lib/compras/board/replenishment-cycle-data";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 

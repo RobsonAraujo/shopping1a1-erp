@@ -16,7 +16,7 @@ import {
   type KanbanCardExtraAction,
   type KanbanCardMenuAction,
 } from "@/components/kanban/KanbanCardMenu";
-import type { KanbanColumnRow } from "@/hooks/use-kanban-columns";
+import type { KanbanColumnRow } from "@/components/kanban/hooks/use-kanban-columns";
 import { renderCardDragPreview } from "@/lib/dnd/drag-preview";
 import { kanbanCardDragData, parseKanbanCardDragData } from "@/lib/kanban/kanban-dnd";
 import { cn } from "@/lib/utils";

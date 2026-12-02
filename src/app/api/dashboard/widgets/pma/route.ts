@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { loadPmaAlerts } from "@/lib/home/pma-alert-data";
+import { loadPmaAlerts } from "@/lib/home/widgets/pma-alert-data";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 
 /**

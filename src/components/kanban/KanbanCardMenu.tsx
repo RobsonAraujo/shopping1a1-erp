@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import type { KanbanColumnRow } from "@/hooks/use-kanban-columns";
+import type { KanbanColumnRow } from "@/components/kanban/hooks/use-kanban-columns";
 import { cn } from "@/lib/utils";
 
 export type KanbanCardMenuAction =

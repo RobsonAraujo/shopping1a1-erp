@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { StockCountsView } from "@/components/stock/StockCountsView";
+import { StockCountsView } from "@/components/stock/counts/StockCountsView";
 import { StockPageHeader } from "@/components/stock/StockPageHeader";
 import { StockTabsNav } from "@/components/stock/StockTabsNav";
 import { getOrganizationContext } from "@/lib/organizations/context";
-import { loadStockCounts } from "@/lib/stock/stock-counts";
+import { loadStockCounts } from "@/lib/stock/counts/stock-counts";
 import { loadOpenStockReviews, loadStockOverview, loadStockSettings } from "@/lib/stock/stock-page-data";
 
 export const metadata: Metadata = {

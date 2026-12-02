@@ -7,7 +7,7 @@ import {
   RotinaSimulationNotFoundError,
   SIMULATABLE_LISTING_TYPES,
   simulateListingPrices,
-} from "@/lib/rotina/simulate";
+} from "@/lib/rotina/simulator/simulate";
 
 export const maxDuration = 60;
 

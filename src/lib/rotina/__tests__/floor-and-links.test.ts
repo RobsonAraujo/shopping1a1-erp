@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildFloorView, catalogVerdict } from "@/lib/rotina/floor-view";
-import { detectNewCatalogLinks, resolveCatalogLinks } from "@/lib/rotina/links";
+import { buildFloorView, catalogVerdict } from "@/lib/rotina/floors/floor-view";
+import { detectNewCatalogLinks, resolveCatalogLinks } from "@/lib/rotina/refresh/links";
 import { startOfLocalDay, startOfLocalDayPlus } from "@/lib/rotina/time";
 import { NOW, TZ, listing } from "./fixtures";
 

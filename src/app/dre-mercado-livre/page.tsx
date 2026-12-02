@@ -3,14 +3,14 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { getMarketingCtaState } from "@/lib/mercadolibre/account/session";
 import { siteUrl } from "@/lib/infra/site-url";
-import { CtaBand } from "@/components/marketing/CtaBand";
-import { DefinitionList } from "@/components/marketing/DefinitionList";
-import { DemoDre } from "@/components/marketing/DemoDre";
-import { DemoDreCharts } from "@/components/marketing/DemoDreCharts";
+import { CtaBand } from "@/components/marketing/sections/CtaBand";
+import { DefinitionList } from "@/components/marketing/sections/DefinitionList";
+import { DemoDre } from "@/components/marketing/demos/DemoDre";
+import { DemoDreCharts } from "@/components/marketing/demos/DemoDreCharts";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/MarketingChrome";
-import { MarketingSection } from "@/components/marketing/MarketingSection";
-import { PageHero } from "@/components/marketing/PageHero";
-import { MarketingStickyCta } from "@/components/marketing/StickyCta";
+import { MarketingSection } from "@/components/marketing/sections/MarketingSection";
+import { PageHero } from "@/components/marketing/sections/PageHero";
+import { MarketingStickyCta } from "@/components/marketing/sections/StickyCta";
 
 const title = "DRE para vendedor Mercado Livre — resultado mensal automático";
 const description =

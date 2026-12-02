@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
+import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
 import { curvaAConfig } from "@/config/curva-a";
 import { formatMoneyWhole } from "@/lib/format-money";
 import type { CurvaAView } from "@/lib/insights/curva-a/curva-a-data";

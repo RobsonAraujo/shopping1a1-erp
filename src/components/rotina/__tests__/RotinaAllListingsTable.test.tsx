@@ -3,8 +3,8 @@ import { afterEach, describe, it, mock } from "node:test";
 import { act, renderIntoDocument, waitFor } from "@/test-setup/render";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RotinaAllListingsTable } from "@/components/rotina/RotinaAllListingsTable";
-import type { ListingTargetDraft } from "@/components/rotina/RotinaListingTargetForm";
-import { buildRotinaView, type RotinaListingRow } from "@/lib/rotina/view";
+import type { ListingTargetDraft } from "@/components/rotina/targets/RotinaListingTargetForm";
+import { buildRotinaView, type RotinaListingRow } from "@/lib/rotina/view/view";
 import { NOW, TZ, listing, settings } from "@/lib/rotina/__tests__/fixtures";
 
 function rowsWith(targets: Map<string, { minMarginPercent: number | null; tacosTargetPercent: number | null }>) {

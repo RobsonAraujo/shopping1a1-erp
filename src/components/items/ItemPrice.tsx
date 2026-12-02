@@ -1,4 +1,4 @@
-import { StatusPill } from "@/components/shared/StatusPill";
+import { StatusPill } from "@/components/shared/metrics/StatusPill";
 import { formatMoneyBRL } from "@/lib/format-money";
 import { formatPercent } from "@/lib/format-percent";
 

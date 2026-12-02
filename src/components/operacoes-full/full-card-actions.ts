@@ -1,6 +1,6 @@
 import { PackagePlus, PowerOff } from "lucide-react";
 import type { KanbanCardExtraAction } from "@/components/kanban/KanbanCardMenu";
-import type { OperationsBoardCard } from "@/lib/compras/replenishment-cycle-data";
+import type { OperationsBoardCard } from "@/lib/compras/board/replenishment-cycle-data";
 
 type FullCardActionHandlers = {
   onDeactivate: (card: OperationsBoardCard) => void;

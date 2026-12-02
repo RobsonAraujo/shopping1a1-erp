@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseQuery } from "@/lib/api/api-validation";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
-import { approveStockCount } from "@/lib/stock/stock-count-approval";
+import { approveStockCount } from "@/lib/stock/counts/stock-count-approval";
 
 // Sincroniza as vendas, lê a hora de despacho no ML e grava no livro (LEDGER_TX_OPTIONS: até 60 s).
 export const maxDuration = 120;

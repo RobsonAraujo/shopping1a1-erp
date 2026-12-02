@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { logServerError } from "@/lib/infra/server-public-error";
-import { StockActionError } from "@/lib/stock/stock-actions";
+import { StockActionError } from "@/lib/stock/ledger/stock-actions";
 
 const STATUS_BY_CODE: Record<StockActionError["code"], number> = {
   not_activated: 409,

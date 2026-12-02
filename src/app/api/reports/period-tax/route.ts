@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { loadTaxReportForPeriod } from "@/lib/tax-report/service/period-report";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { stripTransacoesForResponse } from "@/lib/tax-report/strip-transacoes-for-response";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { stripTransacoesForResponse } from "@/lib/tax-report/snapshot/strip-transacoes-for-response";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import { agruparRelatorioPorProduto } from "@/lib/tax-report/aggregation/agrupar-por-produto";
 
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;

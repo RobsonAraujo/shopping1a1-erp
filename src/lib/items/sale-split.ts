@@ -1,4 +1,4 @@
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import type { FinancialMarginLineKey } from "@/lib/pricing/financial-margin";
 
 export type SaleSplitPartKey = "productCost" | "mlFee" | "shipping" | "tax" | "ads" | "extraCosts";

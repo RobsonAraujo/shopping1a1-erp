@@ -1,7 +1,7 @@
 import { isFulfillmentListing } from "@/lib/mercadolibre/fulfillment/fulfillment-stock";
 import { mlAvailableStockUnits } from "@/lib/mercadolibre/fulfillment/ml-available-stock";
 import type { ItemBody } from "@/lib/mercadolibre/types";
-import type { ListingGroups, ListingOption } from "@/lib/products/listing-groups";
+import type { ListingGroups, ListingOption } from "@/lib/products/listing-groups/listing-groups";
 
 /**
  * Opções de venda em Compras e Operações Full: o planejamento é do

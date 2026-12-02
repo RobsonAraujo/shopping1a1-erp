@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, LineChart } from "lucide-react";
-import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Breadcrumbs } from "@/components/shared/navigation/Breadcrumbs";
 import { CatalogCompetitionItemReportClient } from "@/components/catalog-report/CatalogCompetitionItemReportClient";
 import { Button } from "@/components/ui/button";
 

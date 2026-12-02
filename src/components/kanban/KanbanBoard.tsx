@@ -9,11 +9,11 @@ import type {
   KanbanCardExtraAction,
   KanbanCardMenuAction,
 } from "@/components/kanban/KanbanCardMenu";
-import { KanbanColumn } from "@/components/kanban/KanbanColumn";
-import { KanbanAddColumn } from "@/components/kanban/KanbanColumnHeader";
-import { KanbanDeleteColumnDialog } from "@/components/kanban/KanbanDeleteColumnDialog";
-import type { DeleteColumnResult, KanbanColumnRow } from "@/hooks/use-kanban-columns";
-import { useKanbanPanScroll } from "@/hooks/use-kanban-pan-scroll";
+import { KanbanColumn } from "@/components/kanban/columns/KanbanColumn";
+import { KanbanAddColumn } from "@/components/kanban/columns/KanbanColumnHeader";
+import { KanbanDeleteColumnDialog } from "@/components/kanban/columns/KanbanDeleteColumnDialog";
+import type { DeleteColumnResult, KanbanColumnRow } from "@/components/kanban/hooks/use-kanban-columns";
+import { useKanbanPanScroll } from "@/components/kanban/hooks/use-kanban-pan-scroll";
 import {
   parseKanbanCardDragData,
   parseKanbanColumnDragData,

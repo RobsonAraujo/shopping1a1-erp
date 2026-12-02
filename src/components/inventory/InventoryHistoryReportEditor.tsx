@@ -47,7 +47,7 @@ import {
 import {
   ItemListSearch,
   itemListSearchEmptyMessage,
-} from "@/components/shared/ItemListSearch";
+} from "@/components/shared/listings/ItemListSearch";
 import { filterByItemListSearch } from "@/lib/item-list-search";
 import { useTableSort } from "@/hooks/use-table-sort";
 import {

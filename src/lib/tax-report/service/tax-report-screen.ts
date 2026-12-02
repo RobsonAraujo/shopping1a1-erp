@@ -3,13 +3,13 @@ import { refreshDreSalesTax } from "@/lib/dre/dre-month-data";
 import { logServerError } from "@/lib/infra/server-public-error";
 import { impostoOperacionalTotalRelatorio } from "@/lib/tax-report/imposto-operacional";
 import { recomputeTaxReportFromSavedSales } from "@/lib/tax-report/service/generate-monthly-report";
-import { stripTransacoesForResponse } from "@/lib/tax-report/strip-transacoes-for-response";
-import { repairTaxReportPayload } from "@/lib/tax-report/repair-snapshot-apuracao";
+import { stripTransacoesForResponse } from "@/lib/tax-report/snapshot/strip-transacoes-for-response";
+import { repairTaxReportPayload } from "@/lib/tax-report/snapshot/repair-snapshot-apuracao";
 import {
   isLegacyTaxReport,
   taxReportOrdersFetchedAt,
-} from "@/lib/tax-report/tax-report-meta";
-import { taxReportStaleness } from "@/lib/tax-report/tax-report-staleness";
+} from "@/lib/tax-report/snapshot/tax-report-meta";
+import { taxReportStaleness } from "@/lib/tax-report/snapshot/tax-report-staleness";
 import { difalCollectionKey } from "@/lib/tax-report/config";
 import { loadTaxCompanyConfig } from "@/lib/tax-report/tax-config-data";
 import type {
@@ -18,7 +18,7 @@ import type {
   TaxReportPayload,
   TaxReportScreenStatus,
 } from "@/lib/tax-report/types";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import { agruparRelatorioPorProduto } from "@/lib/tax-report/aggregation/agrupar-por-produto";
 
 /** Último `updatedAt` dos nivelamentos do DRE que cobrem o mês. */

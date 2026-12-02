@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SectionCard } from "@/components/items/SectionCard";
-import { StatusPill } from "@/components/shared/StatusPill";
+import { StatusPill } from "@/components/shared/metrics/StatusPill";
 import { Button } from "@/components/ui/button";
 import { catalogStatusHint, catalogStatusLabel } from "@/lib/catalog-report/catalog-status-label";
 import { formatDateTimeShortBR } from "@/lib/format-date";

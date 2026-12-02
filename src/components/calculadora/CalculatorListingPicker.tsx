@@ -21,7 +21,7 @@ import {
   type CalculatorListing,
   type CalculatorProductGroup,
 } from "@/lib/calculadora/calculator-listings";
-import { listingOptionsSummary } from "@/lib/products/listing-option-label";
+import { listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
 import {
   OPTION_TYPE_STRIPE_CLASS,
   OptionTypeBadge,
@@ -30,7 +30,7 @@ import {
 import {
   buildCalculatorSearchIndex,
   searchCalculatorIndex,
-} from "@/lib/rotina/calculator-search";
+} from "@/lib/rotina/simulator/calculator-search";
 import { cn } from "@/lib/utils";
 
 type SegmentFilter = "all" | "own" | "catalog";

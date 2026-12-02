@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseQuery } from "@/lib/api/api-validation";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
-import { undoFullInbound } from "@/lib/stock/stock-full-inbound";
+import { undoFullInbound } from "@/lib/stock/sync/stock-full-inbound";
 
 const paramsSchema = z.object({ movementId: z.string().min(1).max(64) });
 

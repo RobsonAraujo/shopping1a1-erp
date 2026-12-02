@@ -96,16 +96,16 @@ Invariante herdado da Home: **consulta que falha não vira problema**.
 - Botão **Simular** em cada ação (menos o aviso de catálogo novo) e na aba Anúncios.
   - Nas ações de catálogo perdendo/dividindo, abre já testando o **preço p/ ganhar** (ou o sugerido logo abaixo da faixa do frete).
   - Nas outras ações, abre testando o mínimo (ou o preço de hoje).
-- Mesma conta da Lucratividade e do preço mínimo (`computeFinancialMargin` + `computeMarginAfterAds`, em `simulate-margin.ts`). Simular o preço mínimo devolve a margem-alvo.
+- Mesma conta da Lucratividade e do preço mínimo (`computeFinancialMargin` + `computeMarginAfterAds`, em `simulator/simulate-margin.ts`). Simular o preço mínimo devolve a margem-alvo.
 - Custo, imposto, rebate e ADS vêm de `ListingHealth.pricingInputs`, gravado na rodada. Taxa e frete são cotados no ML para cada preço: 1 + 2 chamadas por simulação.
   - Sem retrato (catálogo antes da primeira atualização), monta a linha da Lucratividade na hora: mais lento.
 - Rota `POST /api/rotina/simulate` (`{ mlItemId, prices?[], listingTypeId? }`, até 5 preços). Sem `prices`, simula no preço de hoje (a resposta traz `salePrice`). Preço já simulado não consulta o ML de novo; os testados ficam em "Comparar".
-- Atalhos (`buildSimulatorSuggestions`, `simulatorSetupForListing`) ficam em `simulator-suggestions.ts`, puro: a Central monta no navegador, a Calculadora no servidor.
-- As chamadas passam por `SimulatorApi` (`simulator-api.ts`): o padrão são as rotas; a demonstração da landing injeta uma versão local.
+- Atalhos (`buildSimulatorSuggestions`, `simulatorSetupForListing`) ficam em `simulator/simulator-suggestions.ts`, puro: a Central monta no navegador, a Calculadora no servidor.
+- As chamadas passam por `SimulatorApi` (`simulator/simulator-api.ts`): o padrão são as rotas; a demonstração da landing injeta uma versão local.
 
 ### TACOS de hoje ou 7 dias
 
-As **tarefas, os números do card e o Mínimo da rodada usam sempre o TACOS dos últimos 7 dias**, lido no Atualizar. Os grupos que dependem dele ("Ajustar margem" e "Revisar ADS", `TACOS_RULES` em `rule-registry.ts`) avisam isso, em cinza, quando abertos. Na aba Anúncios, a coluna diz "TACOS 7d".
+As **tarefas, os números do card e o Mínimo da rodada usam sempre o TACOS dos últimos 7 dias**, lido no Atualizar. Os grupos que dependem dele ("Ajustar margem" e "Revisar ADS", `TACOS_RULES` em `rules/rule-registry.ts`) avisam isso, em cinza, quando abertos. Na aba Anúncios, a coluna diz "TACOS 7d".
 
 O TACOS de hoje entra só no **Simular**, para calcular preço (`RotinaTacosSimulator`), com o seletor "TACOS de Hoje | 7 dias":
 - **Base inicial**: "Ajustar margem" e "Revisar ADS" abrem em 7 dias, batendo com a tarefa e o Mínimo do card. As outras seções e a aba Anúncios abrem em Hoje, como a Calculadora. A escolha vale para aquele simulador.
@@ -174,18 +174,18 @@ Página `/dashboard/calculadora` (menu Financeiro, depois de Lucratividade): tod
   - "7 dias" custa +1–2;
   - cada preço custa 3.
   - As últimas 5 calculadoras ficam montadas com `<Activity>`: voltar a uma delas não lê nem cota de novo.
-- **Busca** (`calculator-search.ts`): por palavras em qualquer ordem, sem acento, MLB de qualquer jeito (`MLB123`, `mlb-123`, `123`), SKU/MLB exato no topo. ↑/↓ e Enter na lista; `/` volta à busca.
+- **Busca** (`simulator/calculator-search.ts`): por palavras em qualquer ordem, sem acento, MLB de qualquer jeito (`MLB123`, `mlb-123`, `123`), SKU/MLB exato no topo. ↑/↓ e Enter na lista; `/` volta à busca.
 - **URL**: `?anuncio=MLB…` guarda o anúncio aberto, via `pushState`/`replaceState` (sem refazer o servidor).
   - Entrar na calculadora empilha (o voltar do celular volta à lista); trocar de anúncio substitui.
   - Os recentes ficam no `localStorage` do navegador.
   - O detalhe do anúncio na Lucratividade tem "Abrir na Calculadora".
-- **Landing** (`#calculadora`): `DemoCalculator` usa a mesma tela no modo `demo` com `createDemoCalculatorApi` (`calculator-demo.ts`). Tudo roda no navegador:
+- **Landing** (`#calculadora`): `DemoCalculator` usa a mesma tela no modo `demo` com `createDemoCalculatorApi` (`simulator/calculator-demo.ts`). Tudo roda no navegador:
   - a leitura é local, com TACOS de hoje e de 7 dias de exemplo;
   - a conta de margem é a mesma (`simulateMarginAtPrice`);
   - a taxa e o frete saem de uma tabela simples (12%/17%, custo fixo abaixo de R$ 79, frete grátis a partir de R$ 79).
   - A página `/margem-de-contribuicao-mercado-livre` segue com a calculadora de números digitados (`MarginCalculator`).
 
-## Rodada (`refresh.ts`)
+## Rodada (`refresh/refresh.ts`)
 
 - Trava por organização: `pg_advisory_xact_lock` + run `running` com `heartbeatAt`. Run sem batimento há 2 min é considerada morta.
 - Lotes de 20, cada um gravado em transação própria (retrato + reconciliação + eventos).

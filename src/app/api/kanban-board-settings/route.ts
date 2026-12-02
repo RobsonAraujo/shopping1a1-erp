@@ -5,7 +5,7 @@ import {
   setKanbanBoardAppearance,
   setKanbanBoardBackground,
   type KanbanBoardSettingsRow,
-} from "@/lib/compras/kanban-columns-data";
+} from "@/lib/compras/board/kanban-columns-data";
 import { normalizeKanbanAppearance } from "@/lib/kanban/kanban-column-colors";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";

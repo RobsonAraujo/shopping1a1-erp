@@ -11,7 +11,7 @@ export type OrganizationContext =
   | { status: "active"; organization: Organization; mlUserId: number };
 
 /**
- * Variante de `requireOrganization()` (src/lib/api-auth.ts) para Server
+ * Variante de `requireOrganization()` (src/lib/api/api-auth.ts) para Server
  * Components — não devolve NextResponse, só o resultado, pra quem chama
  * decidir o que renderizar (ex.: `dashboard/layout.tsx`).
  *

@@ -9,7 +9,7 @@ import {
   Receipt,
   Store,
 } from "lucide-react";
-import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
+import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -33,7 +33,7 @@ import {
 import {
   SALES_CHANNEL_LABEL,
   type ChannelSplit,
-} from "@/lib/lucratividade/sales-mix";
+} from "@/lib/lucratividade/sales/sales-mix";
 import {
   ChannelShareBar,
   ChannelSwatch,

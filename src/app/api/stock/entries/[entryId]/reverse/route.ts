@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { reverseStockEntry } from "@/lib/stock/stock-actions";
+import { reverseStockEntry } from "@/lib/stock/ledger/stock-actions";
 import { stockActionErrorResponse } from "@/lib/stock/stock-api-errors";
 
 /** Estorna uma entrada lançada por engano (só se nada dela foi vendido). */

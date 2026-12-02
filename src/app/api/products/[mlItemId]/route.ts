@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isStockAutomatic } from "@/lib/stock/stock-bridge";
-import { syncActiveLotCostFromProduct } from "@/lib/stock/stock-lots";
+import { syncActiveLotCostFromProduct } from "@/lib/stock/ledger/stock-lots";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/db";
@@ -16,8 +16,8 @@ import { productDeleteBlockedMessage } from "@/lib/products/product-delete-guard
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
-import { alignStockPrimaries, loadListingGroups } from "@/lib/products/listing-groups";
-import { productOptionsView } from "@/lib/products/product-options";
+import { alignStockPrimaries, loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
+import { productOptionsView } from "@/lib/products/listing-groups/product-options";
 import { normalizeNcm } from "@/lib/tax-incentives/ncm";
 
 type RouteContext = { params: Promise<{ mlItemId: string }> };

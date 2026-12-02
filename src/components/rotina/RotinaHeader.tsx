@@ -3,7 +3,7 @@
 import { BellRing, CheckCircle2, Info, ListChecks, RefreshCw, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { ActionSummary } from "@/lib/rotina/view-summary";
+import type { ActionSummary } from "@/lib/rotina/view/view-summary";
 import { cn } from "@/lib/utils";
 
 function Stat({

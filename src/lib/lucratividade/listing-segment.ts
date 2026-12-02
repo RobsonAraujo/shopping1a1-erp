@@ -1,4 +1,4 @@
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 
 /**
  * Recorte da Lucratividade por tipo de anúncio. O anúncio de catálogo tem MLB

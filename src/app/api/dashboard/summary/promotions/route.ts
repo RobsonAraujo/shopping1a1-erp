@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { loadPromotionSummary } from "@/lib/home/promotion-summary-data";
+import { loadPromotionSummary } from "@/lib/home/widgets/promotion-summary-data";
 import { loadOperationalSettings } from "@/lib/configuracoes/operational-settings";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";

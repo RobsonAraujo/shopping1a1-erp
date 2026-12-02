@@ -7,8 +7,8 @@ import {
   type CalculatorData,
 } from "@/lib/calculadora/calculator-listings";
 import type { CalculatorAds, CalculatorReading } from "@/lib/calculadora/reading";
-import type { RotinaSimulation } from "@/lib/rotina/simulate";
-import { simulateMarginAtPrice } from "@/lib/rotina/simulate-margin";
+import type { RotinaSimulation } from "@/lib/rotina/simulator/simulate";
+import { simulateMarginAtPrice } from "@/lib/rotina/simulator/simulate-margin";
 import type { RotinaPricingInputs } from "@/lib/rotina/types";
 
 const TZ = "America/Sao_Paulo";

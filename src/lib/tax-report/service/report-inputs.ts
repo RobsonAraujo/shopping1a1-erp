@@ -10,7 +10,7 @@ import {
   loadCustoBySkuMap,
   type CustoLookup,
 } from "@/lib/tax-report/enrichment/obter-custo-por-sku";
-import { resolveFixedCostCreditForMonth } from "@/lib/tax-report/fixed-cost-credit";
+import { resolveFixedCostCreditForMonth } from "@/lib/tax-report/fixed-costs/fixed-cost-credit";
 import { calcularRelatorioFromTransacoes } from "@/lib/tax-report/service/compute-report";
 import {
   loadCbsIbsVigencia,
@@ -21,7 +21,7 @@ import {
   loadTaxFixedCostExcludedMonths,
   loadTaxFixedCostExplicitValues,
   loadTaxFixedCostItems,
-} from "@/lib/tax-report/tax-fixed-cost-data";
+} from "@/lib/tax-report/fixed-costs/tax-fixed-cost-data";
 import type {
   DetalhamentoTributario,
   TaxReportPayload,

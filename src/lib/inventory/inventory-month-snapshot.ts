@@ -14,7 +14,7 @@ import { fromDbSellerId } from "@/lib/mercadolibre/account/seller-id";
 import { isKitItem, getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import { mlAvailableStockUnits } from "@/lib/mercadolibre/fulfillment/ml-available-stock";
 import { automaticWarehouseQtyByListing, isStockAutomatic } from "@/lib/stock/stock-bridge";
-import { StockSyncBusyError, runStockSyncForSeller } from "@/lib/stock/stock-sync";
+import { StockSyncBusyError, runStockSyncForSeller } from "@/lib/stock/sync/stock-sync";
 import { loadStockReportProductsByMlItemId } from "@/lib/products/product-data";
 import {
   defaultStockReportSnapshotDate,

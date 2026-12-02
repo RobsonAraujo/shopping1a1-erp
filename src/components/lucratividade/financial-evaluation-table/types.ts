@@ -1,5 +1,5 @@
 import type { TableSort } from "@/components/ui/sortable-th";
-import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
+import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import type { TargetPriceCell } from "@/lib/lucratividade/target-margin";
 import type { MarginBasis } from "@/lib/pricing/financial-margin";
 

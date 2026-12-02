@@ -8,7 +8,7 @@ import {
 } from "@/lib/pricing/financial-margin";
 import { dreMonthShortLabel } from "@/lib/dre/table/dre-table-rows";
 import type { DreMonthView, DreYearView } from "@/lib/dre/dre-year-data";
-import { Sparkline, type SparklineTone } from "@/components/shared/Sparkline";
+import { Sparkline, type SparklineTone } from "@/components/shared/metrics/Sparkline";
 import { reconciliationStatusLabel } from "@/components/dre/year-table/DreYearTableShared";
 import { cn } from "@/lib/utils";
 

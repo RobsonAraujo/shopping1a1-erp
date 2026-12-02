@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { ArrowRight, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MARKETING_NAV_LINKS } from "@/components/marketing/marketing-nav-links";
+import { MARKETING_NAV_LINKS } from "@/components/marketing/nav/marketing-nav-links";
 import { formatFinancialPercent } from "@/lib/pricing/financial-margin";
 
 export const metadata: Metadata = {

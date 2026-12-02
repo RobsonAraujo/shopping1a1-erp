@@ -6,9 +6,9 @@ import Link from "next/link";
 import { ImageOff, SearchCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BlurredValue } from "@/components/shared/BlurredValue";
-import type { SupplierBoardCard } from "@/lib/compras/supplier-board";
-import { supplierPathSegment } from "@/lib/compras/purchase-analysis";
+import { BlurredValue } from "@/components/shared/metrics/BlurredValue";
+import type { SupplierBoardCard } from "@/lib/compras/board/supplier-board";
+import { supplierPathSegment } from "@/lib/compras/analysis/purchase-analysis";
 import { cn } from "@/lib/utils";
 
 function SupplierCardHeader({ card, menu }: { card: SupplierBoardCard; menu?: ReactNode }) {

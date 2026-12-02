@@ -4,7 +4,7 @@ import { OperationCycleKind } from "@/generated/prisma/client";
 import {
   loadOrMaterializeKanbanColumns,
   reorderKanbanColumns,
-} from "@/lib/compras/kanban-columns-data";
+} from "@/lib/compras/board/kanban-columns-data";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { parseJsonBody } from "@/lib/api/api-validation";

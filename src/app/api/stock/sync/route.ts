@@ -3,13 +3,13 @@ import { z } from "zod";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
 import { logServerError } from "@/lib/infra/server-public-error";
-import { stockStreamResponse } from "@/lib/stock/stock-events";
+import { stockStreamResponse } from "@/lib/stock/sync/stock-events";
 import {
   StockNotActivatedError,
   StockSyncBusyError,
   runStockSyncForSeller,
   type StockSyncRunResult,
-} from "@/lib/stock/stock-sync";
+} from "@/lib/stock/sync/stock-sync";
 
 export const maxDuration = 300;
 

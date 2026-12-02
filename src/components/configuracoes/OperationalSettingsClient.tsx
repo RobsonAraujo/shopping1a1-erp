@@ -8,12 +8,12 @@ import { Card } from "@/components/ui/card";
 import { FormInput } from "@/components/ui/form-input";
 import { Switch } from "@/components/ui/switch";
 import { UserFeedback } from "@/components/ui/user-feedback";
-import { MetricWithHint } from "@/components/shared/MetricWithHint";
+import { MetricWithHint } from "@/components/shared/metrics/MetricWithHint";
 import { ConfiguracoesSkeleton } from "@/components/configuracoes/ConfiguracoesSkeleton";
 import { PROMOTION_SUMMARY_ENDPOINT } from "@/config/dashboard-summary";
 import { readApiError } from "@/lib/api/api-client-error";
-import { buildPurchaseCoverageBufferTooltip } from "@/lib/compras/purchase-analysis";
-import { clearWidgetFetch } from "@/lib/home/dashboard/widget-fetch-cache";
+import { buildPurchaseCoverageBufferTooltip } from "@/lib/compras/analysis/purchase-analysis";
+import { clearWidgetFetch } from "@/lib/home/widgets/widget-fetch-cache";
 import { cn } from "@/lib/utils";
 import {
   OPERATIONAL_SETTINGS_DEFAULTS,

@@ -1,9 +1,9 @@
-import type { PurchaseAnalysisItemRow } from "@/lib/compras/purchase-analysis-rows";
+import type { PurchaseAnalysisItemRow } from "@/lib/compras/analysis/purchase-analysis-rows";
 import type {
   PurchasePerformanceTier,
   PurchaseRecommendation,
   PurchaseStatus,
-} from "@/lib/compras/purchase-analysis";
+} from "@/lib/compras/analysis/purchase-analysis";
 import type { TableSort } from "@/components/ui/sortable-th";
 
 export type SupplierPurchaseAnalysisTableProps = {

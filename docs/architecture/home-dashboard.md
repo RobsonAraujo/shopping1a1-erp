@@ -1,7 +1,7 @@
 # Home — arquitetura e fontes de dado
 
 A Home (`/dashboard`) é um **workspace configurável**: a grade sai do registry
-(`src/lib/home/dashboard/widget-registry.ts`) e a seleção/ordem/coluna saem das
+(`src/lib/home/widgets/widget-registry.ts`) e a seleção/ordem/coluna saem das
 preferências do usuário. Adicionar um card é uma entrada no registry mais um
 componente no mapa de `HomeWidgetRenderer` — a página não muda.
 

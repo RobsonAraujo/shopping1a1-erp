@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { StockEntriesView } from "@/components/stock/StockEntriesView";
+import { StockEntriesView } from "@/components/stock/movements/StockEntriesView";
 import { StockPageHeader } from "@/components/stock/StockPageHeader";
 import { StockTabsNav } from "@/components/stock/StockTabsNav";
 import { getOrganizationContext } from "@/lib/organizations/context";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Loader2, RefreshCw, ShieldAlert } from "lucide-react";
-import { TacosBasisToggle } from "@/components/shared/TacosBasisToggle";
+import { TacosBasisToggle } from "@/components/shared/metrics/TacosBasisToggle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -15,7 +15,7 @@ import {
 import { MARGIN_EXCLUSION_LABEL } from "@/lib/lucratividade/margin-summary";
 import { belowPmaBy } from "@/lib/pricing/pma";
 import { formatClock, formatMoney, formatPercent, formatWhen } from "@/lib/rotina/format";
-import type { SimulatedPrice } from "@/lib/rotina/simulate-margin";
+import type { SimulatedPrice } from "@/lib/rotina/simulator/simulate-margin";
 import { STATUS_PILL_CLASS } from "@/lib/ui/tone";
 import { cn } from "@/lib/utils";
 

@@ -26,7 +26,7 @@ import {
  * resultado é o menor preço válido de todos e as **faixas proibidas** acima dele.
  *
  * Função pura: as cotações (`quote`) são injetadas — o caller real consulta o ML
- * (`src/lib/rotina/floors.ts`), os testes usam uma tabela.
+ * (`src/lib/rotina/floors/floors.ts`), os testes usam uma tabela.
  */
 
 export type PriceQuoteFn = (price: number) => Promise<MlCostsAtPrice | null>;

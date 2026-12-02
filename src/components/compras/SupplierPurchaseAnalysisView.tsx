@@ -5,16 +5,16 @@ import { useEffect, useMemo, useState } from "react";
 import {
   mergeSupplierRevenueIntoRows,
   type PurchaseAnalysisItemRow,
-} from "@/lib/compras/purchase-analysis-rows";
+} from "@/lib/compras/analysis/purchase-analysis-rows";
 import {
   ItemListSearch,
   itemListSearchEmptyMessage,
-} from "@/components/shared/ItemListSearch";
+} from "@/components/shared/listings/ItemListSearch";
 import {
   ShowPausedListingsSwitch,
   countPausedListings,
   filterListingsByPausedVisibility,
-} from "@/components/shared/ShowPausedListingsSwitch";
+} from "@/components/shared/listings/ShowPausedListingsSwitch";
 import { SupplierPurchaseAnalysisTable } from "@/components/compras/supplier-purchase-analysis-table";
 import { Card, CardContent } from "@/components/ui/card";
 import { filterByItemListSearch } from "@/lib/item-list-search";

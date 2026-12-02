@@ -1,5 +1,5 @@
 import type { CatalogCompetitionSummary } from "@/lib/catalog-report/catalog-competitors";
-import type { RotinaSettings } from "@/lib/rotina/settings-shared";
+import type { RotinaSettings } from "@/lib/rotina/settings/settings-shared";
 import type {
   ActionStateSnapshot,
   RotinaCatalogLive,

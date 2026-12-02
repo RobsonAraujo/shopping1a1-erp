@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
-import { ItemListSearch, itemListSearchEmptyMessage } from "@/components/shared/ItemListSearch";
+import { ItemListSearch, itemListSearchEmptyMessage } from "@/components/shared/listings/ItemListSearch";
 import { SortableTh } from "@/components/ui/sortable-th";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useTableSort } from "@/hooks/use-table-sort";

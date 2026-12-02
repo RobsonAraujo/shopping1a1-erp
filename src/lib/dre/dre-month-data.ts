@@ -38,7 +38,7 @@ import {
 import { loadDreTaxRates } from "@/lib/dre/tax/dre-sales-tax-data";
 import { loadProductsMapBySku } from "@/lib/products/product-data";
 import { resolveEffectiveSkuByItemId } from "@/lib/products/product-resolver";
-import { loadListingGroups } from "@/lib/products/listing-groups";
+import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import { roundMoney } from "@/lib/pricing/financial-margin";
 import { getItemSku, isKitItem } from "@/lib/mercadolibre/listings/item-sku";
 import {

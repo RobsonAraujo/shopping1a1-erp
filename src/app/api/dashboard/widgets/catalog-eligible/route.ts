@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { loadCatalogEligibleListings } from "@/lib/home/catalog-eligible-data";
+import { loadCatalogEligibleListings } from "@/lib/home/widgets/catalog-eligible-data";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 
 /**

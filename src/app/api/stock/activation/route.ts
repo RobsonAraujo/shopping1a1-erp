@@ -5,8 +5,8 @@ import {
   StockAlreadyActivatedError,
   autoActivateStock,
   type StockActivationResult,
-} from "@/lib/stock/stock-activation";
-import { stockStreamResponse } from "@/lib/stock/stock-events";
+} from "@/lib/stock/activation/stock-activation";
+import { stockStreamResponse } from "@/lib/stock/sync/stock-events";
 
 export const maxDuration = 300;
 
