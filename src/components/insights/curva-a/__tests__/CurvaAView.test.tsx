@@ -3,7 +3,7 @@ import { afterEach, describe, it } from "node:test";
 import { within } from "@testing-library/dom";
 import { CurvaAView } from "@/components/insights/curva-a/CurvaAView";
 import type { CurvaAProductView, CurvaAView as ViewData } from "@/lib/insights/curva-a/curva-a-data";
-import { renderIntoDocument } from "@/test-setup/render";
+import { act, renderIntoDocument } from "@/test-setup/render";
 
 function product(overrides: Partial<CurvaAProductView> = {}): CurvaAProductView {
   return {
@@ -89,6 +89,28 @@ describe("CurvaAView", () => {
     );
     assert.match(screen.text, /Sem estoque: cerca de R\$\s1\.200 por dia parados/);
     assert.ok(screen.getByText("Zerado"));
+  });
+
+  it("says when the stock may end, how long restocking takes and, on demand, the sales pace behind it", async () => {
+    const products = [0, 1, 5].map((daysOfStock) =>
+      product({
+        mlItemId: `MLB${daysOfStock}`,
+        daysOfStock,
+        notice: { kind: "low_stock", daysOfStock, leadTimeDays: 14 },
+      }),
+    );
+    const screen = render(viewData({ curveCount: 3, products }));
+    assert.ok(screen.getByText("Pode acabar hoje"));
+    assert.ok(screen.getByText("Pode acabar amanhã"));
+    assert.ok(screen.getByText("Pode acabar em 5 dias"));
+    assert.equal(screen.getAllByText("Repor leva 14 dias").length, 3);
+
+    const pace = /Pelo ritmo de venda dos últimos 30 dias/;
+    assert.doesNotMatch(document.body.textContent ?? "", pace);
+    const help = screen.getAllByRole("button", { name: "Como calculamos quando acaba" });
+    assert.equal(help.length, 3);
+    await act(async () => help[0]?.click());
+    assert.match(document.body.textContent ?? "", pace);
   });
 
   it("shows a dash, never zero, when stock or cost is unknown", () => {

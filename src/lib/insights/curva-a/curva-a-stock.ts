@@ -48,6 +48,7 @@ function pickNotice(
   if (stock === 0) {
     return { kind: "out_of_stock", lostPerDay: input.revenue / curvaAConfig.periodDays };
   }
+  // Acaba antes de dar tempo de repor.
   if (daysOfStock !== null && daysOfStock <= input.leadTimeDays) {
     return { kind: "low_stock", daysOfStock, leadTimeDays: input.leadTimeDays };
   }

@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
+import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
 import { curvaAConfig } from "@/config/curva-a";
 import { formatMoneyWhole } from "@/lib/format-money";
 import { formatPercent } from "@/lib/format-percent";
@@ -89,39 +91,53 @@ export function RevenueChange({
   );
 }
 
-const NOTICE_TONE: Record<CurvaANotice["kind"], StatusTone> = {
-  out_of_stock: "danger",
-  low_stock: "warning",
-  entered_curve: "ok",
-};
+function Flag({ tone, children }: { tone: StatusTone; children: ReactNode }) {
+  const toneClass = STATUS_PILL_CLASS[tone];
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+        toneClass.wrap,
+      )}
+    >
+      <span className={cn("size-1.5 shrink-0 rounded-full", toneClass.dot)} aria-hidden />
+      {children}
+    </span>
+  );
+}
 
-function noticeText(notice: CurvaANotice): string {
-  switch (notice.kind) {
-    case "out_of_stock":
-      return `Sem estoque: cerca de ${formatMoneyWhole(notice.lostPerDay)} por dia parados`;
-    case "low_stock":
-      return notice.daysOfStock === 0
-        ? `Acaba hoje e repor leva ${formatDays(notice.leadTimeDays)}`
-        : `Dura ${formatDays(notice.daysOfStock)} e repor leva ${formatDays(notice.leadTimeDays)}`;
-    case "entered_curve":
-      return "Entrou na curva A agora";
-  }
+function runOutText(daysOfStock: number): string {
+  if (daysOfStock === 0) return "Pode acabar hoje";
+  if (daysOfStock === 1) return "Pode acabar amanhã";
+  return `Pode acabar em ${formatDays(daysOfStock)}`;
 }
 
 export function ProductNotice({ notice }: { notice: CurvaANotice | null }) {
   if (!notice) return null;
-  const tone = STATUS_PILL_CLASS[NOTICE_TONE[notice.kind]];
-  return (
-    <p
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-        tone.wrap,
-      )}
-    >
-      <span className={cn("size-1.5 shrink-0 rounded-full", tone.dot)} aria-hidden />
-      {noticeText(notice)}
-    </p>
-  );
+  switch (notice.kind) {
+    case "out_of_stock":
+      return (
+        <Flag tone="danger">
+          Sem estoque: cerca de {formatMoneyWhole(notice.lostPerDay)} por dia parados
+        </Flag>
+      );
+    case "low_stock":
+      return (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-0.5">
+            <Flag tone="warning">{runOutText(notice.daysOfStock)}</Flag>
+            <PlanningInfoTrigger
+              content={`Pelo ritmo de venda dos últimos ${curvaAConfig.periodDays} dias.`}
+              label="Como calculamos quando acaba"
+              className="size-6"
+            />
+          </span>
+          <Flag tone="neutral">Repor leva {formatDays(notice.leadTimeDays)}</Flag>
+        </div>
+      );
+    case "entered_curve":
+      return <Flag tone="ok">Entrou na curva A agora</Flag>;
+  }
 }
 
 export function formatDays(days: number): string {
