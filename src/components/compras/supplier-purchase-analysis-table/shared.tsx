@@ -2,14 +2,14 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
-import { buildMercadoLivreItemMetricsUrl } from "@/lib/mercadolibre/item-metrics-url";
+import { buildMercadoLivreItemMetricsUrl } from "@/lib/mercadolibre/links/item-metrics-url";
 import {
   formatRevenueBRL,
   formatUnitsSold,
   getCalendarMonthLabels,
   getCalendarMonthRanges,
   REVENUE_TOOLTIP_HINT,
-} from "@/lib/mercadolibre/revenue-periods";
+} from "@/lib/mercadolibre/orders/revenue-periods";
 import {
   Popover,
   PopoverContent,

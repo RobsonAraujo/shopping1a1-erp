@@ -7,7 +7,7 @@ import {
   deleteDreProductCostLeveling,
   DreProductCostLevelingError,
   updateDreProductCostLeveling,
-} from "@/lib/dre/dre-product-cost-leveling";
+} from "@/lib/dre/cost-leveling/dre-product-cost-leveling";
 
 type RouteContext = { params: Promise<{ id: string }> };
 

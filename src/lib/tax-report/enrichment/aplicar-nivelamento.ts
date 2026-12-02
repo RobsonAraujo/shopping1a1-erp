@@ -1,5 +1,5 @@
-import { findLevelingForOrderDate } from "@/lib/dre/dre-product-cost-leveling-shared";
-import type { DreProductCostLevelingRecord } from "@/lib/dre/dre-product-cost-leveling-shared";
+import { findLevelingForOrderDate } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
+import type { DreProductCostLevelingRecord } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
 import { orderDateYmdFromOrder } from "@/lib/mercadolibre/api";
 import { normalizeProductSku } from "@/lib/pricing/product-pricing";
 import type { CustoLookup, CustoProduto } from "@/lib/tax-report/enrichment/obter-custo-por-sku";

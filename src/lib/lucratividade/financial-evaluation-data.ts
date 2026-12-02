@@ -14,15 +14,15 @@ import {
   fetchOperationalListingIds,
   fetchPaidOrdersByPeriod,
 } from "@/lib/mercadolibre/api";
-import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
-import { buyerFacingItemPermalink } from "@/lib/mercadolibre/item-permalink";
-import { getItemSku, isKitItem } from "@/lib/mercadolibre/item-sku";
+import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
+import { buyerFacingItemPermalink } from "@/lib/mercadolibre/links/item-permalink";
+import { getItemSku, isKitItem } from "@/lib/mercadolibre/listings/item-sku";
 import {
   fetchListingSaleFee,
   siteIdFromItemId,
-} from "@/lib/mercadolibre/listing-fees";
-import { fetchItemSalePrice } from "@/lib/mercadolibre/item-sale-price";
-import { fetchLastSaleFeeRebate } from "@/lib/mercadolibre/last-sale-fee-rebate";
+} from "@/lib/mercadolibre/costs/listing-fees";
+import { fetchItemSalePrice } from "@/lib/mercadolibre/prices/item-sale-price";
+import { fetchLastSaleFeeRebate } from "@/lib/mercadolibre/costs/last-sale-fee-rebate";
 import {
   fetchPadsAdvertiserId,
   fetchProductAdsMetricsByItem,
@@ -31,8 +31,8 @@ import {
   isProductAdsMetricsRangeAvailable,
   PRODUCT_ADS_PERIOD_DAYS,
   type ItemAdMetrics,
-} from "@/lib/mercadolibre/product-ads-metrics";
-import { fetchSellerShippingCost } from "@/lib/mercadolibre/seller-shipping-cost";
+} from "@/lib/mercadolibre/costs/product-ads-metrics";
+import { fetchSellerShippingCost } from "@/lib/mercadolibre/costs/seller-shipping-cost";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import {
   getCompanySettings,

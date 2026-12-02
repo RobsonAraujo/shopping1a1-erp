@@ -26,8 +26,8 @@ import {
   type FinancialEvaluationRow,
 } from "@/lib/lucratividade/financial-evaluation-data";
 import { fetchItemPriceToWin, fetchItemsByIdsBatched } from "@/lib/mercadolibre/api";
-import { siteIdFromItemId } from "@/lib/mercadolibre/listing-fees";
-import { getProductAdsDateRange } from "@/lib/mercadolibre/product-ads-metrics";
+import { siteIdFromItemId } from "@/lib/mercadolibre/costs/listing-fees";
+import { getProductAdsDateRange } from "@/lib/mercadolibre/costs/product-ads-metrics";
 import { normalizeProductSku } from "@/lib/pricing/product-pricing";
 import { adsFromLoad } from "@/lib/pricing/tacos-basis";
 import { loadListingAds } from "@/lib/pricing/tacos-basis-data";

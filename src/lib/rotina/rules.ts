@@ -8,7 +8,7 @@ import {
   promotionCoverage,
   type PromotionCoverage,
   type PromotionWindow,
-} from "@/lib/mercadolibre/promotion-coverage";
+} from "@/lib/mercadolibre/prices/promotion-coverage";
 import { belowPmaBy } from "@/lib/pricing/pma";
 import { localDayDiff } from "@/lib/rotina/time";
 import type { RotinaRuleKey } from "@/lib/rotina/rule-registry";

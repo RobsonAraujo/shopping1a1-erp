@@ -54,7 +54,7 @@ import {
   type IcmsIncentiveProductRef,
 } from "@/components/produtos/IcmsIncentiveField";
 import { ProductLevelingSuggestionSheet } from "@/components/produtos/ProductLevelingSuggestionSheet";
-import type { DreProductCostLevelingFormValues } from "@/components/dre/DreProductCostLevelingFields";
+import type { DreProductCostLevelingFormValues } from "@/components/dre/cost-leveling/DreProductCostLevelingFields";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import type { ProductSortKey } from "@/components/produtos/products-table/types";
 import { useTableSort } from "@/hooks/use-table-sort";

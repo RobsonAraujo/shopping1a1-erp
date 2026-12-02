@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { getMarketingCtaState } from "@/lib/mercadolibre/session";
+import { getMarketingCtaState } from "@/lib/mercadolibre/account/session";
 import { siteUrl } from "@/lib/infra/site-url";
 import { LegalPage, LegalSection } from "@/components/marketing/LegalPage";
 import { LEGAL } from "@/lib/marketing/legal";

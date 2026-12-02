@@ -1,4 +1,4 @@
-import { orderChannel } from "@/lib/mercadolibre/order-channel";
+import { orderChannel } from "@/lib/mercadolibre/orders/order-channel";
 import type {
   OrderSearchOrder,
   OrderSearchOrderItem,

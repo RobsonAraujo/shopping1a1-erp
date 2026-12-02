@@ -6,7 +6,7 @@ import { curvaAConfig } from "@/config/curva-a";
 import { formatMoneyWhole } from "@/lib/format-money";
 import type { CurvaAProductView } from "@/lib/insights/curva-a/curva-a-data";
 import type { CurvaANotice } from "@/lib/insights/curva-a/curva-a-stock";
-import { mlImageUrlForSize } from "@/lib/mercadolibre/item-image";
+import { mlImageUrlForSize } from "@/lib/mercadolibre/listings/item-image";
 import { cn } from "@/lib/utils";
 
 /** Peças usadas tanto nos três primeiros quanto na lista da Curva A. */

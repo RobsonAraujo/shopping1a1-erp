@@ -18,13 +18,13 @@ import {
   localDateToYmd,
   ymdToLocalDate,
 } from "@/components/ui/date-range-picker";
-import { PeriodDateRangeField } from "@/components/dre/DateRangeField";
+import { PeriodDateRangeField } from "@/components/dre/cost-leveling/DateRangeField";
 import {
   DreProductCostLevelingFields,
   type DreProductCostLevelingFormValues,
-} from "@/components/dre/DreProductCostLevelingFields";
+} from "@/components/dre/cost-leveling/DreProductCostLevelingFields";
 import { readApiError } from "@/lib/api/api-client-error";
-import type { DreProductCostLevelingView } from "@/lib/dre/dre-product-cost-leveling-shared";
+import type { DreProductCostLevelingView } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
 
 function shiftYmd(ymd: string, days: number): string {
   const date = ymdToLocalDate(ymd);

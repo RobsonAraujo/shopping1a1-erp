@@ -13,7 +13,7 @@ import {
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
-import { isDreMonthSyncable } from "@/lib/mercadolibre/revenue-periods";
+import { isDreMonthSyncable } from "@/lib/mercadolibre/orders/revenue-periods";
 
 export const maxDuration = 300;
 

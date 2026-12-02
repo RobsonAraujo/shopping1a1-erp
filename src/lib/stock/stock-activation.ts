@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/db";
 import { fetchAllUserItemIds, fetchItemsByIdsBatched } from "@/lib/mercadolibre/api";
-import { toDbSellerId } from "@/lib/mercadolibre/seller-id";
+import { toDbSellerId } from "@/lib/mercadolibre/account/seller-id";
 import { ensureStockItemsForItems } from "@/lib/stock/stock-items";
 import { insertMovements, LEDGER_TX_OPTIONS, lockOrganizationLedger } from "@/lib/stock/stock-ledger";
 import { openingOwnFor } from "@/lib/stock/stock-opening";

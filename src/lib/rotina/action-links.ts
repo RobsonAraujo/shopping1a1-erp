@@ -3,7 +3,7 @@ import {
   productAdsCampaignsUrl,
   sellerListingModifyUrl,
   sellerPromotionsUrl,
-} from "@/lib/mercadolibre/seller-listing-url";
+} from "@/lib/mercadolibre/links/seller-listing-url";
 import type { RotinaRuleKey } from "@/lib/rotina/rule-registry";
 
 /**

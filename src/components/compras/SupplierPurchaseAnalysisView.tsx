@@ -18,13 +18,13 @@ import {
 import { SupplierPurchaseAnalysisTable } from "@/components/compras/supplier-purchase-analysis-table";
 import { Card, CardContent } from "@/components/ui/card";
 import { filterByItemListSearch } from "@/lib/item-list-search";
-import type { CalendarMonthLabels } from "@/lib/mercadolibre/revenue-periods";
+import type { CalendarMonthLabels } from "@/lib/mercadolibre/orders/revenue-periods";
 import {
   formatRevenueBRL,
   getCalendarMonthLabels,
   getCalendarMonthRanges,
   REVENUE_TOOLTIP_HINT,
-} from "@/lib/mercadolibre/revenue-periods";
+} from "@/lib/mercadolibre/orders/revenue-periods";
 type SupplierPurchaseAnalysisViewProps = {
   rows: PurchaseAnalysisItemRow[];
   supplierParam: string;

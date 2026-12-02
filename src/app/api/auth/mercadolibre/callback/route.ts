@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { exchangeCodeForTokens } from "@/lib/mercadolibre/oauth";
+import { exchangeCodeForTokens } from "@/lib/mercadolibre/account/oauth";
 import { fetchMe } from "@/lib/mercadolibre/api";
 import {
   logServerError,
@@ -9,13 +9,13 @@ import {
 import {
   upsertSellerCredentials,
   type PersistSellerCredentialsFailure,
-} from "@/lib/mercadolibre/persist-seller-tokens";
+} from "@/lib/mercadolibre/account/persist-seller-tokens";
 import {
   clearOAuthStateCookie,
   mergeTokensWithExistingRefresh,
   readOAuthState,
   setSessionCookies,
-} from "@/lib/mercadolibre/session";
+} from "@/lib/mercadolibre/account/session";
 import { ensureOrganizationForMlSeller } from "@/lib/organizations/ensure-organization";
 
 /**

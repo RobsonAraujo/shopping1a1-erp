@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loadDreYearView } from "@/lib/dre/dre-year-data";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
+import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 
 export async function GET(request: NextRequest) {

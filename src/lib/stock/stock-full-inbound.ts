@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/db";
 import { Prisma } from "@/generated/prisma";
-import { toDbSellerId } from "@/lib/mercadolibre/seller-id";
+import { toDbSellerId } from "@/lib/mercadolibre/account/seller-id";
 import { StockActionError } from "@/lib/stock/stock-actions";
 import {
   fullExplainedEffect,

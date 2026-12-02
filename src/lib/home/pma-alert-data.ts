@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/db/db";
 import { loadListingGroups } from "@/lib/products/listing-groups";
 import { fetchItemsByIdsBatched } from "@/lib/mercadolibre/api";
-import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
-import { fetchItemSalePrice } from "@/lib/mercadolibre/item-sale-price";
+import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
+import { fetchItemSalePrice } from "@/lib/mercadolibre/prices/item-sale-price";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 
 async function mapWithConcurrency<T, R>(

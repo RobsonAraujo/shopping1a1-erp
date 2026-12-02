@@ -3,7 +3,7 @@
 import { ChevronDown, Layers, Loader2 } from "lucide-react";
 import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
-import type { OrderChannel } from "@/lib/mercadolibre/order-channel";
+import type { OrderChannel } from "@/lib/mercadolibre/orders/order-channel";
 import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
 import type { LucratividadeTaxContext } from "@/lib/lucratividade/row-issues";
 import {

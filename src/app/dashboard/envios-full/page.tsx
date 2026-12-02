@@ -6,8 +6,8 @@ import {
   listFullShipmentsForPeriod,
   listImportedBillingPeriods,
 } from "@/lib/envios-full/full-shipment-data";
-import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
-import { readSession } from "@/lib/mercadolibre/session";
+import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
+import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 

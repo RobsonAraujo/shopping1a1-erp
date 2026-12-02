@@ -1,6 +1,6 @@
-import { loadLevelingRecordsOverlappingMonth } from "@/lib/dre/dre-product-cost-leveling";
-import type { DreProductCostLevelingRecord } from "@/lib/dre/dre-product-cost-leveling-shared";
-import type { ItemAdMetrics } from "@/lib/mercadolibre/product-ads-metrics";
+import { loadLevelingRecordsOverlappingMonth } from "@/lib/dre/cost-leveling/dre-product-cost-leveling";
+import type { DreProductCostLevelingRecord } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
+import type { ItemAdMetrics } from "@/lib/mercadolibre/costs/product-ads-metrics";
 import { orderDateYmdFromOrder } from "@/lib/mercadolibre/api";
 import { loadIcmsIncentiveIndex } from "@/lib/tax-incentives/icms-incentive-data";
 import { resolveIcmsIncentive } from "@/lib/tax-incentives/resolve";

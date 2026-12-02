@@ -1,7 +1,7 @@
 import { fetchOrdersInDateRange } from "@/lib/mercadolibre/api";
 import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
-import { orderChannel } from "@/lib/mercadolibre/order-channel";
-import { fetchShipmentLogisticType } from "@/lib/mercadolibre/shipment-logistic";
+import { orderChannel } from "@/lib/mercadolibre/orders/order-channel";
+import { fetchShipmentLogisticType } from "@/lib/mercadolibre/orders/shipment-logistic";
 import type { OrderSearchOrder } from "@/lib/mercadolibre/types";
 import {
   listingIdFromOrderLine,

@@ -13,7 +13,7 @@ import {
 import { SimplesSimuladorSkuTable } from "@/components/simples-nacional/SimplesSimuladorSkuTable";
 import { readApiError } from "@/lib/api/api-client-error";
 import { useSSEStream } from "@/hooks/use-sse-stream";
-import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
+import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import { TAX_REPORT_MONTH_NAMES } from "@/lib/tax-report/routes";
 import type { SimulacaoComparacao } from "@/lib/simples-nacional/types";
 

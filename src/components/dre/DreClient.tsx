@@ -21,19 +21,19 @@ import {
   type DreCostItemChange,
 } from "@/components/dre/DreFixedCostsModal";
 import { DreOverview } from "@/components/dre/DreOverview";
-import { DreProductCostLevelingModal } from "@/components/dre/DreProductCostLevelingModal";
-import { DreSyncOverlay } from "@/components/dre/DreSyncOverlay";
-import { DreYearTable } from "@/components/dre/DreYearTable";
-import { DreReconciliationModal } from "@/components/dre/DreReconciliationModal";
-import { formatReconciledAt } from "@/components/dre/DreYearTableShared";
+import { DreProductCostLevelingModal } from "@/components/dre/cost-leveling/DreProductCostLevelingModal";
+import { DreSyncOverlay } from "@/components/dre/sync/DreSyncOverlay";
+import { DreYearTable } from "@/components/dre/year-table/DreYearTable";
+import { DreReconciliationModal } from "@/components/dre/reconciliation/DreReconciliationModal";
+import { formatReconciledAt } from "@/components/dre/year-table/DreYearTableShared";
 import {
   dreRecalcCostKey,
   dreRecalcLineKey,
   DreRecalcProvider,
   type DreRecalc,
-} from "@/components/dre/dre-recalc";
-import { useDreSync } from "@/components/dre/use-dre-sync";
-import { useDreTaxActions } from "@/components/dre/use-dre-tax-actions";
+} from "@/components/dre/sync/dre-recalc";
+import { useDreSync } from "@/components/dre/sync/use-dre-sync";
+import { useDreTaxActions } from "@/components/dre/sync/use-dre-tax-actions";
 import { TaxRecalcConfirmDialog } from "@/components/relatorio-tributario/TaxRecalcConfirmDialog";
 import {
   TaxActionOverlay,
@@ -65,13 +65,13 @@ import {
   formatFinancialMoney,
 } from "@/lib/pricing/financial-margin";
 import type { DreEditableLineKey } from "@/lib/dre/dre-calculations";
-import { downloadDreYearCsv } from "@/lib/dre/dre-export-csv";
+import { downloadDreYearCsv } from "@/lib/dre/table/dre-export-csv";
 import {
   dreEditableLineLabel,
   type DreVisibilitySettings,
-} from "@/lib/dre/dre-table-rows";
+} from "@/lib/dre/table/dre-table-rows";
 import type { DreYearView } from "@/lib/dre/dre-year-data";
-import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
+import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import { cn } from "@/lib/utils";
 
 const HELP_TONE_CLASS: Record<string, string> = {

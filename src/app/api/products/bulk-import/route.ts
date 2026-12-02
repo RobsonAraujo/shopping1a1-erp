@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db/db";
 import { productWriteToPrismaData } from "@/lib/products/product-data";
 import { fetchItemsByIdsBatched } from "@/lib/mercadolibre/api";
-import { getItemSku } from "@/lib/mercadolibre/item-sku";
+import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/db";
-import { toDbSellerId } from "@/lib/mercadolibre/seller-id";
+import { toDbSellerId } from "@/lib/mercadolibre/account/seller-id";
 import type { TutorialKey } from "@/lib/tutorials/tutorial-registry";
 
 /**

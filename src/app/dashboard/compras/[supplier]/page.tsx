@@ -15,7 +15,7 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { SupplierPurchaseAnalysisView } from "@/components/compras/SupplierPurchaseAnalysisView";
 import { SupplierPurchaseAnalysisSkeleton } from "@/components/compras/SupplierPurchaseAnalysisSkeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
-import { readSession } from "@/lib/mercadolibre/session";
+import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 

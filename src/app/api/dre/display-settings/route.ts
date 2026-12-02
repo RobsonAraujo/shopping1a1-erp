@@ -7,7 +7,7 @@ import { parseJsonBody } from "@/lib/api/api-validation";
 import {
   loadDreDisplaySettings,
   toDreVisibilitySettings,
-} from "@/lib/dre/dre-display-settings-data";
+} from "@/lib/dre/table/dre-display-settings-data";
 
 export async function GET() {
   const auth = await requireOrganization();

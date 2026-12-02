@@ -7,7 +7,7 @@ import {
   createDreProductCostLeveling,
   DreProductCostLevelingError,
   listDreProductCostLevelings,
-} from "@/lib/dre/dre-product-cost-leveling";
+} from "@/lib/dre/cost-leveling/dre-product-cost-leveling";
 
 const levelingBodySchema = z.object({
   sku: z.string().trim().min(1, "SKU is required"),

@@ -4,7 +4,7 @@ import {
   HomeWidgetListRow,
 } from "@/components/home/dashboard/HomeWidgetCard";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
-import { sellerListingModifyUrl } from "@/lib/mercadolibre/seller-listing-url";
+import { sellerListingModifyUrl } from "@/lib/mercadolibre/links/seller-listing-url";
 import type { PmaAlertRow } from "@/lib/home/pma-alert-data";
 
 /** Só o corpo da lista — o cabeçalho, o contador e o estado vazio são do

@@ -3,7 +3,7 @@ import {
   MARGIN_EXCLUSION_LABEL,
   type MarginExclusionReason,
 } from "@/lib/lucratividade/margin-summary";
-import { buyerFacingItemPermalink } from "@/lib/mercadolibre/item-permalink";
+import { buyerFacingItemPermalink } from "@/lib/mercadolibre/links/item-permalink";
 import { buildActionLinks, type ActionLinks } from "@/lib/rotina/action-links";
 import {
   catalogRaiseQualifies,

@@ -5,7 +5,7 @@ import {
   paidOrderLinesFromOrders,
 } from "@/lib/mercadolibre/api";
 import { parseSnapshotPayload } from "@/lib/dre/dre-month-data";
-import { getCalendarMonthRange } from "@/lib/mercadolibre/revenue-periods";
+import { getCalendarMonthRange } from "@/lib/mercadolibre/orders/revenue-periods";
 import {
   avaliarProximidadeLimite,
   calcularAliquotaEfetivaNominal,

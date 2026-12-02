@@ -23,7 +23,7 @@ import {
 } from "@/lib/inventory/inventory-stock-report";
 import type { CompanyTaxSettings, Product } from "@/generated/prisma/client";
 import { Prisma } from "@/generated/prisma/client";
-import { toMlListingThumbnailUrl } from "@/lib/mercadolibre/item-image";
+import { toMlListingThumbnailUrl } from "@/lib/mercadolibre/listings/item-image";
 
 function decimalToNumber(value: unknown): number | null {
   if (value === null || value === undefined) return null;

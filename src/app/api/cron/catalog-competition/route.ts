@@ -4,7 +4,7 @@ import {
   resolvePayingOrgSellersForCronBatch,
 } from "@/lib/catalog-report/catalog-competition-poll";
 import { recordCatalogPollRun } from "@/lib/catalog-report/catalog-competition-poll-stats";
-import { resolveSellerAccessToken } from "@/lib/mercadolibre/persist-seller-tokens";
+import { resolveSellerAccessToken } from "@/lib/mercadolibre/account/persist-seller-tokens";
 import { logServerError } from "@/lib/infra/server-public-error";
 import { authorizeBearerSecret } from "@/lib/api/api-auth";
 import { prisma } from "@/lib/db/db";

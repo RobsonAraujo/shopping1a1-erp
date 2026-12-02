@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { act, renderIntoDocument } from "@/test-setup/render";
 import { clearWidgetFetch } from "@/lib/home/dashboard/widget-fetch-cache";
-import { sellerPromotionsUrl } from "@/lib/mercadolibre/seller-listing-url";
+import { sellerPromotionsUrl } from "@/lib/mercadolibre/links/seller-listing-url";
 import { HomeWidgetPromocoes } from "@/components/home/dashboard/widgets/HomeWidgetPromocoes";
 import {
   flush,

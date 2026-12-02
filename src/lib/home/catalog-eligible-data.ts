@@ -3,9 +3,9 @@ import {
   fetchAllUserItemIds,
   fetchItemsByIdsBatched,
 } from "@/lib/mercadolibre/api";
-import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
-import { buyerFacingItemPermalink } from "@/lib/mercadolibre/item-permalink";
-import { getItemSku } from "@/lib/mercadolibre/item-sku";
+import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
+import { buyerFacingItemPermalink } from "@/lib/mercadolibre/links/item-permalink";
+import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 
 /** Tag que o Mercado Livre põe no anúncio que pode virar catálogo. */
 const CATALOG_ELIGIBLE_TAG = "catalog_listing_eligible";

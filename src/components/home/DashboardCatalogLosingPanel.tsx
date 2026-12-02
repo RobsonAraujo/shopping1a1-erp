@@ -13,7 +13,7 @@ import { clearWidgetFetch } from "@/lib/home/dashboard/widget-fetch-cache";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { formatApiErrorMessage, readApiError } from "@/lib/api/api-client-error";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
-import { sellerListingModifyUrl } from "@/lib/mercadolibre/seller-listing-url";
+import { sellerListingModifyUrl } from "@/lib/mercadolibre/links/seller-listing-url";
 import type {
   CatalogLosingResult,
   CatalogLosingRow,

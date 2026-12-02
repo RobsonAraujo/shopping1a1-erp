@@ -7,7 +7,7 @@ import {
   evaluateRefreshRules,
   marginForRules,
 } from "@/lib/rotina/rules";
-import type { PromotionWindow } from "@/lib/mercadolibre/promotion-coverage";
+import type { PromotionWindow } from "@/lib/mercadolibre/prices/promotion-coverage";
 import {
   NOW,
   TZ,

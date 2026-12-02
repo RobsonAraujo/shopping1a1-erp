@@ -5,7 +5,7 @@ import { RotinaPageClient } from "@/components/rotina/RotinaPageClient";
 import { RotinaSkeleton } from "@/components/rotina/RotinaSkeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
-import { readSession } from "@/lib/mercadolibre/session";
+import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { loadRotinaView } from "@/lib/rotina/rotina-view-data";
 

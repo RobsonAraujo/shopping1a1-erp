@@ -26,7 +26,7 @@ import {
   type DreTaxSource,
   type MergeSyncedSnapshotOptions,
 } from "@/lib/dre/dre-calculations";
-import { checkLineAuditConsistency } from "@/lib/dre/dre-line-audit";
+import { checkLineAuditConsistency } from "@/lib/dre/audit/dre-line-audit";
 import {
   buildDreTaxSource,
   computeDreSalesTax,
@@ -34,13 +34,13 @@ import {
   type DreTaxLine,
   type DreTaxLineKind,
   type DreTaxRates,
-} from "@/lib/dre/dre-sales-tax";
-import { loadDreTaxRates } from "@/lib/dre/dre-sales-tax-data";
+} from "@/lib/dre/tax/dre-sales-tax";
+import { loadDreTaxRates } from "@/lib/dre/tax/dre-sales-tax-data";
 import { loadProductsMapBySku } from "@/lib/products/product-data";
 import { resolveEffectiveSkuByItemId } from "@/lib/products/product-resolver";
 import { loadListingGroups } from "@/lib/products/listing-groups";
 import { roundMoney } from "@/lib/pricing/financial-margin";
-import { getItemSku, isKitItem } from "@/lib/mercadolibre/item-sku";
+import { getItemSku, isKitItem } from "@/lib/mercadolibre/listings/item-sku";
 import {
   loadKitsByMlItemId,
   resolveKitPricing,
@@ -55,7 +55,7 @@ import {
   loadLevelingsOverlappingMonth,
   resolveLevelingCostForOrderDate,
   type DreProductCostLevelingPricing,
-} from "@/lib/dre/dre-product-cost-leveling";
+} from "@/lib/dre/cost-leveling/dre-product-cost-leveling";
 import {
   fetchCancelledOrderLinesInDateRange,
   fetchPaidOrdersByPeriod,
@@ -71,33 +71,33 @@ import type { TaxReportPayload } from "@/lib/tax-report/types";
 import {
   fetchMlBillingSummaryForMonth,
   isBillingSummaryEmpty,
-} from "@/lib/mercadolibre/billing-summary";
-import { billingPeriodKey } from "@/lib/mercadolibre/billing-shared";
-import { aggregateBillingDetailsForCivilMonthOrders, type MlDetailsAggregation } from "@/lib/mercadolibre/billing-details";
+} from "@/lib/mercadolibre/billing/billing-summary";
+import { billingPeriodKey } from "@/lib/mercadolibre/billing/billing-shared";
+import { aggregateBillingDetailsForCivilMonthOrders, type MlDetailsAggregation } from "@/lib/mercadolibre/billing/billing-details";
 import {
   createFullBillingDetailsCache,
   type FullBillingDetailsCache,
-} from "@/lib/mercadolibre/billing-full-collect";
+} from "@/lib/mercadolibre/billing/billing-full-collect";
 import { listFullShipmentsForPeriod, importFullCollectChargesFromBilling } from "@/lib/envios-full/full-shipment-data";
 import {
   fetchListingSaleFee,
   siteIdFromItemId,
-} from "@/lib/mercadolibre/listing-fees";
+} from "@/lib/mercadolibre/costs/listing-fees";
 import {
   fetchPadsAdvertiserId,
   fetchProductAdsMetricsByItem,
   getProductAdsDateRangeForMonth,
   isProductAdsLookbackLimitError,
   isProductAdsMetricsRangeAvailable,
-} from "@/lib/mercadolibre/product-ads-metrics";
+} from "@/lib/mercadolibre/costs/product-ads-metrics";
 import {
   formatCalendarRangeYmd,
   getCalendarMonthRange,
   isCurrentCalendarMonth,
   isMlBillingPeriodCivilMonth,
   type CalendarDateRange,
-} from "@/lib/mercadolibre/revenue-periods";
-import { fetchSellerShippingCost } from "@/lib/mercadolibre/seller-shipping-cost";
+} from "@/lib/mercadolibre/orders/revenue-periods";
+import { fetchSellerShippingCost } from "@/lib/mercadolibre/costs/seller-shipping-cost";
 import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
 
 const FALLBACK_ML_COST_CONCURRENCY = 8;

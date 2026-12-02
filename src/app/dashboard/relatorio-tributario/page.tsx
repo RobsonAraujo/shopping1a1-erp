@@ -8,7 +8,7 @@ import { loadTaxFixedCostItemsWithMonthValue } from "@/lib/tax-report/tax-fixed-
 import { loadTaxReportScreen } from "@/lib/tax-report/service/tax-report-screen";
 import { stripTransacoesForResponse } from "@/lib/tax-report/strip-transacoes-for-response";
 import type { TaxReportScreenStatus } from "@/lib/tax-report/types";
-import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
+import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 

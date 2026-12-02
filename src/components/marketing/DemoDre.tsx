@@ -14,7 +14,7 @@ import {
   valueToneClass,
   type DreStaticRowId,
   type DreTableRow,
-} from "@/lib/dre/dre-table-rows";
+} from "@/lib/dre/table/dre-table-rows";
 import { cn } from "@/lib/utils";
 
 const MONTHS = [7, 8] as const;

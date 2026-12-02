@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/db";
 import { logServerError } from "@/lib/infra/server-public-error";
-import { toDbSellerId } from "@/lib/mercadolibre/seller-id";
+import { toDbSellerId } from "@/lib/mercadolibre/account/seller-id";
 import { linkNewSellerListings } from "@/lib/stock/stock-positions";
 
 /**

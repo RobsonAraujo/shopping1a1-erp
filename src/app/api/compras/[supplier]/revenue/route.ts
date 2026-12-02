@@ -4,7 +4,7 @@ import { requireOrganization } from "@/lib/api/api-auth";
 import {
   sumRevenueForItems,
   sumUnitsForItems,
-} from "@/lib/mercadolibre/revenue-periods";
+} from "@/lib/mercadolibre/orders/revenue-periods";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 
 type RouteContext = {

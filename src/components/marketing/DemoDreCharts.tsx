@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight, Layers, TrendingUp, Wallet } from "lucide-react";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
-import { DreRevenuePie, WaterfallConnector } from "@/components/dre/DreRevenuePie";
+import { DreRevenuePie, WaterfallConnector } from "@/components/dre/year-table/DreRevenuePie";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { DreComputedTotals } from "@/lib/dre/dre-calculations";
 import { Sparkline, type SparklineTone } from "@/components/shared/Sparkline";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 /**
  * Números ilustrativos de uma loja fictícia, com o mesmo gráfico de rosca e o
  * mesmo componente de conector "waterfall" usados de verdade no DRE do
- * painel (src/components/dre/DreRevenuePie.tsx), só com dados de demonstração.
+ * painel (src/components/dre/year-table/DreRevenuePie.tsx), só com dados de demonstração.
  */
 const DEMO_TOTALS: DreComputedTotals = {
   totalEntrada: 238000,

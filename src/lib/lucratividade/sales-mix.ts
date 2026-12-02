@@ -1,4 +1,4 @@
-import type { OrderChannel } from "@/lib/mercadolibre/order-channel";
+import type { OrderChannel } from "@/lib/mercadolibre/orders/order-channel";
 import type { FinancialEvaluationRow } from "@/lib/lucratividade/financial-evaluation-data";
 import { marginExclusionReason } from "@/lib/lucratividade/margin-summary";
 import type { TaxRegime } from "@/lib/lucratividade/row-issues";

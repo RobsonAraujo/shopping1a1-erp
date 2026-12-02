@@ -19,12 +19,12 @@ import {
   type DreTaxBreakdownItem,
   type DreTaxSource,
 } from "@/lib/dre/dre-calculations";
-import { groupBreakdownByProduct } from "@/lib/dre/dre-breakdown-options";
+import { groupBreakdownByProduct } from "@/lib/dre/table/dre-breakdown-options";
 import { loadListingGroups } from "@/lib/products/listing-groups";
 import {
   detectZeroLineAnomalies,
   type DreZeroLineAnomaly,
-} from "@/lib/dre/dre-line-anomalies";
+} from "@/lib/dre/audit/dre-line-anomalies";
 import {
   taxReportStaleness,
   type TaxReportStalenessReason,
@@ -49,7 +49,7 @@ import {
   isCurrentCalendarMonth,
   isDreMonthSyncable,
   isFutureCalendarMonth,
-} from "@/lib/mercadolibre/revenue-periods";
+} from "@/lib/mercadolibre/orders/revenue-periods";
 
 export type DreCostItemView = {
   id: string;

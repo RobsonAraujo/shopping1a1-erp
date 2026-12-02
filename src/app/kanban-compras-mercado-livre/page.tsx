@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Columns3, Share2, Truck } from "lucide-react";
-import { getMarketingCtaState } from "@/lib/mercadolibre/session";
+import { getMarketingCtaState } from "@/lib/mercadolibre/account/session";
 import { siteUrl } from "@/lib/infra/site-url";
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { DefinitionList } from "@/components/marketing/DefinitionList";

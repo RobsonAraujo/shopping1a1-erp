@@ -23,7 +23,7 @@ import {
   loadItemStock,
 } from "@/lib/items/item-detail-data";
 import { fetchCategoryById, fetchItemById } from "@/lib/mercadolibre/api";
-import { readSession } from "@/lib/mercadolibre/session";
+import { readSession } from "@/lib/mercadolibre/account/session";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import { getOrganizationContext } from "@/lib/organizations/context";
 

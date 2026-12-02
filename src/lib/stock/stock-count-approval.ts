@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db/db";
 import { logServerError } from "@/lib/infra/server-public-error";
 import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
-import { toDbSellerId } from "@/lib/mercadolibre/seller-id";
+import { toDbSellerId } from "@/lib/mercadolibre/account/seller-id";
 import { StockActionError } from "@/lib/stock/stock-actions";
 import { writeCountLineResults } from "@/lib/stock/stock-count-lines";
 import { computeCountTiming, PENDING_LOOKBACK_DAYS, type TimingMovement } from "@/lib/stock/stock-count-timing";

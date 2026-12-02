@@ -1,5 +1,5 @@
 import type { OrderSearchOrderItem } from "@/lib/mercadolibre/types";
-import { getItemSku } from "@/lib/mercadolibre/item-sku";
+import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import { normalizeProductSku } from "@/lib/pricing/product-pricing";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 

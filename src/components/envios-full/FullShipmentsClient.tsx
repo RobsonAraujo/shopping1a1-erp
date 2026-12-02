@@ -27,7 +27,7 @@ import {
   type FullShipmentRecord,
 } from "@/lib/envios-full/full-shipment";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
-import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
+import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import { TAX_REPORT_MONTH_NAMES } from "@/lib/tax-report/routes";
 
 type FullShipmentsClientProps = {

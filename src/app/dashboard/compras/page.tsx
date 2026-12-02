@@ -14,7 +14,7 @@ import {
   type KanbanBoardSettingsRow,
   type KanbanColumnRow,
 } from "@/lib/compras/kanban-columns-data";
-import { readSession } from "@/lib/mercadolibre/session";
+import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import { DEFAULT_KANBAN_APPEARANCE } from "@/lib/kanban/kanban-column-colors";

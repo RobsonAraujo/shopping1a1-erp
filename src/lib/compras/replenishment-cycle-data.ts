@@ -42,10 +42,10 @@ import {
 import {
   fetchUnitsSoldForItemsInWindowCached,
   readCachedUnitsSoldForItemsInWindow,
-} from "@/lib/mercadolibre/sales-window-cache";
+} from "@/lib/mercadolibre/orders/sales-window-cache";
 import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
-import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
-import { getItemSku, getSkuSupplier, isKitItem } from "@/lib/mercadolibre/item-sku";
+import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
+import { getItemSku, getSkuSupplier, isKitItem } from "@/lib/mercadolibre/listings/item-sku";
 import {
   loadInactiveProductMlItemIds,
   loadRegisteredProductMlItemIds,
@@ -54,8 +54,8 @@ import {
 import {
   upsertListingFromItem,
   upsertListingsFromItems,
-} from "@/lib/mercadolibre/listing-sync";
-import { mlAvailableStockUnits } from "@/lib/mercadolibre/ml-available-stock";
+} from "@/lib/mercadolibre/listings/listing-sync";
+import { mlAvailableStockUnits } from "@/lib/mercadolibre/fulfillment/ml-available-stock";
 import { automaticWarehouseQtyByListing, overlayAutomaticWarehouse } from "@/lib/stock/stock-bridge";
 import {
   KANBAN_POSITION_GAP,

@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { PROMOTION_SUMMARY_ENDPOINT } from "@/config/dashboard-summary";
 import { formatApiErrorMessage, readApiError } from "@/lib/api/api-client-error";
-import { sellerPromotionsUrl } from "@/lib/mercadolibre/seller-listing-url";
+import { sellerPromotionsUrl } from "@/lib/mercadolibre/links/seller-listing-url";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
 import type {
   PromotionSummaryPayload,

@@ -4,9 +4,9 @@
  */
 import { prisma } from "../src/lib/db/db";
 import { getMercadoLibreConfig } from "../src/lib/mercadolibre/config";
-import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
-import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
-import { billingPeriodKey } from "../src/lib/mercadolibre/billing-shared";
+import { resolveSellerAccessToken } from "../src/lib/mercadolibre/account/persist-seller-tokens";
+import { fromDbSellerId } from "../src/lib/mercadolibre/account/seller-id";
+import { billingPeriodKey } from "../src/lib/mercadolibre/billing/billing-shared";
 
 export type Json = Record<string, unknown>;
 

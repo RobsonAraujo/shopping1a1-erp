@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Mail, Scale, ScanSearch, Split, Workflow } from "lucide-react";
-import { getMarketingCtaState } from "@/lib/mercadolibre/session";
+import { getMarketingCtaState } from "@/lib/mercadolibre/account/session";
 import { siteUrl } from "@/lib/infra/site-url";
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/MarketingChrome";

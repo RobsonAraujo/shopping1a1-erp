@@ -17,7 +17,7 @@ import {
   type CurvaAStockInsight,
 } from "@/lib/insights/curva-a/curva-a-stock";
 import { stockReportUnitCostFromProduct } from "@/lib/inventory/inventory-stock-report";
-import { toDbSellerId } from "@/lib/mercadolibre/seller-id";
+import { toDbSellerId } from "@/lib/mercadolibre/account/seller-id";
 import { computeStockPosition } from "@/lib/stock/stock-position";
 
 export type CurvaAProductView = Omit<CurvaAProduct, "lookupIds"> &

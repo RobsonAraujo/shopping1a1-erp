@@ -21,8 +21,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { prisma } from "../src/lib/db/db";
 import { getMercadoLibreConfig } from "../src/lib/mercadolibre/config";
-import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
-import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
+import { resolveSellerAccessToken } from "../src/lib/mercadolibre/account/persist-seller-tokens";
+import { fromDbSellerId } from "../src/lib/mercadolibre/account/seller-id";
 import { asRecord, fullBillingLines, getJson, type InboundLine, type Json } from "./probe-ml-shared";
 
 async function main() {

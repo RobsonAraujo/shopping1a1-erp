@@ -18,8 +18,8 @@ import {
   fetchItemsByIdsBatched,
   fetchDailyUnitsSoldByItemInDateRange,
 } from "@/lib/mercadolibre/api";
-import { getItemSku, isKitItem } from "@/lib/mercadolibre/item-sku";
-import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
+import { getItemSku, isKitItem } from "@/lib/mercadolibre/listings/item-sku";
+import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
 import { loadStockReportProductsByMlItemId } from "@/lib/products/product-data";
 import { loadSupplierNamesByMlItemId } from "@/lib/products/product-resolver";
 import { loadListingGroups } from "@/lib/products/listing-groups";

@@ -51,7 +51,7 @@ import { useBeforeUnloadGuard } from "@/hooks/use-before-unload-guard";
 import { lastDaysYmdRange, todayYmdLocal } from "@/lib/date-range";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
 import { filterByItemListSearch } from "@/lib/item-list-search";
-import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
+import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import {
   TAX_REPORT_MONTH_NAMES,
   taxReportSkuPath,

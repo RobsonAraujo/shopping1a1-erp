@@ -1,5 +1,5 @@
 import { roundMoney } from "@/lib/pricing/financial-margin";
-import { isCurrentCalendarMonth } from "@/lib/mercadolibre/revenue-periods";
+import { isCurrentCalendarMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import { getZonedParts } from "@/lib/report-timezone";
 import { reportsConfig } from "@/config/reports";
 

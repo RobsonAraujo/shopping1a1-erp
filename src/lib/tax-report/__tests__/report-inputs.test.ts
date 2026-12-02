@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { ItemAdMetrics } from "@/lib/mercadolibre/product-ads-metrics";
+import type { ItemAdMetrics } from "@/lib/mercadolibre/costs/product-ads-metrics";
 import { impostoOperacionalTotalRelatorio } from "@/lib/tax-report/imposto-operacional";
 import { calcularRelatorioFromTransacoes } from "@/lib/tax-report/service/compute-report";
 import {

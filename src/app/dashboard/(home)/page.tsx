@@ -7,9 +7,9 @@ import { HomeDashboardHeader } from "@/components/home/dashboard/HomeDashboardHe
 import { HomeDashboardProvider } from "@/components/home/dashboard/HomeDashboardProvider";
 import { HomeWidgetGrid } from "@/components/home/dashboard/HomeWidgetGrid";
 import { fetchMe } from "@/lib/mercadolibre/api";
-import { readSession } from "@/lib/mercadolibre/session";
+import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
-import { buildSellerReputationBadge } from "@/lib/mercadolibre/seller-reputation";
+import { buildSellerReputationBadge } from "@/lib/mercadolibre/account/seller-reputation";
 import { DashboardSalesCard } from "@/components/home/DashboardSalesCard";
 import { buildDashboardSalesSnapshot } from "@/lib/home/sales-card-data";
 import { loadHomeCoreSnapshot } from "@/lib/home/dashboard/home-core-snapshot";

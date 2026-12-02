@@ -1,6 +1,6 @@
 import type { StockLot, StockMovementType } from "@/generated/prisma";
 import { prisma } from "@/lib/db/db";
-import { levelingScope } from "@/lib/dre/dre-product-cost-leveling-shared";
+import { levelingScope } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
 import { normalizeProductSku } from "@/lib/pricing/product-pricing";
 import { zonedYmd } from "@/lib/report-timezone";
 import { reportsConfig } from "@/config/reports";

@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { getValidAccessToken, readSession } from "@/lib/mercadolibre/session";
+import { getValidAccessToken, readSession } from "@/lib/mercadolibre/account/session";
 import { prisma } from "@/lib/db/db";
 import type { Organization } from "@/generated/prisma";
 

@@ -15,7 +15,7 @@ import {
   loadProductTaxRolling30d,
 } from "@/lib/products/product-tax-from-report";
 import { fetchItemById } from "@/lib/mercadolibre/api";
-import { getItemSku } from "@/lib/mercadolibre/item-sku";
+import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";

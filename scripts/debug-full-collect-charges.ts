@@ -7,10 +7,10 @@
  */
 import "dotenv/config";
 import { prisma } from "../src/lib/db/db";
-import { fetchFullCollectChargesForPeriod } from "../src/lib/mercadolibre/billing-full-collect";
-import { billingPeriodKey } from "../src/lib/mercadolibre/billing-shared";
-import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
-import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
+import { fetchFullCollectChargesForPeriod } from "../src/lib/mercadolibre/billing/billing-full-collect";
+import { billingPeriodKey } from "../src/lib/mercadolibre/billing/billing-shared";
+import { resolveSellerAccessToken } from "../src/lib/mercadolibre/account/persist-seller-tokens";
+import { fromDbSellerId } from "../src/lib/mercadolibre/account/seller-id";
 
 async function resolveMlUserId(explicit?: string): Promise<number> {
   if (explicit) {

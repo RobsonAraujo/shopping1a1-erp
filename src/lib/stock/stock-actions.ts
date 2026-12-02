@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/db/db";
 import type { StockLot } from "@/generated/prisma";
 import { completePurchaseCyclesOnStockEntry } from "@/lib/compras/replenishment-cycle-data";
-import { toDbSellerId } from "@/lib/mercadolibre/seller-id";
+import { toDbSellerId } from "@/lib/mercadolibre/account/seller-id";
 import { insertMovements, LEDGER_TX_OPTIONS, lockOrganizationLedger } from "@/lib/stock/stock-ledger";
 import { planStockExit, type ExitLine, type ExitReason } from "@/lib/stock/stock-exit";
 

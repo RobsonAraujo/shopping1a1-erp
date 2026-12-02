@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { TrendingUp } from "lucide-react";
 import { UserFeedback } from "@/components/ui/user-feedback";
-import { readSession } from "@/lib/mercadolibre/session";
+import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import { loadRevenuePotentialData } from "@/lib/insights/revenue-potential";

@@ -1,5 +1,5 @@
 import { loadDreYearView } from "@/lib/dre/dre-year-data";
-import { formatDreMonthLabel } from "@/lib/mercadolibre/revenue-periods";
+import { formatDreMonthLabel } from "@/lib/mercadolibre/orders/revenue-periods";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import {
   type HomeFinanceSlice,

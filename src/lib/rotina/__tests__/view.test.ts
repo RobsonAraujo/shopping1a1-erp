@@ -10,7 +10,7 @@ import {
   groupActiveByRule,
   summarizeActions,
 } from "@/lib/rotina/view-summary";
-import type { PromotionWindow } from "@/lib/mercadolibre/promotion-coverage";
+import type { PromotionWindow } from "@/lib/mercadolibre/prices/promotion-coverage";
 import {
   NOW,
   TZ,

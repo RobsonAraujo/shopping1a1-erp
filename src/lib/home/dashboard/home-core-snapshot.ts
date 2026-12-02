@@ -4,7 +4,7 @@ import { loadCatalogLosingAlerts } from "@/lib/home/catalog-losing-data";
 import { loadOperationsSummaryFromDb } from "@/lib/compras/replenishment-cycle-data";
 import { getOnboardingChecklistState } from "@/lib/onboarding/onboarding-checklist";
 import { logServerError } from "@/lib/infra/server-public-error";
-import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
+import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import {
   emptyHomeCoreSnapshot,
   type HomeCatalogHealth,

@@ -1,6 +1,6 @@
 import type { FullShipmentSource } from "@/generated/prisma/client";
 import { reportsConfig } from "@/config/reports";
-import { getCalendarMonthRange } from "@/lib/mercadolibre/revenue-periods";
+import { getCalendarMonthRange } from "@/lib/mercadolibre/orders/revenue-periods";
 import { getZonedParts } from "@/lib/report-timezone";
 
 export type FullShipmentPeriodView = {

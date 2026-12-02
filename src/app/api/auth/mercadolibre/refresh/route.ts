@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   clearSessionCookies,
   getValidAccessToken,
-} from "@/lib/mercadolibre/session";
+} from "@/lib/mercadolibre/account/session";
 
 function safeNextPath(request: NextRequest): string {
   const next = request.nextUrl.searchParams.get("next");

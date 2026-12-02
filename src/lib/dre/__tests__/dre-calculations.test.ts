@@ -31,7 +31,7 @@ import {
   type DreProductCostBreakdownItem,
   type DreTaxBreakdownItem,
 } from "../dre-calculations";
-import { mapBillingSummaryToDreLines } from "../../mercadolibre/billing-summary";
+import { mapBillingSummaryToDreLines } from "@/lib/mercadolibre/billing/billing-summary";
 
 const BASE_LINES = {
   revenueMl: 0,

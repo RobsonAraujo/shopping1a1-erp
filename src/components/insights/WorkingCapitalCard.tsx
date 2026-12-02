@@ -6,7 +6,7 @@ import { RotateCcw } from "lucide-react";
 import { FormInput } from "@/components/ui/form-input";
 import { cn } from "@/lib/utils";
 import { usePersistedJson } from "@/hooks/use-persisted-json";
-import { getSkuSupplier } from "@/lib/mercadolibre/item-sku";
+import { getSkuSupplier } from "@/lib/mercadolibre/listings/item-sku";
 import {
   ItemListSearch,
   itemListSearchEmptyMessage,

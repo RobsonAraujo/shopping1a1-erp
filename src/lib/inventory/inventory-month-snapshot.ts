@@ -8,11 +8,11 @@ import {
 import {
   collectInventoryIdsFromItem,
   isFulfillmentListing,
-} from "@/lib/mercadolibre/fulfillment-stock";
-import { resolveSellerAccessToken } from "@/lib/mercadolibre/persist-seller-tokens";
-import { fromDbSellerId } from "@/lib/mercadolibre/seller-id";
-import { isKitItem, getItemSku } from "@/lib/mercadolibre/item-sku";
-import { mlAvailableStockUnits } from "@/lib/mercadolibre/ml-available-stock";
+} from "@/lib/mercadolibre/fulfillment/fulfillment-stock";
+import { resolveSellerAccessToken } from "@/lib/mercadolibre/account/persist-seller-tokens";
+import { fromDbSellerId } from "@/lib/mercadolibre/account/seller-id";
+import { isKitItem, getItemSku } from "@/lib/mercadolibre/listings/item-sku";
+import { mlAvailableStockUnits } from "@/lib/mercadolibre/fulfillment/ml-available-stock";
 import { automaticWarehouseQtyByListing, isStockAutomatic } from "@/lib/stock/stock-bridge";
 import { StockSyncBusyError, runStockSyncForSeller } from "@/lib/stock/stock-sync";
 import { loadStockReportProductsByMlItemId } from "@/lib/products/product-data";

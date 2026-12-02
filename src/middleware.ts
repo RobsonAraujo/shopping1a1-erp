@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Duplica só o essencial de `@/lib/mercadolibre/session` (nomes de cookie +
+ * Duplica só o essencial de `@/lib/mercadolibre/account/session` (nomes de cookie +
  * regra de `needsRefresh`) em vez de importar o módulo — `session.ts` puxa
  * `db.ts` (Prisma) e `app-secret-crypto.ts` (`node:crypto`) via
  * `getValidAccessToken`, nenhum dos dois compatível com o Edge Runtime onde

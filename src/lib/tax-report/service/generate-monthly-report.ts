@@ -8,15 +8,15 @@ import {
   getProductAdsDateRangeForMonth,
   isProductAdsMetricsRangeAvailable,
   type ItemAdMetrics,
-} from "@/lib/mercadolibre/product-ads-metrics";
-import { getCalendarMonthRange } from "@/lib/mercadolibre/revenue-periods";
+} from "@/lib/mercadolibre/costs/product-ads-metrics";
+import { getCalendarMonthRange } from "@/lib/mercadolibre/orders/revenue-periods";
 import {
   difalCollectionKey,
   getTaxReportBillingConcurrency,
 } from "@/lib/tax-report/config";
 import { buildTransacoesFromOrder } from "@/lib/tax-report/enrichment/build-transacao-venda";
 import { loadCustoBySkuMap } from "@/lib/tax-report/enrichment/obter-custo-por-sku";
-import { loadLevelingRecordsOverlappingMonth } from "@/lib/dre/dre-product-cost-leveling";
+import { loadLevelingRecordsOverlappingMonth } from "@/lib/dre/cost-leveling/dre-product-cost-leveling";
 import { loadIcmsIncentiveIndex } from "@/lib/tax-incentives/icms-incentive-data";
 import {
   buildReportInputsFromTransactions,
@@ -34,7 +34,7 @@ import {
   itemIdFromOrderLine,
   skuFromOrderLineWithFallback,
 } from "@/lib/tax-report/ml/sku-from-order-line";
-import { getItemSku } from "@/lib/mercadolibre/item-sku";
+import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import { resolveEffectiveSkuByItemId } from "@/lib/products/product-resolver";
 import { repairTaxReportPayload } from "@/lib/tax-report/repair-snapshot-apuracao";
 import { stripTransacoesForResponse } from "@/lib/tax-report/strip-transacoes-for-response";

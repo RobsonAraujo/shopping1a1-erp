@@ -1,11 +1,11 @@
 import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
-import { buildAuthorizationUrl } from "@/lib/mercadolibre/oauth";
+import { buildAuthorizationUrl } from "@/lib/mercadolibre/account/oauth";
 import {
   logServerError,
   oauthRedirectErrorParam,
 } from "@/lib/infra/server-public-error";
-import { setOAuthStateCookie } from "@/lib/mercadolibre/session";
+import { setOAuthStateCookie } from "@/lib/mercadolibre/account/session";
 
 export async function GET(request: Request) {
   try {

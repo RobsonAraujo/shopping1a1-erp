@@ -1,4 +1,4 @@
-import { buyerFacingItemPermalink } from "@/lib/mercadolibre/item-permalink";
+import { buyerFacingItemPermalink } from "@/lib/mercadolibre/links/item-permalink";
 
 /**
  * Lista da Calculadora (Financeiro): todos os anúncios da loja numa linha

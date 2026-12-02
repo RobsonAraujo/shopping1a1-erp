@@ -3,8 +3,8 @@ import { marginExclusionReason } from "@/lib/lucratividade/margin-summary";
 import {
   fetchListingSaleFee,
   siteIdFromItemId,
-} from "@/lib/mercadolibre/listing-fees";
-import { fetchSellerShippingCost } from "@/lib/mercadolibre/seller-shipping-cost";
+} from "@/lib/mercadolibre/costs/listing-fees";
+import { fetchSellerShippingCost } from "@/lib/mercadolibre/costs/seller-shipping-cost";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import {
   roundMoney,

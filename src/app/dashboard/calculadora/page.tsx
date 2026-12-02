@@ -6,7 +6,7 @@ import { CalculatorPageHeader } from "@/components/calculadora/CalculatorPageHea
 import { CalculatorSkeleton } from "@/components/calculadora/CalculatorSkeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
-import { readSession } from "@/lib/mercadolibre/session";
+import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { normalizeListingParam } from "@/lib/calculadora/calculator-listings";
 import { loadCalculatorListings } from "@/lib/calculadora/calculator-listings-data";

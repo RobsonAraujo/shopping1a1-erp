@@ -6,10 +6,10 @@ import {
   formatFinancialMoney,
   formatFinancialPercent,
 } from "@/lib/pricing/financial-margin";
-import { dreMonthShortLabel } from "@/lib/dre/dre-table-rows";
+import { dreMonthShortLabel } from "@/lib/dre/table/dre-table-rows";
 import type { DreMonthView, DreYearView } from "@/lib/dre/dre-year-data";
 import { Sparkline, type SparklineTone } from "@/components/shared/Sparkline";
-import { reconciliationStatusLabel } from "@/components/dre/DreYearTableShared";
+import { reconciliationStatusLabel } from "@/components/dre/year-table/DreYearTableShared";
 import { cn } from "@/lib/utils";
 
 function trendPercent(

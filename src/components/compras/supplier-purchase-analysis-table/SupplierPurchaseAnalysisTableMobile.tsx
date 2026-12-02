@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, ImageOff, LineChart } from "lucide-react";
-import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
-import { formatSellerListingStartedLabel } from "@/lib/mercadolibre/listing-dates";
+import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
+import { formatSellerListingStartedLabel } from "@/lib/mercadolibre/listings/listing-dates";
 import {
   ListingStatusBadge,
   listingRowMutedClass,

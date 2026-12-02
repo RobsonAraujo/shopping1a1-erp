@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { clearSessionCookies } from "@/lib/mercadolibre/session";
+import { clearSessionCookies } from "@/lib/mercadolibre/account/session";
 
 export async function POST(request: Request) {
   const res = NextResponse.redirect(new URL("/", request.url));

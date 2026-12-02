@@ -17,8 +17,8 @@ import {
   fetchItemPriceToWin,
   fetchItemsByIdsBatched,
 } from "@/lib/mercadolibre/api";
-import { upsertListingFromItem } from "@/lib/mercadolibre/listing-sync";
-import { fromDbSellerId } from "@/lib/mercadolibre/seller-id";
+import { upsertListingFromItem } from "@/lib/mercadolibre/listings/listing-sync";
+import { fromDbSellerId } from "@/lib/mercadolibre/account/seller-id";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import { logServerError } from "@/lib/infra/server-public-error";
 import { Prisma, type CatalogCompetitionSource } from "@/generated/prisma/client";

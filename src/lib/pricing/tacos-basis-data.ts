@@ -1,6 +1,6 @@
 import { loadAdsMetricsByItem } from "@/lib/lucratividade/financial-evaluation-data";
-import { siteIdFromItemId } from "@/lib/mercadolibre/listing-fees";
-import { getProductAdsDateRange } from "@/lib/mercadolibre/product-ads-metrics";
+import { siteIdFromItemId } from "@/lib/mercadolibre/costs/listing-fees";
+import { getProductAdsDateRange } from "@/lib/mercadolibre/costs/product-ads-metrics";
 import {
   TACOS_BASIS_DAYS,
   adsFromLoad,

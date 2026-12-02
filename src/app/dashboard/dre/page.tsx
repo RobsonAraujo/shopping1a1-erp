@@ -5,8 +5,8 @@ import { DreClient } from "@/components/dre/DreClient";
 import { DreSkeleton } from "@/components/dre/DreSkeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { loadDreYearView } from "@/lib/dre/dre-year-data";
-import { loadDreDisplaySettings } from "@/lib/dre/dre-display-settings-data";
-import { getZonedYearMonth } from "@/lib/mercadolibre/revenue-periods";
+import { loadDreDisplaySettings } from "@/lib/dre/table/dre-display-settings-data";
+import { getZonedYearMonth } from "@/lib/mercadolibre/orders/revenue-periods";
 import { getOrganizationContext } from "@/lib/organizations/context";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 

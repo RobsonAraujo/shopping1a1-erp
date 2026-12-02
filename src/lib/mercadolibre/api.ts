@@ -10,7 +10,7 @@ import { mapWithConcurrency } from "./concurrency";
 import {
   forEachOrdersSearchPage,
   type ForEachOrdersSearchPageOptions,
-} from "./orders-search";
+} from "@/lib/mercadolibre/orders/orders-search";
 import {
   aggregateFulfillmentSnapshots,
   collectInventoryIdsFromItem,
@@ -19,12 +19,12 @@ import {
   parseFulfillmentStockResponse,
   type FulfillmentStockSnapshot,
   type ItemFulfillmentStock,
-} from "./fulfillment-stock";
+} from "@/lib/mercadolibre/fulfillment/fulfillment-stock";
 import {
   getCalendarMonthLabels,
   getCalendarMonthRanges,
   type CalendarMonthLabels,
-} from "./revenue-periods";
+} from "@/lib/mercadolibre/orders/revenue-periods";
 import type {
   CatalogProductItem,
   CatalogProductItemsResponse,

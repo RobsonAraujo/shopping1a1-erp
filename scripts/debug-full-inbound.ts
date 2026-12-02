@@ -11,12 +11,12 @@ import { fetchSellerFulfillmentInventoryIds } from "../src/lib/mercadolibre/api"
 import {
   fetchFullInboundShipmentsForPeriod,
   groupFullDetailsIntoInboundShipments,
-} from "../src/lib/mercadolibre/billing-full-collect";
-import { billingPeriodKey } from "../src/lib/mercadolibre/billing-shared";
+} from "../src/lib/mercadolibre/billing/billing-full-collect";
+import { billingPeriodKey } from "../src/lib/mercadolibre/billing/billing-shared";
 import { getMercadoLibreConfig } from "../src/lib/mercadolibre/config";
-import { fetchInboundReceptionsForActivityMonth } from "../src/lib/mercadolibre/fulfillment-inbound-operations";
-import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
-import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
+import { fetchInboundReceptionsForActivityMonth } from "../src/lib/mercadolibre/fulfillment/fulfillment-inbound-operations";
+import { resolveSellerAccessToken } from "../src/lib/mercadolibre/account/persist-seller-tokens";
+import { fromDbSellerId } from "../src/lib/mercadolibre/account/seller-id";
 
 const EXPECTED_JUNE_2026 = [
   "69719031",

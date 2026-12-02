@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isProductAdsMetricsRangeAvailable } from "@/lib/mercadolibre/product-ads-metrics";
+import { isProductAdsMetricsRangeAvailable } from "@/lib/mercadolibre/costs/product-ads-metrics";
 import {
   formatYmdRangeShort,
   resolvePeriodPreset,

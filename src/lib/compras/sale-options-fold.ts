@@ -1,5 +1,5 @@
-import { isFulfillmentListing } from "@/lib/mercadolibre/fulfillment-stock";
-import { mlAvailableStockUnits } from "@/lib/mercadolibre/ml-available-stock";
+import { isFulfillmentListing } from "@/lib/mercadolibre/fulfillment/fulfillment-stock";
+import { mlAvailableStockUnits } from "@/lib/mercadolibre/fulfillment/ml-available-stock";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import type { ListingGroups, ListingOption } from "@/lib/products/listing-groups";
 

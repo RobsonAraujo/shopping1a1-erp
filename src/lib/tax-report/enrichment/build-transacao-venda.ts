@@ -14,7 +14,7 @@ import {
 import { roundMoney } from "@/lib/pricing/financial-margin";
 import type { CustoLookup } from "@/lib/tax-report/enrichment/obter-custo-por-sku";
 import { resolveCustoDaVenda } from "@/lib/tax-report/enrichment/aplicar-nivelamento";
-import type { DreProductCostLevelingRecord } from "@/lib/dre/dre-product-cost-leveling-shared";
+import type { DreProductCostLevelingRecord } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
 import { orderDateYmdFromOrder } from "@/lib/mercadolibre/api";
 import { resolveIcmsIncentive } from "@/lib/tax-incentives/resolve";
 import type { IcmsIncentiveIndex } from "@/lib/tax-incentives/types";

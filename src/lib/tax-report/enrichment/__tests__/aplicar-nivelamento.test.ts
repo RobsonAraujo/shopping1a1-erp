@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { DreProductCostLevelingRecord } from "@/lib/dre/dre-product-cost-leveling-shared";
+import type { DreProductCostLevelingRecord } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
 import { resolveCustoDaVenda } from "@/lib/tax-report/enrichment/aplicar-nivelamento";
 import type { CustoProduto } from "@/lib/tax-report/enrichment/custo-produto";
 

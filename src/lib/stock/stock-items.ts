@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db/db";
-import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
-import { getItemSku, isKitItem } from "@/lib/mercadolibre/item-sku";
-import { itemUserProductId, upsertListingsFromItems } from "@/lib/mercadolibre/listing-sync";
+import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
+import { getItemSku, isKitItem } from "@/lib/mercadolibre/listings/item-sku";
+import { itemUserProductId, upsertListingsFromItems } from "@/lib/mercadolibre/listings/listing-sync";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import { pickPrincipal } from "@/lib/products/listing-groups";
 import type { ListingStockTarget } from "@/lib/stock/stock-order-effects";

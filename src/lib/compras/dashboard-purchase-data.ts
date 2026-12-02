@@ -4,11 +4,11 @@ import {
   fetchOperationalListingIds,
   fetchItemsByIdsBatched,
 } from "@/lib/mercadolibre/api";
-import { fetchUnitsSoldForItemsInWindowCached } from "@/lib/mercadolibre/sales-window-cache";
-import { formatCategoryPath } from "@/lib/mercadolibre/category-labels";
-import { mlAvailableStockUnits } from "@/lib/mercadolibre/ml-available-stock";
+import { fetchUnitsSoldForItemsInWindowCached } from "@/lib/mercadolibre/orders/sales-window-cache";
+import { formatCategoryPath } from "@/lib/mercadolibre/listings/category-labels";
+import { mlAvailableStockUnits } from "@/lib/mercadolibre/fulfillment/ml-available-stock";
 import { automaticWarehouseQtyByListing, overlayAutomaticWarehouse } from "@/lib/stock/stock-bridge";
-import { getItemSku, getSkuSupplier, isKitItem } from "@/lib/mercadolibre/item-sku";
+import { getItemSku, getSkuSupplier, isKitItem } from "@/lib/mercadolibre/listings/item-sku";
 import { loadSupplierNamesByMlItemId } from "@/lib/products/product-resolver";
 import { loadListingGroups } from "@/lib/products/listing-groups";
 import { foldSaleOptions, foldSalesByKey, foldWarehouseByKey } from "@/lib/compras/sale-options-fold";

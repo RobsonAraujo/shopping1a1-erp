@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/db";
 import { fetchOperationalListings } from "@/lib/mercadolibre/api";
-import { isKitItem } from "@/lib/mercadolibre/item-sku";
-import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
+import { isKitItem } from "@/lib/mercadolibre/listings/item-sku";
+import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { loadListingGroups } from "@/lib/products/listing-groups";

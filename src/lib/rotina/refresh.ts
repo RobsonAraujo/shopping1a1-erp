@@ -18,14 +18,14 @@ import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
 import {
   fetchItemPromotions,
   pickEarliestActivePromotion,
-} from "@/lib/mercadolibre/item-promotions";
+} from "@/lib/mercadolibre/prices/item-promotions";
 import {
   toPromotionWindows,
   type PromotionWindow,
-} from "@/lib/mercadolibre/promotion-coverage";
-import { getItemSku } from "@/lib/mercadolibre/item-sku";
-import { siteIdFromItemId } from "@/lib/mercadolibre/listing-fees";
-import { fetchSalesWindowForItemsInWindowCached } from "@/lib/mercadolibre/sales-window-cache";
+} from "@/lib/mercadolibre/prices/promotion-coverage";
+import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
+import { siteIdFromItemId } from "@/lib/mercadolibre/costs/listing-fees";
+import { fetchSalesWindowForItemsInWindowCached } from "@/lib/mercadolibre/orders/sales-window-cache";
 import type { SalesWindowItemResult } from "@/lib/mercadolibre/api";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import { computeListingFloors, type ListingFloors } from "@/lib/rotina/floors";

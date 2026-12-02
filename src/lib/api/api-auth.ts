@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getValidAccessToken, readSession } from "@/lib/mercadolibre/session";
+import { getValidAccessToken, readSession } from "@/lib/mercadolibre/account/session";
 import { prisma } from "@/lib/db/db";
 import type { OrganizationStatus } from "@/generated/prisma";
 

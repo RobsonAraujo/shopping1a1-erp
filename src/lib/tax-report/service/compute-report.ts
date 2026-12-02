@@ -24,7 +24,7 @@ import {
   calcularPisCofins,
 } from "@/lib/tax-report/calculators/pis-cofins";
 import type { CbsIbsVigenciaRow } from "@/lib/tax-report/calculators/cbs-ibs";
-import type { ItemAdMetrics } from "@/lib/mercadolibre/product-ads-metrics";
+import type { ItemAdMetrics } from "@/lib/mercadolibre/costs/product-ads-metrics";
 import type {
   DetalhamentoTributario,
   IcmsRateRow,

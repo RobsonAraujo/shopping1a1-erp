@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/db";
 import type { StockMovementType, StockReviewKind } from "@/generated/prisma";
-import { getSkuSupplier } from "@/lib/mercadolibre/item-sku";
+import { getSkuSupplier } from "@/lib/mercadolibre/listings/item-sku";
 import { computeEffectivePricingCost } from "@/lib/pricing/product-pricing";
 import { stockChannelLabel } from "@/lib/stock/stock-channel";
 import { loadUndoneFullInbounds } from "@/lib/stock/stock-full-inbound";

@@ -21,8 +21,8 @@ import { loadFinancialEvaluationRowsForItems } from "@/lib/lucratividade/financi
 import { marginExclusionReason } from "@/lib/lucratividade/margin-summary";
 import { buildRowIssues, type RowIssue } from "@/lib/lucratividade/row-issues";
 import { fetchItemsByIdsBatched, fetchOrdersInDateRange } from "@/lib/mercadolibre/api";
-import { isFulfillmentListing } from "@/lib/mercadolibre/fulfillment-stock";
-import { mlAvailableStockUnits } from "@/lib/mercadolibre/ml-available-stock";
+import { isFulfillmentListing } from "@/lib/mercadolibre/fulfillment/fulfillment-stock";
+import { mlAvailableStockUnits } from "@/lib/mercadolibre/fulfillment/ml-available-stock";
 import type { ItemBody, OrderSearchOrder } from "@/lib/mercadolibre/types";
 import { loadListingGroups, type ListingOption } from "@/lib/products/listing-groups";
 import { ensureCompanySettings } from "@/lib/products/product-data";

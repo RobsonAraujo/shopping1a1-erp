@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db/db";
 import {
   defaultShippedAtForBillingPeriod,
   fetchFullInboundShipmentsForPeriod,
-} from "@/lib/mercadolibre/billing-full-collect";
+} from "@/lib/mercadolibre/billing/billing-full-collect";
 import { activityMonthBounds } from "@/lib/envios-full/full-shipment-period";
 import {
   type FullShipmentRecord,
@@ -206,7 +206,7 @@ export async function importFullCollectChargesFromBilling(
   year: number,
   month: number,
   options?: {
-    fullDetailsCache?: import("@/lib/mercadolibre/billing-full-collect").FullBillingDetailsCache;
+    fullDetailsCache?: import("@/lib/mercadolibre/billing/billing-full-collect").FullBillingDetailsCache;
   },
 ): Promise<ImportFullShipmentsResult> {
   const { shipments, probe } = await fetchFullInboundShipmentsForPeriod(

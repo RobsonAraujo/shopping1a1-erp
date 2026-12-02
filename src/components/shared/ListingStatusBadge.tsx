@@ -1,4 +1,4 @@
-import { getListingStatusDisplay } from "@/lib/mercadolibre/listing-status";
+import { getListingStatusDisplay } from "@/lib/mercadolibre/listings/listing-status";
 import { Badge } from "@/components/ui/badge";
 
 type ListingStatusBadgeProps = {

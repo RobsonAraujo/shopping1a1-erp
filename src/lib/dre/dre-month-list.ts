@@ -1,4 +1,4 @@
-import { formatDreMonthLabel } from "@/lib/mercadolibre/revenue-periods";
+import { formatDreMonthLabel } from "@/lib/mercadolibre/orders/revenue-periods";
 
 /**
  * Rótulo de uma **lista de meses** do DRE, em pt-BR.

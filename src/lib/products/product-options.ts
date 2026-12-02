@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/db";
-import { getItemSku } from "@/lib/mercadolibre/item-sku";
+import { getItemSku } from "@/lib/mercadolibre/listings/item-sku";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import { listingTypeLabelFromId } from "@/lib/pricing/financial-margin";
 import {

@@ -6,8 +6,8 @@ import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
 import {
   collectInventoryIdsFromItem,
   isFulfillmentListing,
-} from "@/lib/mercadolibre/fulfillment-stock";
-import { itemUserProductId } from "@/lib/mercadolibre/listing-sync";
+} from "@/lib/mercadolibre/fulfillment/fulfillment-stock";
+import { itemUserProductId } from "@/lib/mercadolibre/listings/listing-sync";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import {
   combineStockItemReads,

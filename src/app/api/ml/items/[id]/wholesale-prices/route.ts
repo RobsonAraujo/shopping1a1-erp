@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { fetchItemById } from "@/lib/mercadolibre/api";
-import { buildNetWholesalePricesPayload } from "@/lib/mercadolibre/build-net-wholesale-prices-payload";
+import { buildNetWholesalePricesPayload } from "@/lib/mercadolibre/prices/build-net-wholesale-prices-payload";
 import {
   eligibilityErrorMessage,
   fetchItemPrices,
@@ -9,8 +9,8 @@ import {
   resolveMlAnchorNetAmount,
   splitBusinessPrices,
   updateItemNetQuantityPrices,
-} from "@/lib/mercadolibre/item-quantity-prices";
-import { siteIdFromItemId } from "@/lib/mercadolibre/listing-fees";
+} from "@/lib/mercadolibre/prices/item-quantity-prices";
+import { siteIdFromItemId } from "@/lib/mercadolibre/costs/listing-fees";
 import type { ItemBody } from "@/lib/mercadolibre/types";
 import { ensureCompanySettings } from "@/lib/products/product-data";
 import { loadFinancialEvaluationRows } from "@/lib/lucratividade/financial-evaluation-data";

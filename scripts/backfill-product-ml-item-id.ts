@@ -50,9 +50,9 @@ import "dotenv/config";
 import { prisma } from "../src/lib/db/db";
 import { Prisma } from "../src/generated/prisma/client";
 import { fetchOperationalListings, fetchAllUserItemIds, fetchItemsByIdsBatched } from "../src/lib/mercadolibre/api";
-import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
-import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
-import { getItemSku } from "../src/lib/mercadolibre/item-sku";
+import { resolveSellerAccessToken } from "../src/lib/mercadolibre/account/persist-seller-tokens";
+import { fromDbSellerId } from "../src/lib/mercadolibre/account/seller-id";
+import { getItemSku } from "../src/lib/mercadolibre/listings/item-sku";
 import { normalizeProductSku } from "../src/lib/pricing/product-pricing";
 import type { ItemBody } from "../src/lib/mercadolibre/types";
 

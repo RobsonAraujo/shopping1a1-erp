@@ -25,7 +25,7 @@ import {
   noRecentSalesDayOptions,
 } from "@/lib/rotina/no-recent-sales";
 import { ROTINA_RULES } from "@/lib/rotina/rule-registry";
-import { sellerListingModifyUrl } from "@/lib/mercadolibre/seller-listing-url";
+import { sellerListingModifyUrl } from "@/lib/mercadolibre/links/seller-listing-url";
 import type { RotinaActionView } from "@/lib/rotina/view";
 import { cn } from "@/lib/utils";
 

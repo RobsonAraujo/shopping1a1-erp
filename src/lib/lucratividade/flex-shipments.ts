@@ -1,5 +1,5 @@
 import { mapWithConcurrency } from "@/lib/mercadolibre/concurrency";
-import { fetchShipmentLogisticType } from "@/lib/mercadolibre/shipment-logistic";
+import { fetchShipmentLogisticType } from "@/lib/mercadolibre/orders/shipment-logistic";
 import type {
   OrderSearchOrder,
   OrderSearchOrderItem,

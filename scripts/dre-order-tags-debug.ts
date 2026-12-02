@@ -21,9 +21,9 @@ import {
   fetchPaidOrdersByPeriod,
   returnedPaidOrderIdsFromOrders,
 } from "../src/lib/mercadolibre/api";
-import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
-import { getCalendarMonthRange } from "../src/lib/mercadolibre/revenue-periods";
-import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
+import { resolveSellerAccessToken } from "../src/lib/mercadolibre/account/persist-seller-tokens";
+import { getCalendarMonthRange } from "../src/lib/mercadolibre/orders/revenue-periods";
+import { fromDbSellerId } from "../src/lib/mercadolibre/account/seller-id";
 import type { OrderSearchOrder } from "../src/lib/mercadolibre/types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

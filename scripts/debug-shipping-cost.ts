@@ -5,10 +5,10 @@
 import "dotenv/config";
 import { prisma } from "../src/lib/db/db";
 import { getMercadoLibreConfig } from "../src/lib/mercadolibre/config";
-import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
-import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
-import { fetchItemSalePrice } from "../src/lib/mercadolibre/item-sale-price";
-import { fetchSellerShippingCost } from "../src/lib/mercadolibre/seller-shipping-cost";
+import { resolveSellerAccessToken } from "../src/lib/mercadolibre/account/persist-seller-tokens";
+import { fromDbSellerId } from "../src/lib/mercadolibre/account/seller-id";
+import { fetchItemSalePrice } from "../src/lib/mercadolibre/prices/item-sale-price";
+import { fetchSellerShippingCost } from "../src/lib/mercadolibre/costs/seller-shipping-cost";
 import type { ItemBody } from "../src/lib/mercadolibre/types";
 
 const itemId = process.argv[2] ?? "MLB5236253058";

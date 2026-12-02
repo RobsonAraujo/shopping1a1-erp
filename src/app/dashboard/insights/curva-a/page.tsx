@@ -11,7 +11,7 @@ import { CurvaAView } from "@/components/insights/curva-a/CurvaAView";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import { loadCurvaAPageData, type CurvaAPageData } from "@/lib/insights/curva-a/curva-a-data";
-import { readSession } from "@/lib/mercadolibre/session";
+import { readSession } from "@/lib/mercadolibre/account/session";
 import { getOrganizationContext } from "@/lib/organizations/context";
 
 export const metadata: Metadata = {

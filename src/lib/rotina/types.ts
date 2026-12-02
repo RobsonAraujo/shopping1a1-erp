@@ -4,7 +4,7 @@
  */
 
 import type { CatalogCompetitionSummary } from "@/lib/catalog-report/catalog-competitors";
-import type { PromotionWindow } from "@/lib/mercadolibre/promotion-coverage";
+import type { PromotionWindow } from "@/lib/mercadolibre/prices/promotion-coverage";
 
 export type RotinaFloorBand = { from: number; to: number };
 

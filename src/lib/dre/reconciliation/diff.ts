@@ -5,7 +5,7 @@ import {
   type DreEditableLineKey,
   type DreMonthSnapshotPayload,
 } from "@/lib/dre/dre-calculations";
-import { dreEditableLineLabel } from "@/lib/dre/dre-table-rows";
+import { dreEditableLineLabel } from "@/lib/dre/table/dre-table-rows";
 import type {
   DreReconciliationLineDiff,
   DreReconciliationLineMatch,

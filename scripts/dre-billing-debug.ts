@@ -13,15 +13,15 @@ import {
   aggregateMlBillingDetails,
   fetchAllMlBillingDetails,
   preferCompleteBillingAmount,
-} from "../src/lib/mercadolibre/billing-details";
-import { billingPeriodKey } from "../src/lib/mercadolibre/billing-shared";
+} from "../src/lib/mercadolibre/billing/billing-details";
+import { billingPeriodKey } from "../src/lib/mercadolibre/billing/billing-shared";
 import {
   extractBillingSummaryEntries,
   fetchBillingSummaryRawForDebug,
   mapBillingSummaryToDreLines,
-} from "../src/lib/mercadolibre/billing-summary";
-import { resolveSellerAccessToken } from "../src/lib/mercadolibre/persist-seller-tokens";
-import { fromDbSellerId } from "../src/lib/mercadolibre/seller-id";
+} from "../src/lib/mercadolibre/billing/billing-summary";
+import { resolveSellerAccessToken } from "../src/lib/mercadolibre/account/persist-seller-tokens";
+import { fromDbSellerId } from "../src/lib/mercadolibre/account/seller-id";
 import { getMercadoLibreConfig } from "../src/lib/mercadolibre/config";
 
 function money(value: number | null | undefined): string {

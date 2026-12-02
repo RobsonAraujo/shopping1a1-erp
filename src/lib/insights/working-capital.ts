@@ -6,7 +6,7 @@
  * "Custo de precificação" de "Meus produtos" (NF/compra+ST + IPI) — ver
  * `stockReportUnitCostFromProduct` em `src/lib/inventory-stock-report.ts`.
  */
-import { getSkuSupplier } from "@/lib/mercadolibre/item-sku";
+import { getSkuSupplier } from "@/lib/mercadolibre/listings/item-sku";
 import type { WorkingCapitalRow } from "@/lib/insights/types";
 
 export type WorkingCapitalInputRow = {

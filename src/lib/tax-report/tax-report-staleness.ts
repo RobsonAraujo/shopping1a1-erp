@@ -1,4 +1,4 @@
-import { getCivilMonthClose } from "@/lib/mercadolibre/revenue-periods";
+import { getCivilMonthClose } from "@/lib/mercadolibre/orders/revenue-periods";
 
 /**
  * - `partial`: o mês ainda não terminou — o relatório é parcial por natureza
