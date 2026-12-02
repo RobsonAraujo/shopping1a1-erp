@@ -11,6 +11,12 @@ Documentação de arquitetura e processos do projeto. O README na raiz cobre set
 | [Mapa de fontes de dados](architecture/erp-data-sources.md) | Onde cada dado vive, tipos canônicos, APIs existentes e telas |
 | [Home (dashboard configurável)](architecture/home-dashboard.md) | O que carrega num acesso, de onde vem o dado de cada widget, custo por carregamento, invariantes e o que fazer quando apertar |
 
+## Decisões
+
+| Documento | Conteúdo |
+|-----------|----------|
+| [0001: estrutura de pastas](decisions/0001-estrutura-de-pastas.md) | Módulo e assunto em `lib` e `components`, por que não `src/features`, alternativas descartadas |
+
 ## Operação
 
 | Documento | Conteúdo |
@@ -32,4 +38,4 @@ Módulos com README co-localizado (padrão do projeto):
 
 ## Processo
 
-O ERP é multi-tenant (`organizationId` obrigatório em toda tabela de negócio). Ao implementar ou alterar código que toca dados, APIs ou autenticação, seguir as convenções em [tenant-data-model.md](architecture/tenant-data-model.md) — não criar singletons, `organizationId` como primeiro parâmetro em funções novas, `requireOrganization()` em rotas novas. Regras gerais de agentes e contribuidores: [AGENTS.md](../AGENTS.md), com o detalhe por área em [`.claude/rules/`](../.claude/rules/) (UI e design system, segurança, banco).
+O ERP é multi-tenant (`organizationId` obrigatório em toda tabela de negócio). Ao implementar ou alterar código que toca dados, APIs ou autenticação, seguir as convenções em [tenant-data-model.md](architecture/tenant-data-model.md) — não criar singletons, `organizationId` como primeiro parâmetro em funções novas, `requireOrganization()` em rotas novas. Regras gerais de agentes e contribuidores: [AGENTS.md](../AGENTS.md), com o detalhe por área em [`.claude/rules/`](../.claude/rules/) (UI e design system, segurança, banco, estrutura de pastas).

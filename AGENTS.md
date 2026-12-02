@@ -15,7 +15,7 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 - As regras valem para **todo código novo ou alterado**.
 - **(dívida)**: o código atual ainda não segue a regra. Não copie o padrão antigo e não refatore sem pedido: aponte e siga a regra no código novo.
 - **(alvo)**: ainda não existe. Quando uma tarefa precisar disso, proponha a implementação antes de construir.
-- O detalhe por área fica em `.claude/rules/` e carrega quando você mexe nos arquivos daquela área: [`ui.md`](.claude/rules/ui.md) (design system), [`seguranca.md`](.claude/rules/seguranca.md) e [`banco.md`](.claude/rules/banco.md).
+- O detalhe por área fica em `.claude/rules/` e carrega quando você mexe nos arquivos daquela área: [`ui.md`](.claude/rules/ui.md) (design system), [`seguranca.md`](.claude/rules/seguranca.md), [`banco.md`](.claude/rules/banco.md) e [`estrutura.md`](.claude/rules/estrutura.md) (onde cada arquivo fica).
 
 ## Stack
 
@@ -65,6 +65,14 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 8. **Tamanho:** arquivo idealmente com menos de 300 linhas. **(dívida)** `DreYearTable.tsx` (2988), `ProductsClient.tsx` (1616), `InventoryHistoryReportEditor.tsx` (1454) e outros passam disso: não aumente esses arquivos, extraia a parte nova.
 9. **TypeScript:** sem `any` (use `unknown` + narrowing), sem `@ts-ignore`; `@ts-expect-error` só com comentário explicando.
 
+## Estrutura de pastas (detalhe em `.claude/rules/estrutura.md`)
+
+- `lib/<módulo>/<assunto>` (regra) e `components/<módulo>/<assunto>` (tela), com o **mesmo nome** de módulo e de assunto nos dois lados.
+- Caixa é **assunto de negócio** (`billing/`, `counts/`, `reconciliation/`), nunca tipo de arquivo (`modals/`, `utils/`). Tem pelo menos 2 arquivos.
+- Arquivo novo entra na caixa do assunto. Módulo com mais de uns 10 arquivos soltos, ou com dois assuntos claros, ganha caixas.
+- Na raiz do módulo fica só a entrada e o que várias caixas usam. `src/hooks` é só para hook genérico.
+- Sem `index.ts` que só reexporta: importe o arquivo direto.
+
 ## SaaS multi-tenant
 
 A Maipo é **multi-tenant** (migração concluída): toda tabela de negócio tem `organizationId` obrigatório, com um guard-rail em runtime (`src/lib/db/db-tenant-guard.ts`) que recusa queries em lote sem esse filtro. Modelo completo e convenções: [`docs/architecture/tenant-data-model.md`](docs/architecture/tenant-data-model.md).
@@ -105,7 +113,7 @@ A Maipo é **multi-tenant** (migração concluída): toda tabela de negócio tem
 
 ## Testes
 
-- Todo teste fica numa pasta `__tests__/` ao lado do código que testa (padrão atual: 228 de 230).
+- Todo teste fica numa pasta `__tests__/` ao lado do código que testa (dentro da mesma caixa).
 - Toda lógica de dinheiro, imposto, margem ou estoque tem teste.
 - Bug corrigido = um teste que o reproduz.
 - Rota sensível (auth, permissão, dinheiro) testa também o caso **negado**.
