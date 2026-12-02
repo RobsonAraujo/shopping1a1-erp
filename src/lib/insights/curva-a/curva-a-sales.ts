@@ -1,41 +1,21 @@
 import { curvaAConfig } from "@/config/curva-a";
+import { resolveClosedPeriods, type ClosedPeriods } from "@/lib/closed-periods";
 import {
   listingIdFromOrderLine,
   quantityFromOrderLine,
   revenueFromOrderLine,
 } from "@/lib/lucratividade/period-sales-aggregate";
 import type { OrderSearchOrder } from "@/lib/mercadolibre/types";
-import { atReportTime, zonedYmd } from "@/lib/report-timezone";
+import { zonedYmd } from "@/lib/report-timezone";
 import { skuFromOrderLine } from "@/lib/tax-report/ml/sku-from-order-line";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Os dois períodos da conta: o atual termina **ontem** e o anterior vem logo
- * antes, do mesmo tamanho. O dia de hoje fica de fora, então o resultado não
- * muda ao longo do dia e uma leitura diária basta.
- */
-export type CurvaAWindow = {
-  /** Intervalo dos pedidos a ler (os dois períodos). */
-  from: Date;
-  to: Date;
-  /** Primeiro dia do período anterior. */
-  previousStart: string;
-  periodStart: string;
-  periodEnd: string;
-};
+/** Os dois períodos da conta. Sem o dia de hoje, uma leitura por dia basta. */
+export type CurvaAWindow = ClosedPeriods;
 
 export function resolveCurvaAWindow(now: Date = new Date()): CurvaAWindow {
-  const { periodDays } = curvaAConfig;
-  const from = atReportTime(now, periodDays * 2, 0, 0);
-  const to = new Date(atReportTime(now, 0, 0, 0).getTime() - 1);
-  return {
-    from,
-    to,
-    previousStart: zonedYmd(from),
-    periodStart: zonedYmd(atReportTime(now, periodDays, 0, 0)),
-    periodEnd: zonedYmd(to),
-  };
+  return resolveClosedPeriods(curvaAConfig.periodDays, now);
 }
 
 /** Vendas de um anúncio nos dois períodos. */

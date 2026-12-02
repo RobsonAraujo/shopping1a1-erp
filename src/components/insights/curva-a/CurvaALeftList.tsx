@@ -1,8 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { curvaAConfig } from "@/config/curva-a";
+import { RevenueChange } from "@/components/shared/RevenueChange";
 import { formatMoneyWhole } from "@/lib/format-money";
 import type { CurvaALeftProduct } from "@/lib/insights/curva-a/curva-a-payload";
-import { ProductPhoto, ProductTitleLink, RevenueChange } from "@/components/insights/curva-a/product-parts";
+import { ProductPhoto, ProductTitleLink } from "@/components/insights/curva-a/product-parts";
 
 /** Estavam na curva A no período anterior e saíram. */
 export function CurvaALeftList({ products }: { products: CurvaALeftProduct[] }) {
@@ -30,7 +31,11 @@ export function CurvaALeftList({ products }: { products: CurvaALeftProduct[] }) 
                   {formatMoneyWhole(product.revenue)}
                 </p>
               </div>
-              <RevenueChange revenue={product.revenue} previousRevenue={product.previousRevenue} />
+              <RevenueChange
+                revenue={product.revenue}
+                previousRevenue={product.previousRevenue}
+                periodDays={curvaAConfig.periodDays}
+              />
             </li>
           ))}
         </ul>

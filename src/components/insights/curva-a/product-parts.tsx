@@ -1,16 +1,12 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp } from "lucide-react";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
 import { PlanningInfoTrigger } from "@/components/shared/PlanningInfoTrigger";
+import { StatusPill } from "@/components/shared/StatusPill";
 import { curvaAConfig } from "@/config/curva-a";
 import { formatMoneyWhole } from "@/lib/format-money";
-import { formatPercent } from "@/lib/format-percent";
 import type { CurvaAProductView } from "@/lib/insights/curva-a/curva-a-data";
-import { revenueChangePercent } from "@/lib/insights/curva-a/curva-a-rank";
 import type { CurvaANotice } from "@/lib/insights/curva-a/curva-a-stock";
 import { mlImageUrlForSize } from "@/lib/mercadolibre/item-image";
-import { STATUS_PILL_CLASS, valueToneClass, type StatusTone } from "@/lib/ui/tone";
 import { cn } from "@/lib/utils";
 
 /** Peças usadas tanto nos três primeiros quanto na lista da Curva A. */
@@ -64,48 +60,6 @@ export function ProductTitleLink({
   );
 }
 
-/** "↑ 32%" contra os 30 dias anteriores. */
-export function RevenueChange({
-  revenue,
-  previousRevenue,
-}: {
-  revenue: number;
-  previousRevenue: number;
-}) {
-  const change = revenueChangePercent(revenue, previousRevenue);
-  if (change === null) return null;
-  const Icon = change >= 0 ? ArrowUp : ArrowDown;
-  const direction = change >= 0 ? "Subiu" : "Caiu";
-  return (
-    <span
-      title={`Contra os ${curvaAConfig.periodDays} dias anteriores (${formatMoneyWhole(previousRevenue)})`}
-      className={cn(
-        "inline-flex items-center gap-0.5 text-sm font-medium tabular-nums",
-        valueToneClass(change),
-      )}
-    >
-      <Icon className="size-3.5" aria-hidden />
-      <span className="sr-only">{direction} </span>
-      {formatPercent(Math.abs(change), 0)}
-    </span>
-  );
-}
-
-function Flag({ tone, children }: { tone: StatusTone; children: ReactNode }) {
-  const toneClass = STATUS_PILL_CLASS[tone];
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-        toneClass.wrap,
-      )}
-    >
-      <span className={cn("size-1.5 shrink-0 rounded-full", toneClass.dot)} aria-hidden />
-      {children}
-    </span>
-  );
-}
-
 function runOutText(daysOfStock: number): string {
   if (daysOfStock === 0) return "Pode acabar hoje";
   if (daysOfStock === 1) return "Pode acabar amanhã";
@@ -117,26 +71,26 @@ export function ProductNotice({ notice }: { notice: CurvaANotice | null }) {
   switch (notice.kind) {
     case "out_of_stock":
       return (
-        <Flag tone="danger">
+        <StatusPill tone="danger">
           Sem estoque: cerca de {formatMoneyWhole(notice.lostPerDay)} por dia parados
-        </Flag>
+        </StatusPill>
       );
     case "low_stock":
       return (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="inline-flex items-center gap-0.5">
-            <Flag tone="warning">{runOutText(notice.daysOfStock)}</Flag>
+            <StatusPill tone="warning">{runOutText(notice.daysOfStock)}</StatusPill>
             <PlanningInfoTrigger
               content={`Pelo ritmo de venda dos últimos ${curvaAConfig.periodDays} dias.`}
               label="Como calculamos quando acaba"
               className="size-6"
             />
           </span>
-          <Flag tone="neutral">Repor leva {formatDays(notice.leadTimeDays)}</Flag>
+          <StatusPill tone="neutral">Repor leva {formatDays(notice.leadTimeDays)}</StatusPill>
         </div>
       );
     case "entered_curve":
-      return <Flag tone="ok">Entrou na curva A agora</Flag>;
+      return <StatusPill tone="ok">Entrou na curva A agora</StatusPill>;
   }
 }
 

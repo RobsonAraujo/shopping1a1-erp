@@ -1,3 +1,5 @@
+import { RevenueChange } from "@/components/shared/RevenueChange";
+import { curvaAConfig } from "@/config/curva-a";
 import { formatMoneyWhole } from "@/lib/format-money";
 import { formatPercent } from "@/lib/format-percent";
 import type { CurvaAProductView } from "@/lib/insights/curva-a/curva-a-data";
@@ -5,7 +7,6 @@ import {
   ProductNotice,
   ProductPhoto,
   ProductTitleLink,
-  RevenueChange,
   reserveText,
   stockText,
   unitsText,
@@ -69,7 +70,11 @@ export function CurvaARow({
         <Figure label="Faturou">
           <span className="flex flex-wrap items-center gap-x-1.5 lg:justify-end">
             {formatMoneyWhole(product.revenue)}
-            <RevenueChange revenue={product.revenue} previousRevenue={product.previousRevenue} />
+            <RevenueChange
+              revenue={product.revenue}
+              previousRevenue={product.previousRevenue}
+              periodDays={curvaAConfig.periodDays}
+            />
           </span>
         </Figure>
         <Figure label="Estoque dura">{stockText(product)}</Figure>

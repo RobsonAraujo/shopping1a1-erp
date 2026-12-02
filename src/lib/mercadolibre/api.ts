@@ -440,6 +440,8 @@ export async function fetchOrdersInDateRange(
     onPage?: (progress: { fetched: number; total: number | null }) => void;
     /** Interrompe a paginação (ex.: o client trocou de período). */
     signal?: AbortSignal;
+    /** Páginas lidas ao mesmo tempo. Padrão: uma por vez. */
+    concurrency?: number;
   } = {},
 ): Promise<OrderSearchOrder[]> {
   const orders: OrderSearchOrder[] = [];
@@ -456,6 +458,7 @@ export async function fetchOrdersInDateRange(
       orders.push(...batch);
     },
     signal: options.signal,
+    concurrency: options.concurrency,
     onProgress: options.onPage,
   });
   return orders;

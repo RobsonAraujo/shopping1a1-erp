@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { curvaAConfig } from "@/config/curva-a";
 import { curvaAPayloadSchema } from "../curva-a-payload";
-import { buildCurvaAPayload, cutCurveA, revenueChangePercent } from "../curva-a-rank";
+import { buildCurvaAPayload, cutCurveA } from "../curva-a-rank";
 import type { CurvaAListingSales } from "../curva-a-sales";
 
 const PERIOD = { periodStart: "2026-11-02", periodEnd: "2026-12-01" };
@@ -113,16 +113,5 @@ describe("buildCurvaAPayload", () => {
     assert.equal(payload.totalRevenue, 0);
     assert.deepEqual(payload.products, []);
     assert.ok(curvaAPayloadSchema.safeParse(payload).success);
-  });
-});
-
-describe("revenueChangePercent", () => {
-  it("compares with the previous period", () => {
-    assert.equal(revenueChangePercent(132, 100), 32);
-    assert.equal(revenueChangePercent(0, 100), -100);
-  });
-
-  it("has no answer without previous sales", () => {
-    assert.equal(revenueChangePercent(100, 0), null);
   });
 });

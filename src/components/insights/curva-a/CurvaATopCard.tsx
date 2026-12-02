@@ -1,6 +1,7 @@
 import { Sparkline } from "@/components/shared/Sparkline";
 import { Card } from "@/components/ui/card";
 import { curvaAConfig } from "@/config/curva-a";
+import { RevenueChange } from "@/components/shared/RevenueChange";
 import { formatMoneyWhole } from "@/lib/format-money";
 import { formatPercent } from "@/lib/format-percent";
 import type { CurvaAProductView } from "@/lib/insights/curva-a/curva-a-data";
@@ -8,7 +9,6 @@ import {
   ProductNotice,
   ProductPhoto,
   ProductTitleLink,
-  RevenueChange,
   reserveText,
   stockText,
   unitsText,
@@ -47,7 +47,11 @@ export function CurvaATopCard({
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-lg font-semibold tabular-nums text-[var(--foreground)]">
               {formatMoneyWhole(product.revenue)}
-              <RevenueChange revenue={product.revenue} previousRevenue={product.previousRevenue} />
+              <RevenueChange
+                revenue={product.revenue}
+                previousRevenue={product.previousRevenue}
+                periodDays={curvaAConfig.periodDays}
+              />
             </p>
             <p className="text-xs text-[var(--muted-foreground)]">{unitsText(product.units)}</p>
           </div>

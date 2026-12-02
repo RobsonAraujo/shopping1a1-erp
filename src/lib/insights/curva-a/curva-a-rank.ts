@@ -112,9 +112,3 @@ export function buildCurvaAPayload(
       })),
   };
 }
-
-/** Variação (%) contra o período anterior; `null` quando não havia venda para comparar. */
-export function revenueChangePercent(current: number, previous: number): number | null {
-  if (previous <= 0) return null;
-  return Math.round(((current - previous) / previous) * 100);
-}

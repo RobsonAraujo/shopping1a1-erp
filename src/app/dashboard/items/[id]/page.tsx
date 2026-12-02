@@ -1,131 +1,231 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { cache, Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { ItemCatalogCard } from "@/components/items/ItemCatalogCard";
+import { ItemFacts, ItemVariationsCard } from "@/components/items/ItemFacts";
+import { ItemHeader } from "@/components/items/ItemHeader";
+import { ItemMarginCard } from "@/components/items/ItemMarginCard";
+import { ItemOptions } from "@/components/items/ItemOptions";
+import { ItemPrice } from "@/components/items/ItemPrice";
+import { ItemSalesPanel } from "@/components/items/ItemSalesPanel";
+import { ItemCardSkeleton, ItemSalesSkeleton } from "@/components/items/ItemSkeletons";
+import { ItemStockCard } from "@/components/items/ItemStockCard";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { UserFeedback } from "@/components/ui/user-feedback";
+import { logServerError, publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import {
-  ItemDetailCatalogSection,
-  ItemDetailHeroMeta,
-  ItemDetailMarginSection,
-  ItemDetailOperationsSection,
-  ItemDetailStockSection,
-  ItemDetailVariationsSection,
-} from "@/components/items/ItemDetailSections";
-import { Card, CardContent } from "@/components/ui/card";
-import { loadItemDetailContext } from "@/lib/items/item-detail-data";
-import { fetchItemById } from "@/lib/mercadolibre/api";
-import { bestItemImageUrl } from "@/lib/mercadolibre/item-image";
-import { getItemSku } from "@/lib/mercadolibre/item-sku";
+  loadItemCatalog,
+  loadItemMargin,
+  loadItemProduct,
+  loadItemSales,
+  loadItemStock,
+} from "@/lib/items/item-detail-data";
+import { fetchCategoryById, fetchItemById } from "@/lib/mercadolibre/api";
 import { readSession } from "@/lib/mercadolibre/session";
+import type { ItemBody } from "@/lib/mercadolibre/types";
 import { getOrganizationContext } from "@/lib/organizations/context";
 
 type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+const FALLBACK_TITLE = "Detalhe do anúncio";
+
+/** O título da aba e a página leem o mesmo anúncio: uma chamada só por visita. */
+const getItem = cache(fetchItemById);
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const cookieStore = await cookies();
-  const { accessToken } = readSession(cookieStore);
-  if (!accessToken) return { title: "Detalhe do anúncio" };
+  const { accessToken } = readSession(await cookies());
+  if (!accessToken) return { title: FALLBACK_TITLE };
   try {
-    const item = await fetchItemById(accessToken, id);
-    const sku = item ? getItemSku(item) : null;
-    return { title: sku ?? item?.title ?? "Detalhe do anúncio" };
+    return { title: (await getItem(accessToken, id))?.title ?? FALLBACK_TITLE };
   } catch {
-    return { title: "Detalhe do anúncio" };
+    // A página mostra o erro; aqui só falta o título da aba.
+    return { title: FALLBACK_TITLE };
   }
+}
+
+type LoadResult<T> = { ok: true; data: T } | { ok: false };
+
+/** Uma falha fica no bloco dela: o resto da página continua de pé. */
+async function settle<T>(section: string, work: Promise<T>): Promise<LoadResult<T>> {
+  try {
+    return { ok: true, data: await work };
+  } catch (error) {
+    logServerError(`dashboard/items ${section}`, error);
+    return { ok: false };
+  }
+}
+
+async function Loaded<T>({
+  result,
+  failure,
+  children,
+}: {
+  result: Promise<LoadResult<T>>;
+  failure: ReactNode;
+  children: (data: T) => ReactNode;
+}) {
+  const loaded = await result;
+  return loaded.ok ? children(loaded.data) : failure;
+}
+
+function SectionFailure({ what }: { what: string }) {
+  return (
+    <UserFeedback tone="warning" title={`Não deu para carregar ${what}`}>
+      O Mercado Livre pode estar instável. Recarregue a página em instantes.
+    </UserFeedback>
+  );
 }
 
 export default async function ItemDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const cookieStore = await cookies();
-  const { accessToken: token, userId } = readSession(cookieStore);
-
-  if (!token || userId === undefined) {
-    return null;
-  }
+  const { accessToken, userId } = readSession(await cookies());
+  if (!accessToken || userId === undefined) return null;
 
   const orgContext = await getOrganizationContext();
-  if (orgContext.status !== "active") {
-    return null;
-  }
+  if (orgContext.status !== "active") return null;
 
-  let item;
+  let item: ItemBody | null;
   try {
-    item = await fetchItemById(token, id);
-  } catch {
-    notFound();
+    item = await getItem(accessToken, id);
+  } catch (error) {
+    return (
+      <UserFeedback title="Não foi possível abrir o anúncio">
+        {publicPageLoadMessage(
+          "dashboard/items",
+          error,
+          "O Mercado Livre não respondeu agora. Tente de novo em instantes.",
+        )}
+      </UserFeedback>
+    );
   }
-
-  if (!item) {
-    notFound();
-  }
-
-  const context = await loadItemDetailContext({
-    accessToken: token,
-    userId,
-    organizationId: orgContext.organization.id,
-    itemId: id,
-    item,
-  });
-
-  const imageUrl = bestItemImageUrl(item);
-  const sku = getItemSku(item);
+  // Anúncio público de outro vendedor também é lido pela API: aqui só os da conta.
+  if (!item || (item.seller_id !== undefined && item.seller_id !== userId)) notFound();
 
   return (
-    <div className="space-y-8">
-      <Breadcrumbs
-        items={[
-          { label: "Início", href: "/dashboard" },
-          { label: sku ?? item.title },
-        ]}
+    <ItemDetail
+      item={item}
+      organizationId={orgContext.organization.id}
+      seller={{ accessToken, userId }}
+    />
+  );
+}
+
+function ItemDetail({
+  item,
+  organizationId,
+  seller,
+}: {
+  item: ItemBody;
+  organizationId: string;
+  seller: { accessToken: string; userId: number };
+}) {
+  // Tudo começa junto; cada bloco aparece quando o seu termina.
+  const productWork = loadItemProduct(organizationId, seller, item);
+  const salesWork = productWork.then((product) => loadItemSales(organizationId, seller, product));
+  const product = settle("product", productWork);
+  const sales = settle(
+    "sales",
+    Promise.all([salesWork, productWork]).then(([data, { memberIds }]) => ({
+      ...data,
+      optionCount: memberIds.length,
+    })),
+  );
+  const stock = settle(
+    "stock",
+    productWork.then(async (loaded) => ({
+      data: await loadItemStock(organizationId, loaded, salesWork),
+      optionCount: loaded.memberIds.length,
+    })),
+  );
+  const margin = settle("margin", loadItemMargin(organizationId, seller, item));
+  const variations = item.variations ?? [];
+  const listedPrice = <ItemPrice salePrice={item.price} regularPrice={null} pmaPrice={null} />;
+
+  return (
+    <div className="space-y-6">
+      <Breadcrumbs items={[{ label: "Início", href: "/dashboard" }, { label: "Anúncio" }]} />
+
+      <ItemHeader
+        item={item}
+        price={
+          <Suspense fallback={<Skeleton className="h-12 w-52" />}>
+            <Loaded result={margin} failure={listedPrice}>
+              {(data) => (data ? <ItemPrice {...data} /> : listedPrice)}
+            </Loaded>
+          </Suspense>
+        }
+        options={
+          <Suspense fallback={null}>
+            <Loaded result={product} failure={null}>
+              {({ options }) =>
+                options ? <ItemOptions options={options} currentId={item.id} /> : null
+              }
+            </Loaded>
+          </Suspense>
+        }
       />
 
-      <Card className="overflow-hidden shadow-sm">
-        <CardContent className="p-6 sm:p-8">
-          <div className="flex flex-col gap-8 lg:flex-row">
-            {imageUrl ? (
-              <Image
-                src={imageUrl}
-                alt=""
-                width={400}
-                height={400}
-                className="h-48 w-48 shrink-0 rounded-xl border border-[var(--border)] bg-[var(--muted)] object-contain"
-                sizes="192px"
-              />
-            ) : null}
-            <div className="min-w-0 flex-1 space-y-6">
-              <div className="space-y-1">
-                <h1 className="text-2xl font-bold tracking-tight text-[var(--primary)] sm:text-3xl">
-                  {sku ?? "Sem SKU"}
-                </h1>
-                <p
-                  className="text-sm leading-snug text-[var(--muted-foreground)]"
-                  title={item.title}
-                >
-                  {item.title}
-                </p>
-              </div>
-              <ItemDetailHeroMeta item={item} context={context} />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <Suspense fallback={<ItemSalesSkeleton />}>
+        <Loaded result={sales} failure={<SectionFailure what="as vendas" />}>
+          {(data) => (
+            <ItemSalesPanel
+              sales={data.sales}
+              optionCount={data.optionCount}
+              soldTotal={item.sold_quantity ?? 0}
+            />
+          )}
+        </Loaded>
+      </Suspense>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <ItemDetailStockSection context={context} />
-        <ItemDetailMarginSection context={context} />
+        <Suspense fallback={<ItemCardSkeleton />}>
+          <Loaded result={margin} failure={<SectionFailure what="a margem" />}>
+            {(data) => <ItemMarginCard margin={data} />}
+          </Loaded>
+        </Suspense>
+        <Suspense fallback={<ItemCardSkeleton />}>
+          <Loaded result={stock} failure={<SectionFailure what="o estoque" />}>
+            {({ data, optionCount }) => <ItemStockCard stock={data} optionCount={optionCount} />}
+          </Loaded>
+        </Suspense>
       </div>
 
       {item.catalog_listing ? (
-        <ItemDetailCatalogSection itemId={id} context={context} />
+        <Suspense fallback={<Skeleton className="h-56 rounded-3xl" />}>
+          <Loaded
+            result={settle("catalog", loadItemCatalog(organizationId, item.id))}
+            failure={<SectionFailure what="a disputa no catálogo" />}
+          >
+            {(data) => (data ? <ItemCatalogCard itemId={item.id} catalog={data} /> : null)}
+          </Loaded>
+        </Suspense>
       ) : null}
 
-      <ItemDetailOperationsSection context={context} />
-      <ItemDetailVariationsSection item={item} />
+      {variations.length > 0 ? <ItemVariationsCard variations={variations} /> : null}
+
+      <ItemFacts
+        item={item}
+        category={
+          <Suspense fallback={<Skeleton className="h-5 w-32" />}>
+            <Loaded
+              result={settle(
+                "category",
+                item.category_id
+                  ? fetchCategoryById(seller.accessToken, item.category_id)
+                  : Promise.resolve(null),
+              )}
+              failure={item.category_id}
+            >
+              {(data) => data?.name ?? item.category_id}
+            </Loaded>
+          </Suspense>
+        }
+      />
     </div>
   );
 }
