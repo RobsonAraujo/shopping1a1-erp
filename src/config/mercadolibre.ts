@@ -11,7 +11,7 @@ export const mercadoLibreConfig = {
    * PolicyAgent). Não suba ao renovar o Client Secret: o secret não muda o que
    * o vendedor autorizou.
    */
-  grantVersion: 1,
+  grantVersion: 2,
   /**
    * Janela em que um login conta como "já tentamos de novo" depois de o ML
    * dizer que a autorização não existe na troca do código. A revogação do ML
