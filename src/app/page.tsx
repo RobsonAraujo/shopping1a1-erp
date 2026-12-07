@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { formatLoginErrorMessage } from "@/lib/api/api-client-error";
 import { getMarketingCtaState } from "@/lib/mercadolibre/account/session";
 import { siteUrl } from "@/lib/infra/site-url";
 import { MarketingLanding } from "@/components/marketing/Landing";
@@ -73,7 +74,7 @@ export default async function Home({ searchParams }: PageProps) {
       <MarketingLanding
         isLoggedIn={isLoggedIn}
         dashboardHref={dashboardHref}
-        error={sp.error}
+        error={sp.error ? formatLoginErrorMessage(sp.error) : undefined}
       />
     </>
   );

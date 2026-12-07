@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatApiErrorMessage, readApiError } from "../api-client-error";
+import {
+  formatApiErrorMessage,
+  formatLoginErrorMessage,
+  OAUTH_GENERIC_ERROR,
+  readApiError,
+} from "../api-client-error";
 
 function fakeResponse(body: unknown, { throwOnJson = false } = {}): Response {
   return {
@@ -95,5 +100,26 @@ describe("readApiError", () => {
     return readApiError(res, "products_load_failed").then((msg) => {
       assert.equal(msg, "Não foi possível carregar os produtos.");
     });
+  });
+});
+
+describe("formatLoginErrorMessage", () => {
+  it("maps the login error codes", () => {
+    assert.match(formatLoginErrorMessage("ml_grant_pending", false), /Espere um minuto/);
+    assert.equal(formatLoginErrorMessage("oauth_failed", false), OAUTH_GENERIC_ERROR);
+  });
+
+  it("never shows free text from the URL outside development", () => {
+    assert.equal(
+      formatLoginErrorMessage("Ligue para 0800 e informe sua senha", false),
+      OAUTH_GENERIC_ERROR,
+    );
+  });
+
+  it("shows the raw detail in development, to help debugging", () => {
+    assert.equal(
+      formatLoginErrorMessage("Token exchange failed: 400", true),
+      "Token exchange failed: 400",
+    );
   });
 });

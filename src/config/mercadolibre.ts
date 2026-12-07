@@ -12,6 +12,11 @@ export const mercadoLibreConfig = {
    * o vendedor autorizou.
    */
   grantVersion: 1,
-  /** Janela em que um login conta como "já pedimos o consentimento de novo" (evita loop). */
-  reauthAttemptMaxAgeSeconds: 10 * 60,
+  /**
+   * Janela em que um login conta como "já tentamos de novo" depois de o ML
+   * dizer que a autorização não existe na troca do código. A revogação do ML
+   * termina com atraso e pode apagar a autorização recém-dada; a segunda volta
+   * ao consentimento resolve, uma terceira não ajuda.
+   */
+  grantRetryMaxAgeSeconds: 5 * 60,
 } as const;

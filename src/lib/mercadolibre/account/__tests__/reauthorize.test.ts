@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { mercadoLibreConfig } from "@/config/mercadolibre";
 import { reauthorizeSession } from "../reauthorize";
 import { ML_COOKIE } from "../session";
 
@@ -17,45 +18,55 @@ const SESSION = {
   [ML_COOKIE.userId]: "1701342332",
 };
 
+function spyDeps(revokeResult: { ok: true } | { ok: false; status: number }) {
+  const revoked: Array<[string, number]> = [];
+  const marked: Array<[number, number]> = [];
+  return {
+    revoked,
+    marked,
+    deps: {
+      revoke: async (token: string, id: number) => {
+        revoked.push([token, id]);
+        return revokeResult;
+      },
+      markVersion: async (id: number, version: number) => {
+        marked.push([id, version]);
+      },
+    },
+  };
+}
+
 describe("reauthorizeSession", () => {
-  it("sem sessão: volta para a página inicial e não chama o ML", async () => {
-    let calls = 0;
-    const result = await reauthorizeSession(fakeCookieStore({}), async () => {
-      calls += 1;
-      return { ok: true };
-    });
+  it("sem sessão: volta para a página inicial, não chama o ML nem grava nada", async () => {
+    const spy = spyDeps({ ok: true });
+    const result = await reauthorizeSession(fakeCookieStore({}), spy.deps);
     assert.deepEqual(result, { next: "home" });
-    assert.equal(calls, 0);
+    assert.equal(spy.revoked.length, 0);
+    assert.equal(spy.marked.length, 0);
   });
 
   it("sem o id do vendedor: também não chama o ML", async () => {
-    let calls = 0;
+    const spy = spyDeps({ ok: true });
     const result = await reauthorizeSession(
       fakeCookieStore({ [ML_COOKIE.access]: "access-token" }),
-      async () => {
-        calls += 1;
-        return { ok: true };
-      },
+      spy.deps,
     );
     assert.deepEqual(result, { next: "home" });
-    assert.equal(calls, 0);
+    assert.equal(spy.revoked.length, 0);
   });
 
-  it("revoga com o token e o id da sessão e manda ao consentimento", async () => {
-    const seen: Array<[string, number]> = [];
-    const result = await reauthorizeSession(fakeCookieStore(SESSION), async (token, id) => {
-      seen.push([token, id]);
-      return { ok: true };
-    });
+  it("revoga com o token e o id da sessão, grava a versão atual e manda ao consentimento", async () => {
+    const spy = spyDeps({ ok: true });
+    const result = await reauthorizeSession(fakeCookieStore(SESSION), spy.deps);
     assert.deepEqual(result, { next: "signin", revoked: true });
-    assert.deepEqual(seen, [["access-token", 1701342332]]);
+    assert.deepEqual(spy.revoked, [["access-token", 1701342332]]);
+    assert.deepEqual(spy.marked, [[1701342332, mercadoLibreConfig.grantVersion]]);
   });
 
-  it("se o ML recusar a revogação, segue para o login e devolve o status", async () => {
-    const result = await reauthorizeSession(fakeCookieStore(SESSION), async () => ({
-      ok: false,
-      status: 401,
-    }));
+  it("se o ML recusar a revogação, não grava a versão e devolve o status", async () => {
+    const spy = spyDeps({ ok: false, status: 401 });
+    const result = await reauthorizeSession(fakeCookieStore(SESSION), spy.deps);
     assert.deepEqual(result, { next: "signin", revoked: false, status: 401 });
+    assert.equal(spy.marked.length, 0);
   });
 });

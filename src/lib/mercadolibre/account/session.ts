@@ -10,7 +10,7 @@ export const ML_COOKIE = {
   expiresAt: "ml_expires_at",
   userId: "ml_user_id",
   oauthState: "ml_oauth_state",
-  reauthAttempt: "ml_reauth_attempt",
+  grantRetry: "ml_grant_retry",
 } as const;
 
 const isProd = process.env.NODE_ENV === "production";
@@ -57,23 +57,24 @@ export function readOAuthState(store: MlCookieStore): string | undefined {
 }
 
 /**
- * Marca que a Maipo revogou a autorização e mandou o vendedor ao consentimento:
- * o login que volta dele não pede de novo (ver `decideGrantStep`).
+ * Marca que o login já voltou uma vez ao consentimento porque o ML disse, na
+ * troca do código, que a autorização não existia (a revogação dele terminou
+ * depois do consentimento). Uma segunda falha vira mensagem, não outra volta.
  */
-export function setReauthAttemptCookie(store: MlCookieStore) {
+export function setGrantRetryCookie(store: MlCookieStore) {
   store.set(
-    ML_COOKIE.reauthAttempt,
+    ML_COOKIE.grantRetry,
     "1",
-    baseCookieOptions(mercadoLibreConfig.reauthAttemptMaxAgeSeconds),
+    baseCookieOptions(mercadoLibreConfig.grantRetryMaxAgeSeconds),
   );
 }
 
-export function clearReauthAttemptCookie(store: MlCookieStore) {
-  store.delete(ML_COOKIE.reauthAttempt);
+export function clearGrantRetryCookie(store: MlCookieStore) {
+  store.delete(ML_COOKIE.grantRetry);
 }
 
-export function readReauthAttempt(store: MlCookieReader): boolean {
-  return store.get(ML_COOKIE.reauthAttempt)?.value === "1";
+export function readGrantRetry(store: MlCookieReader): boolean {
+  return store.get(ML_COOKIE.grantRetry)?.value === "1";
 }
 
 export function readSession(store: MlCookieReader) {

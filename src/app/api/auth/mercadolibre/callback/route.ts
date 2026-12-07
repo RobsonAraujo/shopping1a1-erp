@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { mercadoLibreConfig } from "@/config/mercadolibre";
 import {
   exchangeCodeForTokens,
+  isMissingGrantError,
   revokeAppAuthorization,
 } from "@/lib/mercadolibre/account/oauth";
 import { fetchMe } from "@/lib/mercadolibre/api";
@@ -18,13 +19,13 @@ import {
   type PersistSellerCredentialsFailure,
 } from "@/lib/mercadolibre/account/persist-seller-tokens";
 import {
+  clearGrantRetryCookie,
   clearOAuthStateCookie,
-  clearReauthAttemptCookie,
   clearSessionCookies,
   mergeTokensWithExistingRefresh,
+  readGrantRetry,
   readOAuthState,
-  readReauthAttempt,
-  setReauthAttemptCookie,
+  setGrantRetryCookie,
   setSessionCookies,
 } from "@/lib/mercadolibre/account/session";
 import { ensureOrganizationForMlSeller } from "@/lib/organizations/ensure-organization";
@@ -44,6 +45,35 @@ function credentialFailureBlocksLogin(
     return process.env.NODE_ENV === "production";
   }
   return true;
+}
+
+/**
+ * O ML disse, na troca do código, que o vendedor não tem autorização no app.
+ * Acontece quando a revogação dele termina depois do consentimento e apaga a
+ * autorização recém-dada. Volta ao consentimento uma vez (a revogação já
+ * acabou); se falhar de novo, pede para esperar em vez de entrar em loop.
+ */
+function missingGrantResponse(
+  request: NextRequest,
+  alreadyRetried: boolean,
+  error: unknown,
+): NextResponse {
+  logServerError(
+    alreadyRetried
+      ? "mercadolibre/callback missing grant (gave up)"
+      : "mercadolibre/callback missing grant (retrying consent)",
+    error,
+  );
+  if (alreadyRetried) {
+    const pending = NextResponse.redirect(new URL("/?error=ml_grant_pending", request.url));
+    clearOAuthStateCookie(pending.cookies);
+    clearGrantRetryCookie(pending.cookies);
+    return pending;
+  }
+  const retry = NextResponse.redirect(new URL("/api/auth/mercadolibre/signin", request.url));
+  clearOAuthStateCookie(retry.cookies);
+  setGrantRetryCookie(retry.cookies);
+  return retry;
 }
 
 export async function GET(request: NextRequest) {
@@ -96,24 +126,21 @@ export async function GET(request: NextRequest) {
     });
 
     const step = grant
-      ? decideGrantStep({
-          ...grant,
-          reauthAttempted: readReauthAttempt(cookieStore),
-          currentVersion: mercadoLibreConfig.grantVersion,
-        })
+      ? decideGrantStep({ ...grant, currentVersion: mercadoLibreConfig.grantVersion })
       : "continue";
 
     if (step === "reauthorize") {
       const revoked = await revokeAppAuthorization(tokensForSession.access_token, me.id);
       if (revoked.ok) {
-        // Sem cookies de sessão: o token acabou de ser revogado. O signin leva
-        // ao consentimento, e a volta dele grava a versão atual.
+        // Grava a versão já: revogada a autorização, o próximo login cria uma
+        // nova com as permissões atuais, mesmo que este consentimento seja
+        // abandonado. Sem cookies de sessão: o token acabou de ser revogado.
+        await markSellerGrantVersion(me.id, mercadoLibreConfig.grantVersion);
         const reauth = NextResponse.redirect(
           new URL("/api/auth/mercadolibre/signin", request.url),
         );
         clearOAuthStateCookie(reauth.cookies);
         clearSessionCookies(reauth.cookies);
-        setReauthAttemptCookie(reauth.cookies);
         return reauth;
       }
       // Sem revogar, o consentimento não apareceria: entra assim mesmo e o
@@ -129,10 +156,13 @@ export async function GET(request: NextRequest) {
 
     const res = NextResponse.redirect(new URL("/dashboard", request.url));
     clearOAuthStateCookie(res.cookies);
-    clearReauthAttemptCookie(res.cookies);
+    clearGrantRetryCookie(res.cookies);
     setSessionCookies(res.cookies, tokensForSession, me.id);
     return res;
   } catch (e) {
+    if (isMissingGrantError(e)) {
+      return missingGrantResponse(request, readGrantRetry(cookieStore), e);
+    }
     logServerError("mercadolibre/callback", e);
     const code = oauthRedirectErrorParam(e, "oauth_failed");
     return NextResponse.redirect(

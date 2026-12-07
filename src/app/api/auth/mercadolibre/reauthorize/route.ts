@@ -2,10 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { logServerError } from "@/lib/infra/server-public-error";
 import { reauthorizeSession } from "@/lib/mercadolibre/account/reauthorize";
-import {
-  clearSessionCookies,
-  setReauthAttemptCookie,
-} from "@/lib/mercadolibre/account/session";
+import { clearSessionCookies } from "@/lib/mercadolibre/account/session";
 
 /** 303: o form faz POST e o navegador segue com GET (o signin só tem GET). */
 const SEE_OTHER = 303;
@@ -28,9 +25,7 @@ export async function POST(request: Request) {
     SEE_OTHER,
   );
   clearSessionCookies(res.cookies);
-  if (result.revoked) {
-    setReauthAttemptCookie(res.cookies);
-  } else {
+  if (!result.revoked) {
     // Sem revogar, o login segue normal (sem consentimento); o vendedor pode
     // remover o app na conta do ML e entrar de novo.
     logServerError(

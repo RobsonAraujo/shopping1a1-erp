@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { mercadoLibreConfig } from "@/config/mercadolibre";
 import {
-  clearReauthAttemptCookie,
+  clearGrantRetryCookie,
   ML_COOKIE,
-  readReauthAttempt,
+  readGrantRetry,
   readSession,
-  setReauthAttemptCookie,
+  setGrantRetryCookie,
 } from "@/lib/mercadolibre/account/session";
 
 function fakeCookieStore(values: Record<string, string>) {
@@ -69,20 +69,20 @@ function writableCookieStore() {
   };
 }
 
-describe("cookie de tentativa de reautorização", () => {
+describe("cookie de nova tentativa quando a autorização sumiu", () => {
   it("marca, lê e apaga a tentativa; o cookie é httpOnly e expira na janela do config", () => {
     const store = writableCookieStore();
-    assert.equal(readReauthAttempt(store), false);
+    assert.equal(readGrantRetry(store), false);
 
-    setReauthAttemptCookie(store);
-    assert.equal(readReauthAttempt(store), true);
-    assert.equal(store.options[ML_COOKIE.reauthAttempt]?.httpOnly, true);
+    setGrantRetryCookie(store);
+    assert.equal(readGrantRetry(store), true);
+    assert.equal(store.options[ML_COOKIE.grantRetry]?.httpOnly, true);
     assert.equal(
-      store.options[ML_COOKIE.reauthAttempt]?.maxAge,
-      mercadoLibreConfig.reauthAttemptMaxAgeSeconds,
+      store.options[ML_COOKIE.grantRetry]?.maxAge,
+      mercadoLibreConfig.grantRetryMaxAgeSeconds,
     );
 
-    clearReauthAttemptCookie(store);
-    assert.equal(readReauthAttempt(store), false);
+    clearGrantRetryCookie(store);
+    assert.equal(readGrantRetry(store), false);
   });
 });

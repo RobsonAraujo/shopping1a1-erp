@@ -203,6 +203,9 @@ const API_ERROR_MESSAGES: Record<string, string> = {
     "Não foi possível iniciar o login com o Mercado Livre. Tente novamente em instantes ou fale com o suporte.",
   access_denied:
     "Login cancelado. Para continuar, autorize o acesso à sua conta do Mercado Livre.",
+  credentials_not_persisted: OAUTH_GENERIC_ERROR,
+  ml_grant_pending:
+    "O Mercado Livre ainda está registrando sua autorização. Espere um minuto e entre de novo.",
   // Strings técnicas em inglês devolvidas por algumas rotas — ver src/app/api/**/route.ts
   "Cycle not found": "Não encontramos este ciclo de reposição.",
   "Invalid status": "Status inválido para esta operação.",
@@ -281,6 +284,19 @@ export function formatApiErrorMessage(codeOrMessage: string): string {
     return classifyTechnical(codeOrMessage);
   }
   return codeOrMessage;
+}
+
+/**
+ * Erro do login (`/?error=` na página inicial). Só mostra mensagem conhecida:
+ * o parâmetro vem da URL, e texto livre ali deixaria qualquer link exibir o que
+ * quiser na nossa página. Em desenvolvimento, o detalhe cru ajuda a depurar
+ * (`oauthRedirectErrorParam` manda a mensagem do erro).
+ */
+export function formatLoginErrorMessage(
+  code: string,
+  isDev: boolean = process.env.NODE_ENV === "development",
+): string {
+  return API_ERROR_MESSAGES[code] ?? (isDev ? code : OAUTH_GENERIC_ERROR);
 }
 
 export async function readApiError(

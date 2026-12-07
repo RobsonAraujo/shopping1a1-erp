@@ -7,14 +7,19 @@
  * versão (`mercadoLibreConfig.grantVersion`) só sobe quando a gente muda isso
  * de propósito, então o consentimento volta uma vez por vendedor, nunca a
  * cada login.
+ *
+ * A versão é gravada na hora em que a Maipo revoga a autorização, não na volta
+ * do consentimento: depois de revogada, todo login cria uma autorização nova
+ * (com as permissões atuais). Assim um consentimento abandonado ou uma troca
+ * de código que falhou não fazem o próximo login revogar de novo.
  */
 
 export type GrantStep =
   /** Autorização em dia: entra sem mexer em nada. */
   | "continue"
-  /** O consentimento acabou de ser mostrado: grava a versão atual. */
+  /** Primeira autorização do vendedor (já mostrou o consentimento): grava a versão atual. */
   | "mark_current"
-  /** Autorização mais antiga que a versão atual: revoga e pede o consentimento. */
+  /** Autorização mais antiga que a versão atual: revoga, grava a versão e pede o consentimento. */
   | "reauthorize";
 
 export function decideGrantStep(args: {
@@ -22,16 +27,11 @@ export function decideGrantStep(args: {
   hasCredentials: boolean;
   /** Versão gravada; `null` = autorizou antes de a versão existir. */
   storedVersion: number | null;
-  /** Este login é a volta do consentimento que a própria Maipo pediu. */
-  reauthAttempted: boolean;
   currentVersion: number;
 }): GrantStep {
-  // Vendedor novo: a primeira autorização sempre mostra o consentimento.
   if (!args.hasCredentials) return "mark_current";
   if (args.storedVersion !== null && args.storedVersion >= args.currentVersion) {
     return "continue";
   }
-  // Já revogamos e o vendedor acabou de consentir: não pede de novo (sem loop).
-  if (args.reauthAttempted) return "mark_current";
   return "reauthorize";
 }

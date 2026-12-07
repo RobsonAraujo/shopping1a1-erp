@@ -49,6 +49,42 @@ function normalizeTokenResponse(raw: unknown): TokenResponse {
   };
 }
 
+/** Falha do `/oauth/token` do ML, com o campo `error` da resposta (ex.: `unauthorized_client`). */
+export class MlOAuthError extends Error {
+  readonly status: number;
+  readonly oauthError: string | undefined;
+
+  constructor(message: string, status: number, oauthError: string | undefined) {
+    super(message);
+    this.name = "MlOAuthError";
+    this.status = status;
+    this.oauthError = oauthError;
+  }
+}
+
+function readOAuthErrorCode(text: string): string | undefined {
+  try {
+    const body: unknown = JSON.parse(text);
+    if (body && typeof body === "object" && "error" in body) {
+      const code = (body as { error: unknown }).error;
+      return typeof code === "string" ? code : undefined;
+    }
+  } catch {
+    // Corpo não-JSON: a mensagem do erro já leva o texto cru.
+  }
+  return undefined;
+}
+
+/**
+ * A troca do código falhou porque o vendedor não tem autorização no app
+ * (`unauthorized_client`, "user has no grant for application"). Acontece
+ * quando a revogação do ML termina depois do consentimento e apaga a
+ * autorização recém-dada: voltar ao consentimento uma vez resolve.
+ */
+export function isMissingGrantError(error: unknown): boolean {
+  return error instanceof MlOAuthError && error.oauthError === "unauthorized_client";
+}
+
 export async function exchangeCodeForTokens(code: string): Promise<TokenResponse> {
   const { clientId, clientSecret, redirectUri } = requireMercadoLibreOAuthConfig();
   const { apiBase } = getMercadoLibreConfig();
@@ -69,7 +105,11 @@ export async function exchangeCodeForTokens(code: string): Promise<TokenResponse
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Token exchange failed: ${res.status} ${text}`);
+    throw new MlOAuthError(
+      `Token exchange failed: ${res.status} ${text}`,
+      res.status,
+      readOAuthErrorCode(text),
+    );
   }
 
   return normalizeTokenResponse(await res.json());
