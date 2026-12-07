@@ -47,6 +47,28 @@ function errorSummary(status: number, body: unknown): string | null {
   return parts.length > 0 ? parts.join(" · ") : "sem código de erro";
 }
 
+/**
+ * De qual app é o token (o 2º pedaço de `APP_USR-<app>-…`) e o que o ML diz
+ * da autorização que o vendedor deu ao app: data e escopos. Se o 403 continua
+ * com uma autorização criada depois de salvar as permissões, o problema não
+ * é autorização velha.
+ */
+async function describeGrant(apiBase: string, token: string, sellerId: number, clientId: string | undefined) {
+  const tokenAppId = token.split("-")[1] ?? null;
+  const { status, body } = await getJson(`${apiBase}/users/${sellerId}/applications`, token);
+  if (status !== 200 || !Array.isArray(body)) {
+    return { tokenAppId, status, entry: null, summary: `HTTP ${status} ${errorSummary(status, body) ?? "formato inesperado"}` };
+  }
+  const match = body
+    .map(asRecord)
+    .find((app) => app && String(app.app_id ?? app.id ?? "") === String(clientId ?? ""));
+  if (!match) {
+    return { tokenAppId, status, entry: null, summary: `nenhuma autorização para o app ${clientId ?? "?"} (${body.length} apps autorizados)` };
+  }
+  const entry = { date_created: match.date_created ?? null, scopes: match.scopes ?? null, fields: Object.keys(match) };
+  return { tokenAppId, status, entry, summary: `criada em ${String(entry.date_created)} · escopos ${JSON.stringify(entry.scopes)}` };
+}
+
 async function main() {
   const wanted = sellerArg();
   const cred = await prisma.mlSellerCredentials.findFirst({
@@ -65,7 +87,10 @@ async function main() {
     return;
   }
   const token = decryptAppSecret(cred.accessEnc);
-  const { apiBase } = getMercadoLibreConfig();
+  const { apiBase, clientId } = getMercadoLibreConfig();
+  const grant = await describeGrant(apiBase, token, sellerId, clientId);
+  console.log(`App do token: ${grant.tokenAppId ?? "?"} · app do ambiente: ${clientId ?? "?"} · ${grant.tokenAppId === clientId ? "iguais" : "DIFERENTES"}`);
+  console.log(`Autorização do vendedor no app (ML): ${grant.summary}\n`);
 
   const now = new Date();
   const lastMonthKey = billingPeriodKey(now.getFullYear(), now.getMonth() === 0 ? 12 : now.getMonth());
@@ -121,7 +146,7 @@ async function main() {
   mkdirSync("tmp", { recursive: true });
   writeFileSync(
     "tmp/probe-ml-access.json",
-    JSON.stringify({ sellerId, tokenUpdatedAt: cred.updatedAt, minutesLeft, results, verdict }, null, 2),
+    JSON.stringify({ sellerId, tokenUpdatedAt: cred.updatedAt, minutesLeft, grant, results, verdict }, null, 2),
   );
   console.log("Resumo gravado em tmp/probe-ml-access.json");
 }
