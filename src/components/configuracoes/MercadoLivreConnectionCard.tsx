@@ -27,9 +27,9 @@ export function MercadoLivreConnectionCard() {
               Conexão com o Mercado Livre
             </h2>
             <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-              Se alguma tela não conseguir ler seus dados do Mercado Livre (por exemplo,
-              as promoções), reconecte. Você vai ao Mercado Livre, autoriza a Maipo de
-              novo e volta para cá. Seus dados na Maipo não são apagados.
+              Use quando a Maipo pedir para autorizar o acesso de novo. Você vai ao
+              Mercado Livre, autoriza a Maipo outra vez e volta para cá. Seus dados na
+              Maipo não são apagados.
             </p>
           </div>
           <form action="/api/auth/mercadolibre/reauthorize" method="post">

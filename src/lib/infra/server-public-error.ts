@@ -24,8 +24,8 @@ export function publicPageLoadMessage(
 }
 
 /**
- * Código para o client quando o ML negou a chamada por permissão: a tela pede
- * para reconectar o Mercado Livre em vez de um erro genérico.
+ * Código para o client quando o ML recusou a chamada por política (403
+ * PolicyAgent): a tela explica a recusa em vez de um erro genérico.
  */
 export const ML_REAUTHORIZE_ERROR_CODE = "ml_reauthorize";
 

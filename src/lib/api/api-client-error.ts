@@ -192,9 +192,11 @@ const API_ERROR_MESSAGES: Record<string, string> = {
   invalid_json: "Os dados enviados não puderam ser lidos. Tente novamente.",
   invalid_range: INVALID_DATE_RANGE_USER_ERROR,
   invalid_period: INVALID_DATE_RANGE_USER_ERROR,
-  // O ML negou a chamada por permissão (403 PolicyAgent): ver `apiErrorPayload`.
+  // O ML recusou a chamada por política (403 PolicyAgent): ver `apiErrorPayload`.
+  // Não manda reconectar: em dez/2026 o 403 seguiu com autorização nova e token
+  // válido, então reconectar não resolvia (o nome do código ficou dessa época).
   ml_reauthorize:
-    "A Maipo perdeu acesso a parte dos seus dados no Mercado Livre. Vá em Configurações → Empresa → Reconectar Mercado Livre. Nada é apagado.",
+    "O Mercado Livre está recusando o acesso da Maipo a parte dos seus dados. Não precisa reconectar a conta, e nada do que já está salvo na Maipo foi apagado.",
   // Login com Mercado Livre (src/app/api/auth/mercadolibre/*)
   invalid_state: "Sua sessão de login expirou. Tente entrar novamente.",
   missing_code_or_state: OAUTH_GENERIC_ERROR,
