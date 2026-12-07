@@ -66,7 +66,11 @@ async function describeGrant(apiBase: string, token: string, sellerId: number, c
     return { tokenAppId, status, entry: null, summary: `nenhuma autorização para o app ${clientId ?? "?"} (${body.length} apps autorizados)` };
   }
   const entry = { date_created: match.date_created ?? null, scopes: match.scopes ?? null, fields: Object.keys(match) };
-  return { tokenAppId, status, entry, summary: `criada em ${String(entry.date_created)} · escopos ${JSON.stringify(entry.scopes)}` };
+  // As permissões funcionais do DevCenter chegam como `urn:ml:…`. Sem nenhuma,
+  // o link de login estreitou a autorização (`scope` na URL, dez/2026).
+  const narrowed = Array.isArray(entry.scopes) && !entry.scopes.some((s) => String(s).startsWith("urn:ml:"));
+  const warning = narrowed ? " · SEM permissões funcionais (urn:ml:): o link de login estreitou a autorização" : "";
+  return { tokenAppId, status, entry, narrowed, summary: `criada em ${String(entry.date_created)} · escopos ${JSON.stringify(entry.scopes)}${warning}` };
 }
 
 async function main() {
@@ -81,7 +85,7 @@ async function main() {
   }
   const sellerId = fromDbSellerId(cred.mlUserId);
   const minutesLeft = Math.round((cred.accessExpiresAt.getTime() - Date.now()) / 60_000);
-  console.log(`Vendedor ${sellerId} · token renovado em ${cred.updatedAt.toISOString()} · vence em ${minutesLeft} min`);
+  console.log(`Vendedor ${sellerId} · token renovado em ${cred.updatedAt.toISOString()} · vence em ${minutesLeft} min · refresh token salvo: ${cred.refreshEnc ? "sim" : "NÃO"}`);
   if (minutesLeft <= 0) {
     console.log("O token salvo já venceu. A sondagem não renova (gastaria o refresh token). Entre de novo no app e rode outra vez.");
     return;
@@ -138,7 +142,9 @@ async function main() {
   const verdict =
     me.status === 200
       ? results.some((r) => r.status === 403)
-        ? "Token vivo. As áreas com 403 estão sem permissão funcional no app (DevCenter)."
+        ? "narrowed" in grant && grant.narrowed
+          ? "Token vivo, mas a autorização não tem as permissões funcionais (nenhum urn:ml:). O link de login estreitou a autorização: entre de novo pelo link corrigido ou use Reconectar Mercado Livre."
+          : "Token vivo. As áreas com 403 estão sem permissão funcional no app (DevCenter)."
         : "Token vivo e nenhuma área bloqueada: o token do banco funciona. Se o navegador ainda dá 403, o cookie tem outro token."
       : "Token morto: o ML recusa até /users/me. Ele foi invalidado (renovação em outro ambiente, troca do secret ou revogação).";
   console.log(`\n${verdict}`);
@@ -146,7 +152,7 @@ async function main() {
   mkdirSync("tmp", { recursive: true });
   writeFileSync(
     "tmp/probe-ml-access.json",
-    JSON.stringify({ sellerId, tokenUpdatedAt: cred.updatedAt, minutesLeft, grant, results, verdict }, null, 2),
+    JSON.stringify({ sellerId, tokenUpdatedAt: cred.updatedAt, minutesLeft, hasRefreshToken: Boolean(cred.refreshEnc), grant, results, verdict }, null, 2),
   );
   console.log("Resumo gravado em tmp/probe-ml-access.json");
 }
