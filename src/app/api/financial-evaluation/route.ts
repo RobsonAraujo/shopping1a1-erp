@@ -9,7 +9,12 @@ import {
   type FinancialEvaluationRow,
 } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
 import { requireOrganization } from "@/lib/api/api-auth";
-import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
+import {
+  apiErrorPayload,
+  logServerError,
+  ML_REAUTHORIZE_ERROR_CODE,
+} from "@/lib/infra/server-public-error";
+import { isMlPermissionDeniedError } from "@/lib/mercadolibre/fetch-with-retry";
 import { pickWholesaleReductions } from "@/lib/pricing/wholesale-pricing";
 import {
   sseLine,
@@ -23,6 +28,7 @@ export const maxDuration = 300;
  * stream — o client traduz via `formatApiErrorMessage`; o detalhe fica no log.
  */
 function streamErrorCode(error: unknown): string {
+  if (isMlPermissionDeniedError(error)) return ML_REAUTHORIZE_ERROR_CODE;
   const cause = error instanceof Error ? (error.cause as { code?: string } | undefined) : undefined;
   const text = `${error instanceof Error ? error.message : String(error)} ${cause?.code ?? ""}`.toLowerCase();
   if (/\b429\b|rate.?limit|too many requests/.test(text)) return "ml_rate_limited";

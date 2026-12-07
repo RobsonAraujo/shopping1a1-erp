@@ -2,6 +2,7 @@ import { upsertSellerCredentials } from "./persist-seller-tokens";
 import { refreshAccessToken } from "./oauth";
 import { parseSellerId } from "./seller-id";
 import type { TokenResponse } from "@/lib/mercadolibre/types";
+import { mercadoLibreConfig } from "@/config/mercadolibre";
 
 export const ML_COOKIE = {
   access: "ml_access_token",
@@ -9,6 +10,7 @@ export const ML_COOKIE = {
   expiresAt: "ml_expires_at",
   userId: "ml_user_id",
   oauthState: "ml_oauth_state",
+  reauthAttempt: "ml_reauth_attempt",
 } as const;
 
 const isProd = process.env.NODE_ENV === "production";
@@ -52,6 +54,26 @@ export function clearOAuthStateCookie(store: MlCookieStore) {
 
 export function readOAuthState(store: MlCookieStore): string | undefined {
   return store.get(ML_COOKIE.oauthState)?.value;
+}
+
+/**
+ * Marca que a Maipo revogou a autorização e mandou o vendedor ao consentimento:
+ * o login que volta dele não pede de novo (ver `decideGrantStep`).
+ */
+export function setReauthAttemptCookie(store: MlCookieStore) {
+  store.set(
+    ML_COOKIE.reauthAttempt,
+    "1",
+    baseCookieOptions(mercadoLibreConfig.reauthAttemptMaxAgeSeconds),
+  );
+}
+
+export function clearReauthAttemptCookie(store: MlCookieStore) {
+  store.delete(ML_COOKIE.reauthAttempt);
+}
+
+export function readReauthAttempt(store: MlCookieReader): boolean {
+  return store.get(ML_COOKIE.reauthAttempt)?.value === "1";
 }
 
 export function readSession(store: MlCookieReader) {

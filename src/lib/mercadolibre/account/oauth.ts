@@ -102,6 +102,32 @@ export async function refreshAccessToken(
   return normalizeTokenResponse(await res.json());
 }
 
+/**
+ * Apaga, no ML, a autorização que o vendedor deu ao app. É o único jeito de o
+ * próximo login mostrar a tela de consentimento de novo (com as permissões
+ * atuais do app). Mexe só no ML: nada do banco da Maipo é tocado. Não lança
+ * erro: quem chama decide o que fazer se falhar.
+ */
+export async function revokeAppAuthorization(
+  accessToken: string,
+  mlUserId: number,
+): Promise<{ ok: true } | { ok: false; status: number }> {
+  const { clientId } = requireMercadoLibreOAuthConfig();
+  const { apiBase } = getMercadoLibreConfig();
+  try {
+    const res = await fetch(`${apiBase}/users/${mlUserId}/applications/${clientId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    return res.ok ? { ok: true } : { ok: false, status: res.status };
+  } catch {
+    // Rede ou timeout: status 0, como no `MlApiFetchError`.
+    return { ok: false, status: 0 };
+  }
+}
+
 export function buildAuthorizationUrl(state: string): string {
   const { clientId, redirectUri } = requireMercadoLibreOAuthConfig();
   const { authBase } = getMercadoLibreConfig();

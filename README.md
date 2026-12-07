@@ -153,6 +153,8 @@ Every migration must work with both the old and the new code (expand/contract). 
 
 In the DevCenter, add the production Redirect URI (same as `MERCADOLIBRE_REDIRECT_URI`).
 
+**Changing the app or its permissions:** ML keeps the seller's old authorization on every login, so a new functional permission (or a new app) does not reach existing tokens and calls fail with `403 PolicyAgent`. After switching the app (new `MERCADOLIBRE_CLIENT_ID`) or enabling a new functional permission, bump `grantVersion` in `src/config/mercadolibre.ts`: every seller sees the ML consent screen once on their next login. Renewing only the Client Secret does **not** need a bump. A seller can also reconnect from Configurações → Empresa → Reconectar Mercado Livre. No data is deleted either way.
+
 ### 4. First login in production
 
 Open the deployed app and log in with Mercado Livre. This writes tokens to `ml_seller_credentials`. Without it, the cron returns a token error.
@@ -229,6 +231,7 @@ Mock sales load automatically in development when `.mock/catalog-report-sales.js
 |---------|-------|
 | Prisma `Unknown field …` | Run `npm run db:generate` and restart the dev server |
 | ML login fails | `MERCADOLIBRE_REDIRECT_URI` matches DevCenter |
+| Login works but ML calls fail with `403 PolicyAgent` / `PA_UNAUTHORIZED_RESULT_FROM_POLICIES` | Functional permissions enabled in the DevCenter app, then bump `grantVersion` (see Mercado Livre (prod)) or use Reconectar Mercado Livre |
 | Cron 401 | `CRON_SECRET` in cron-job.org Authorization header matches Vercel |
 | Cron 503 / no token | ML login done in that environment; stable `ENCRYPTION_KEY` |
 | Empty snapshots after poll | First poll creates a baseline; same status as before does not create a new snapshot |

@@ -134,6 +134,43 @@ export async function upsertSellerCredentials(
 }
 
 /**
+ * Estado da autorização do vendedor antes do login gravar os tokens novos.
+ * `null` quando o banco não respondeu: o login segue sem a checagem de versão
+ * em vez de travar.
+ */
+export async function readSellerGrant(
+  mlUserId: number,
+): Promise<{ hasCredentials: boolean; storedVersion: number | null } | null> {
+  try {
+    const row = await prisma.mlSellerCredentials.findUnique({
+      where: { mlUserId: toDbSellerId(mlUserId) },
+      select: { grantVersion: true },
+    });
+    return { hasCredentials: row !== null, storedVersion: row?.grantVersion ?? null };
+  } catch (e) {
+    logServerError(`readSellerGrant mlUserId=${mlUserId}`, e);
+    return null;
+  }
+}
+
+/** Grava a versão com que o vendedor acabou de autorizar. Só atualiza: nunca cria nem apaga linha. */
+export async function markSellerGrantVersion(
+  mlUserId: number,
+  version: number,
+): Promise<void> {
+  try {
+    await prisma.mlSellerCredentials.updateMany({
+      where: { mlUserId: toDbSellerId(mlUserId) },
+      data: { grantVersion: version },
+    });
+  } catch (e) {
+    // Sem a versão gravada, o próximo login pede o consentimento de novo:
+    // incômodo, mas não perde dado nem acesso.
+    logServerError(`markSellerGrantVersion mlUserId=${mlUserId}`, e);
+  }
+}
+
+/**
  * Returns a valid access token using DB-stored credentials (decrypt, refresh if needed).
  */
 export async function resolveSellerAccessToken(mlUserId: number): Promise<string | null> {

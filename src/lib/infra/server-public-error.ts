@@ -1,4 +1,5 @@
 import { captureError } from "@/lib/infra/error-tracking";
+import { isMlPermissionDeniedError } from "@/lib/mercadolibre/fetch-with-retry";
 
 /**
  * Evita vazar detalhes de erros internos / respostas de APIs para o cliente em produção.
@@ -22,8 +23,18 @@ export function publicPageLoadMessage(
   return fallback;
 }
 
+/**
+ * Código para o client quando o ML negou a chamada por permissão: a tela pede
+ * para reconectar o Mercado Livre em vez de um erro genérico.
+ */
+export const ML_REAUTHORIZE_ERROR_CODE = "ml_reauthorize";
+
 /** Mensagem segura para JSON de API (502, etc.). */
 export function apiErrorPayload(error: unknown, genericCode: string): { error: string } {
+  // Antes do modo dev: é um código (não detalhe), vale também em produção.
+  if (isMlPermissionDeniedError(error)) {
+    return { error: ML_REAUTHORIZE_ERROR_CODE };
+  }
   if (isDev && error instanceof Error && error.message) {
     return { error: error.message };
   }

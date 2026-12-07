@@ -19,6 +19,10 @@ describe("formatApiErrorMessage", () => {
     );
   });
 
+  it("tells the seller how to reconnect when ML denied by permission", () => {
+    assert.match(formatApiErrorMessage("ml_reauthorize"), /Reconectar Mercado Livre/);
+  });
+
   it("returns a friendly fallback for unmapped technical codes", () => {
     assert.equal(
       formatApiErrorMessage("some_unknown_code"),

@@ -1060,6 +1060,10 @@ model MlSellerCredentials {
   refreshEnc      String    @map("refresh_enc") @db.Text
   accessEnc       String?   @map("access_enc") @db.Text
   accessExpiresAt DateTime? @map("access_expires_at")
+  /// Versão (`mercadoLibreConfig.grantVersion`) com que o vendedor autorizou o app no ML.
+  /// Vazia = autorizou antes de a versão existir; o próximo login pede o
+  /// consentimento de novo, uma vez.
+  grantVersion    Int?      @map("grant_version")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
   @@map("ml_seller_credentials")
