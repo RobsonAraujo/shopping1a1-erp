@@ -177,7 +177,10 @@ export function buildAuthorizationUrl(state: string): string {
   u.searchParams.set("client_id", clientId);
   u.searchParams.set("redirect_uri", redirectUri);
   u.searchParams.set("state", state);
-  // Required for refresh_token on token exchange (ML docs: scope offline_access read write).
-  u.searchParams.set("scope", "offline_access read write");
+  // Sem `scope` de propósito: o ML concede as permissões funcionais marcadas no
+  // app do DevCenter e o `offline_access` (refresh token, do fluxo "Refresh
+  // Token" do app). Com `scope=offline_access read write` a autorização sai só
+  // com esses escopos, sem nenhum `urn:ml:…`, e todo token de login novo leva
+  // 403 PolicyAgent (dez/2026; tokens antigos seguiram funcionando).
   return u.toString();
 }

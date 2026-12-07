@@ -10,8 +10,11 @@ export const mercadoLibreConfig = {
    * mostrar o consentimento, e o token fica sem a permissão nova (403
    * PolicyAgent). Não suba ao renovar o Client Secret: o secret não muda o que
    * o vendedor autorizou.
+   *
+   * 3: o link de login parou de mandar `scope` (as autorizações das versões
+   * anteriores saíram sem as permissões funcionais).
    */
-  grantVersion: 2,
+  grantVersion: 3,
   /**
    * Janela em que um login conta como "já tentamos de novo" depois de o ML
    * dizer que a autorização não existe na troca do código. A revogação do ML

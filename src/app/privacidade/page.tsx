@@ -55,10 +55,15 @@ export default async function PrivacidadePage() {
           novos dados.
         </p>
         <p>
-          A autorização é solicitada com os escopos{" "}
-          <strong>offline_access, read e write</strong>. O escopo de escrita é
-          necessário para operações que você dispara dentro do painel; não
-          alteramos anúncios, preços ou estoque por iniciativa própria.
+          A autorização dá à Maipo as permissões configuradas no aplicativo:{" "}
+          <strong>
+            leitura de vendas e envios, faturamento, métricas, publicidade,
+            promoções e mensagens, leitura e escrita de anúncios, e acesso
+            offline
+          </strong>{" "}
+          para sincronizar enquanto você não está no painel. A escrita é usada
+          só em operações que você dispara dentro do painel; não alteramos
+          anúncios, preços ou estoque por iniciativa própria.
         </p>
       </LegalSection>
 

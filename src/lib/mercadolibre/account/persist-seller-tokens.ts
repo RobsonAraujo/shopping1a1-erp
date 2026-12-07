@@ -104,7 +104,7 @@ export async function upsertSellerCredentials(
       new Error(
         refresh.reason === "decrypt_failed"
           ? "Could not decrypt the stored refresh token (ENCRYPTION_KEY rotated?)."
-          : "Missing refresh_token and no stored refresh for seller. Ensure OAuth authorization uses scope offline_access (re-login after enabling), or reuse session cookie on callback.",
+          : "Missing refresh_token and no stored refresh for seller. Ensure the DevCenter app has the Refresh Token OAuth flow checked (offline_access), then log in again.",
       ),
     );
     return { ok: false, reason: refresh.reason };

@@ -24,11 +24,10 @@ describe("formatApiErrorMessage", () => {
     );
   });
 
-  it("tells the seller ML refused the access and that reconnecting is not needed", () => {
+  it("tells the seller to reconnect when ML denied access by policy", () => {
     const message = formatApiErrorMessage("ml_reauthorize");
-    assert.match(message, /Mercado Livre está recusando/);
-    assert.match(message, /Não precisa reconectar/);
-    assert.doesNotMatch(message, /Reconectar Mercado Livre/);
+    assert.match(message, /Reconectar Mercado Livre/);
+    assert.match(message, /Nada do que já está salvo na Maipo é apagado/);
   });
 
   it("returns a friendly fallback for unmapped technical codes", () => {

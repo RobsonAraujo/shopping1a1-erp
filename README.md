@@ -90,7 +90,9 @@ http://localhost:3000/api/auth/mercadolibre/callback
 
 It must match `MERCADOLIBRE_REDIRECT_URI` in `.env` **exactly**.
 
-Login requests `scope=offline_access read write` to obtain a `refresh_token` and persist credentials in `ml_seller_credentials` (encrypted with `ENCRYPTION_KEY`).
+Login sends **no** `scope` parameter. ML then grants the functional permissions configured in the DevCenter app (as `urn:ml:…` scopes) plus `offline_access`, which returns a `refresh_token` as long as the app has the "Refresh Token" OAuth flow checked. Credentials are persisted in `ml_seller_credentials`, encrypted with `ENCRYPTION_KEY`.
+
+Do not add `scope=offline_access read write` back. With it, ML creates the authorization without any functional permission, and every new login gets `403 PolicyAgent` (Dec 2026).
 
 ### Cron in dev (optional)
 
@@ -231,7 +233,7 @@ Mock sales load automatically in development when `.mock/catalog-report-sales.js
 |---------|-------|
 | Prisma `Unknown field …` | Run `npm run db:generate` and restart the dev server |
 | ML login fails | `MERCADOLIBRE_REDIRECT_URI` matches DevCenter |
-| Login works but ML calls fail with `403 PolicyAgent` / `PA_UNAUTHORIZED_RESULT_FROM_POLICIES` | Functional permissions enabled in the DevCenter app, then bump `grantVersion` (see Mercado Livre (prod)) or use Reconectar Mercado Livre |
+| Login works but ML calls fail with `403 PolicyAgent` / `PA_UNAUTHORIZED_RESULT_FROM_POLICIES` | Run `scripts/probe-ml-access.ts` against prod. If the grant has no `urn:ml:` scopes, the authorization was narrowed: check that the login URL sends no `scope`, enable the functional permissions in the DevCenter app, then bump `grantVersion` (see Mercado Livre (prod)) or use Reconectar Mercado Livre |
 | Cron 401 | `CRON_SECRET` in cron-job.org Authorization header matches Vercel |
 | Cron 503 / no token | ML login done in that environment; stable `ENCRYPTION_KEY` |
 | Empty snapshots after poll | First poll creates a baseline; same status as before does not create a new snapshot |

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { exchangeCodeForTokens, isMissingGrantError, MlOAuthError } from "../oauth";
+import {
+  buildAuthorizationUrl,
+  exchangeCodeForTokens,
+  isMissingGrantError,
+  MlOAuthError,
+} from "../oauth";
 
 // Corpo real do ML (Bugsink, 2026-12-07): o consentimento tinha acabado de ser
 // dado, mas a revogação feita segundos antes apagou a autorização nova.
@@ -59,5 +64,22 @@ describe("isMissingGrantError", () => {
     );
     assert.equal(isMissingGrantError(new Error("unauthorized_client")), false);
     assert.equal(isMissingGrantError(undefined), false);
+  });
+});
+
+describe("buildAuthorizationUrl", () => {
+  // Bug de dez/2026: com `scope=offline_access read write` o ML criava a
+  // autorização sem nenhuma permissão funcional, e todo login novo levava 403.
+  it("não estreita o escopo da autorização", () => {
+    const url = new URL(buildAuthorizationUrl("estado-123"));
+    assert.equal(url.searchParams.has("scope"), false);
+  });
+
+  it("manda o code flow com o app, o retorno e o state", () => {
+    const params = new URL(buildAuthorizationUrl("estado-123")).searchParams;
+    assert.equal(params.get("response_type"), "code");
+    assert.equal(params.get("client_id"), process.env.MERCADOLIBRE_CLIENT_ID);
+    assert.equal(params.get("redirect_uri"), process.env.MERCADOLIBRE_REDIRECT_URI);
+    assert.equal(params.get("state"), "estado-123");
   });
 });
