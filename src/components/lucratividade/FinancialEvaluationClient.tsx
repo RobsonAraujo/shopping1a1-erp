@@ -192,7 +192,7 @@ export function FinancialEvaluationClient({
   const [customRange, setCustomRange] = useState<{ from: string; to: string } | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
-  const [showPaused, setShowPaused] = useState(false);
+  const [showPaused, setShowPaused] = useState(true);
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("all");
   // Recorte por tipo de anúncio — não reseta ao trocar de período.
   const [segment, setSegment] = useState<ListingSegment>("all");
