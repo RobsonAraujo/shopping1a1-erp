@@ -7,6 +7,7 @@ import {
   type RotinaOtherTask,
 } from "@/components/rotina/tasks/RotinaActionRow";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import type { RotinaRuleKey } from "@/lib/rotina/rules/rule-registry";
 import type { ActionProductBlock } from "@/lib/rotina/view/view-summary";
 
@@ -35,19 +36,12 @@ export function RotinaProductBlock({
   return (
     <li className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-[0_1px_2px_rgba(15,18,31,0.04)]">
       <div className="flex items-center gap-3 border-b border-[var(--border)] px-3 py-2.5 sm:px-4">
-        <a
-          href={listing.permalink}
-          target="_blank"
-          rel="noopener noreferrer"
-          tabIndex={-1}
-          aria-hidden
-          className="shrink-0"
-        >
+        <ItemPageLink mlItemId={listing.mlItemId} tabIndex={-1} aria-hidden className="shrink-0">
           <RotinaThumb src={listing.imageUrl} size={48} className="size-11 sm:size-12" />
-        </a>
+        </ItemPageLink>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[var(--foreground)]" title={listing.title}>
-            {listing.title}
+            <ItemPageLink mlItemId={listing.mlItemId}>{listing.title}</ItemPageLink>
           </p>
           <p className="mt-0.5 truncate text-xs text-[var(--muted-foreground)]">
             <span className="font-medium text-[var(--foreground)]">

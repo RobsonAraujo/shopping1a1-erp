@@ -16,6 +16,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from "react";
+import { ItemPageLink, MercadoLivreIconLink } from "@/components/shared/listings/ItemPageLink";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { CATEGORY_BADGE_CLASS } from "@/lib/ui/tone";
@@ -493,31 +494,33 @@ export const HOME_WIDGET_LIST_CAP = 5;
  * miniatura caiu de 48 para 36px porque agora o card é de uma coluna.
  */
 export function HomeWidgetListRow({
-  href,
+  mlItemId,
+  listingTitle,
+  mercadoLivre,
   imageUrl,
   title,
   subtitle,
   trailing,
   trailingClassName,
-  hint,
 }: {
-  href: string;
+  /** A linha abre a página do anúncio na Maipo. */
+  mlItemId: string;
+  /** Título do anúncio no ML — o texto longo que não cabe na linha. */
+  listingTitle: string;
+  /** O atalho para o ML no fim da linha: ver o anúncio ou editá-lo. */
+  mercadoLivre: { href: string; verb?: "Ver" | "Editar" };
   imageUrl?: string | null;
   title: string;
   subtitle?: string;
   trailing?: string;
   trailingClassName?: string;
-  /** `title` do link — o texto longo que não cabe na linha. */
-  hint?: string;
 }) {
   return (
-    <li>
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={hint}
-        className="-mx-2 flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--muted)]/40"
+    <li className="-mx-2 flex items-center gap-1 rounded-xl px-2 transition-colors hover:bg-[var(--muted)]/40">
+      <ItemPageLink
+        mlItemId={mlItemId}
+        title={listingTitle}
+        className="flex min-w-0 flex-1 items-center gap-2.5 py-2 hover:no-underline"
       >
         <span className="relative size-9 shrink-0 overflow-hidden rounded-lg bg-[var(--muted)]">
           {imageUrl ? (
@@ -558,7 +561,12 @@ export function HomeWidgetListRow({
             {trailing}
           </span>
         ) : null}
-      </a>
+      </ItemPageLink>
+      <MercadoLivreIconLink
+        href={mercadoLivre.href}
+        title={listingTitle}
+        verb={mercadoLivre.verb}
+      />
     </li>
   );
 }

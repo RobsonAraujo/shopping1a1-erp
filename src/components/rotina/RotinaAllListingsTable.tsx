@@ -18,6 +18,7 @@ import { RotinaTacosSimulator } from "@/components/rotina/simulator/RotinaTacosS
 import type { ListingTargetDraft } from "@/components/rotina/targets/RotinaListingTargetForm";
 import { RotinaListingTargetPopover } from "@/components/rotina/targets/RotinaListingTargetPopover";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
+import { ItemPageLink, MercadoLivreIconLink } from "@/components/shared/listings/ItemPageLink";
 import { ListingTypeTag } from "@/components/rotina/ListingTypeTag";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
 import { STATUS_PILL_CLASS } from "@/components/rotina/rule-visuals";
@@ -171,16 +172,19 @@ export function RotinaAllListingsTable({
             className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-xs"
           >
             <div className="flex gap-3">
-              <RotinaThumb src={row.imageUrl} size={44} className="size-11" />
+              <ItemPageLink mlItemId={row.mlItemId} tabIndex={-1} aria-hidden className="shrink-0">
+                <RotinaThumb src={row.imageUrl} size={44} className="size-11" />
+              </ItemPageLink>
               <div className="min-w-0 flex-1">
-                <a
-                  href={row.permalink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block truncate text-sm font-semibold text-[var(--foreground)]"
-                >
-                  {row.title}
-                </a>
+                <div className="flex min-w-0 items-center gap-1">
+                  <ItemPageLink
+                    mlItemId={row.mlItemId}
+                    className="block truncate text-sm font-semibold text-[var(--foreground)]"
+                  >
+                    {row.title}
+                  </ItemPageLink>
+                  <MercadoLivreIconLink href={row.permalink} title={row.title} />
+                </div>
                 <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-[var(--muted-foreground)]">
                   <SegmentTag segment={segmentOf(row)} />
                   <ListingTypeTag listingTypeId={row.listingTypeId} />
@@ -272,17 +276,25 @@ export function RotinaAllListingsTable({
               >
                 <td className="max-w-[22rem] px-3 py-2.5">
                   <div className="flex min-w-0 items-center gap-3">
-                    <RotinaThumb src={row.imageUrl} size={40} className="size-10" />
+                    <ItemPageLink
+                      mlItemId={row.mlItemId}
+                      tabIndex={-1}
+                      aria-hidden
+                      className="shrink-0"
+                    >
+                      <RotinaThumb src={row.imageUrl} size={40} className="size-10" />
+                    </ItemPageLink>
                     <div className="min-w-0">
-                      <a
-                        href={row.permalink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block truncate font-medium text-[var(--foreground)] hover:underline"
-                        title={row.title}
-                      >
-                        {row.title}
-                      </a>
+                      <div className="flex min-w-0 items-center gap-1">
+                        <ItemPageLink
+                          mlItemId={row.mlItemId}
+                          className="block truncate font-medium text-[var(--foreground)]"
+                          title={row.title}
+                        >
+                          {row.title}
+                        </ItemPageLink>
+                        <MercadoLivreIconLink href={row.permalink} title={row.title} />
+                      </div>
                       <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
                         <SegmentTag segment={segmentOf(row)} />
                         <ListingTypeTag listingTypeId={row.listingTypeId} />

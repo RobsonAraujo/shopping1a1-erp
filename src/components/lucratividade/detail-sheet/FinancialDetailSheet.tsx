@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { Calculator, ExternalLink, Layers2, TrendingUp } from "lucide-react";
+import { Calculator, ExternalLink, FileText, Layers2, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   SegmentedTabs,
@@ -17,6 +17,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import { ListingStatusBadge } from "@/components/shared/listings/ListingStatusBadge";
 import { CALCULATOR_PARAM } from "@/lib/calculadora/calculator-listings";
 import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
@@ -110,6 +111,14 @@ export function FinancialDetailSheet({
               </p>
             </div>
             <div className="flex flex-col items-end gap-1.5">
+              <ItemPageLink
+                mlItemId={row.mlItemId}
+                className="inline-flex items-center gap-1 text-sm text-[var(--primary)]"
+                title="Vendas, margem, estoque e catálogo deste anúncio numa página só"
+              >
+                Ver anúncio
+                <FileText className="size-3.5" aria-hidden />
+              </ItemPageLink>
               <Link
                 href={row.permalink}
                 target="_blank"

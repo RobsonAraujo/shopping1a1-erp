@@ -15,6 +15,7 @@ import { Breadcrumbs } from "@/components/shared/navigation/Breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
 import { catalogCompetitionConfig } from "@/config/catalog-competition";
+import { mlItemIdSchema } from "@/lib/api/api-validation";
 import { logServerError, publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import {
   loadItemCatalog,
@@ -29,7 +30,7 @@ import type { ItemBody } from "@/lib/mercadolibre/types";
 import { getOrganizationContext } from "@/lib/organizations/context";
 
 type PageProps = {
-  params: Promise<{ id: string }>;
+  params: Promise<{ mlItemId: string }>;
 };
 
 const FALLBACK_TITLE = "Detalhe do anúncio";
@@ -38,11 +39,11 @@ const FALLBACK_TITLE = "Detalhe do anúncio";
 const getItem = cache(fetchItemById);
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id } = await params;
+  const { mlItemId } = await params;
   const { accessToken } = readSession(await cookies());
-  if (!accessToken) return { title: FALLBACK_TITLE };
+  if (!accessToken || !mlItemIdSchema.safeParse(mlItemId).success) return { title: FALLBACK_TITLE };
   try {
-    return { title: (await getItem(accessToken, id))?.title ?? FALLBACK_TITLE };
+    return { title: (await getItem(accessToken, mlItemId))?.title ?? FALLBACK_TITLE };
   } catch {
     // A página mostra o erro; aqui só falta o título da aba.
     return { title: FALLBACK_TITLE };
@@ -56,7 +57,7 @@ async function settle<T>(section: string, work: Promise<T>): Promise<LoadResult<
   try {
     return { ok: true, data: await work };
   } catch (error) {
-    logServerError(`dashboard/items ${section}`, error);
+    logServerError(`dashboard/anuncios ${section}`, error);
     return { ok: false };
   }
 }
@@ -83,7 +84,9 @@ function SectionFailure({ what }: { what: string }) {
 }
 
 export default async function ItemDetailPage({ params }: PageProps) {
-  const { id } = await params;
+  const { mlItemId } = await params;
+  // O código vem da URL: só um id de anúncio vai para a API do ML.
+  if (!mlItemIdSchema.safeParse(mlItemId).success) notFound();
   const { accessToken, userId } = readSession(await cookies());
   if (!accessToken || userId === undefined) return null;
 
@@ -92,12 +95,12 @@ export default async function ItemDetailPage({ params }: PageProps) {
 
   let item: ItemBody | null;
   try {
-    item = await getItem(accessToken, id);
+    item = await getItem(accessToken, mlItemId);
   } catch (error) {
     return (
       <UserFeedback title="Não foi possível abrir o anúncio">
         {publicPageLoadMessage(
-          "dashboard/items",
+          "dashboard/anuncios",
           error,
           "O Mercado Livre não respondeu agora. Tente de novo em instantes.",
         )}

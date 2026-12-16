@@ -29,12 +29,13 @@ async function loadCatalogEligible(): Promise<CatalogEligiblePayload> {
 function EligibleRow({ row }: { row: CatalogEligibleRow }) {
   return (
     <HomeWidgetListRow
-      href={row.permalink}
+      mlItemId={row.mlItemId}
+      listingTitle={row.title}
+      mercadoLivre={{ href: row.permalink }}
       imageUrl={row.imageUrl}
       title={row.sku ?? "Sem SKU"}
       subtitle={`${row.soldQuantity.toLocaleString("pt-BR")} vendidos`}
       trailing={formatFinancialMoney(row.price)}
-      hint={`${row.title} · abrir no Mercado Livre`}
     />
   );
 }

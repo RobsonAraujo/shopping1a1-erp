@@ -15,7 +15,9 @@ export function DashboardPmaAlertPanel({ rows }: { rows: PmaAlertRow[] }) {
       {rows.slice(0, HOME_WIDGET_LIST_CAP).map((row) => (
         <HomeWidgetListRow
           key={row.mlItemId}
-          href={sellerListingModifyUrl(row.mlItemId)}
+          mlItemId={row.mlItemId}
+          listingTitle={row.title}
+          mercadoLivre={{ href: sellerListingModifyUrl(row.mlItemId), verb: "Editar" }}
           imageUrl={row.imageUrl}
           title={row.sku}
           subtitle={`${formatFinancialMoney(row.currentPrice)} · PMA ${formatFinancialMoney(row.pmaPrice)}`}
@@ -23,7 +25,6 @@ export function DashboardPmaAlertPanel({ rows }: { rows: PmaAlertRow[] }) {
             maximumFractionDigits: 1,
           })}%`}
           trailingClassName="text-rose-700"
-          hint={`${row.title} · editar no Mercado Livre`}
         />
       ))}
     </HomeWidgetList>

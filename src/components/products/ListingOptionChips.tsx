@@ -7,6 +7,7 @@ import {
   type ListingOptionChip,
 } from "@/lib/products/listing-groups/listing-option-label";
 import { cn } from "@/lib/utils";
+import { itemPageHref } from "@/lib/items/item-page-href";
 
 /**
  * Etiquetas das opções de venda de um produto (o mesmo padrão do Estoque):
@@ -38,7 +39,7 @@ export function ListingOptionChips({
         const duplicate = Boolean(option.registered && !option.isPrincipal);
         return (
           <span key={option.mlItemId} className="inline-flex items-center gap-1">
-            <Link href={`/dashboard/items/${option.mlItemId}`} title={option.mlItemId}>
+            <Link href={itemPageHref(option.mlItemId)} title={option.mlItemId}>
               <Badge
                 variant={option.isPrincipal ? "outline" : "muted"}
                 className="px-1.5 py-0 text-[10px] font-normal hover:bg-[var(--accent)]"

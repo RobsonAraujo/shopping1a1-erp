@@ -12,6 +12,7 @@ import { supplierPathSegment } from "@/lib/compras/analysis/purchase-analysis";
 import type { OperationsBoardCard } from "@/lib/compras/board/replenishment-cycle-data";
 import { listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
 import { cn } from "@/lib/utils";
+import { itemPageHref } from "@/lib/items/item-page-href";
 
 function OperationsCardHeader({ card, menu }: { card: OperationsBoardCard; menu?: ReactNode }) {
   const urgent = card.kind === "purchase" ? card.purchaseIsOverdue : card.searchIsOverdue;
@@ -108,7 +109,7 @@ function OperationsCardFooter({ card }: { card: OperationsBoardCard }) {
   return (
     <div className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--muted)]/20 px-3 py-2">
       <Button asChild size="sm" variant="secondary" className="h-7 w-full gap-1.5 text-xs font-semibold">
-        <Link href={`/dashboard/items/${card.mlItemId}`} prefetch={false} draggable={false}>
+        <Link href={itemPageHref(card.mlItemId)} prefetch={false} draggable={false}>
           Ver anúncio
           <ExternalLink className="size-3.5" aria-hidden />
         </Link>

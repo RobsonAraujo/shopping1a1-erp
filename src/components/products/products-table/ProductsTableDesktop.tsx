@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
 import { ProductThumbnail } from "@/components/products/ProductThumbnail";
 import { ListingOptionChips } from "@/components/products/ListingOptionChips";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import { itemListSearchEmptyMessage } from "@/components/shared/listings/ItemListSearch";
 import { SortableTh } from "@/components/ui/sortable-th";
 import { formatFinancialMoney, formatFinancialPercent } from "@/lib/pricing/financial-margin";
@@ -119,13 +120,26 @@ export function ProductsTableDesktop({
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <ProductThumbnail
-                        src={product.imageUrl}
-                        alt={product.sku ?? product.mlItemId}
-                        size={40}
-                      />
+                      <ItemPageLink
+                        mlItemId={product.mlItemId}
+                        tabIndex={-1}
+                        aria-hidden
+                        className="shrink-0"
+                      >
+                        <ProductThumbnail
+                          src={product.imageUrl}
+                          alt={product.sku ?? product.mlItemId}
+                          size={40}
+                        />
+                      </ItemPageLink>
                       <div className="min-w-0">
-                        <span className="font-medium">{product.sku ?? "—"}</span>
+                        <ItemPageLink
+                          mlItemId={product.mlItemId}
+                          title="Abrir a página do anúncio"
+                          className="font-medium"
+                        >
+                          {product.sku ?? product.mlItemId}
+                        </ItemPageLink>
                         {!product.active || product.needsCostReview ? (
                           <div className="mt-1 flex flex-wrap gap-1">
                             {!product.active ? (

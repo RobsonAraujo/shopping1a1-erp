@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
 import { StatusPill } from "@/components/shared/metrics/StatusPill";
 import { curvaAConfig } from "@/config/curva-a";
@@ -45,18 +45,13 @@ export function ProductTitleLink({
   className?: string;
 }) {
   return (
-    <Link
-      href={`/dashboard/items/${product.mlItemId}`}
-      // Sem prefetch: seriam dezenas de chamadas ao servidor só de abrir a lista.
-      prefetch={false}
+    <ItemPageLink
+      mlItemId={product.mlItemId}
       title={product.title}
-      className={cn(
-        "rounded-sm font-medium text-[var(--foreground)] hover:text-[var(--primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
-        className,
-      )}
+      className={cn("font-medium text-[var(--foreground)] hover:text-[var(--primary)]", className)}
     >
       {product.title}
-    </Link>
+    </ItemPageLink>
   );
 }
 

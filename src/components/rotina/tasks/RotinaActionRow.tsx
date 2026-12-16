@@ -25,6 +25,7 @@ import {
 } from "@/components/rotina/targets/RotinaListingTargetForm";
 import { RotinaTacosSimulator } from "@/components/rotina/simulator/RotinaTacosSimulator";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import { ListingTypeTag } from "@/components/rotina/ListingTypeTag";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
 import {
@@ -330,26 +331,17 @@ export function RotinaActionRow({
     >
       <div className="flex gap-3 p-3 sm:gap-4 sm:p-4">
         {nested ? null : (
-          <a
-            href={listing.permalink}
-            target="_blank"
-            rel="noopener noreferrer"
-            tabIndex={-1}
-            aria-hidden
-            className="shrink-0"
-          >
+          <ItemPageLink mlItemId={listing.mlItemId} tabIndex={-1} aria-hidden className="shrink-0">
             <RotinaThumb src={listing.imageUrl} size={56} className="size-12 sm:size-14" />
-          </a>
+          </ItemPageLink>
         )}
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2">
             {nested ? (
-              <a
-                href={listing.permalink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-w-0 items-center gap-2 rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:flex-1"
+              <ItemPageLink
+                mlItemId={listing.mlItemId}
+                className="flex min-w-0 items-center gap-2 sm:flex-1"
                 title={`${listing.title} · ${listing.mlItemId}`}
               >
                 {optionLabel ? (
@@ -358,17 +350,15 @@ export function RotinaActionRow({
                 <span className="truncate font-mono text-xs font-semibold text-[var(--foreground)]">
                   {listing.mlItemId}
                 </span>
-              </a>
+              </ItemPageLink>
             ) : (
-              <a
-                href={listing.permalink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-w-0 truncate rounded text-sm font-semibold text-[var(--foreground)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:flex-1"
+              <ItemPageLink
+                mlItemId={listing.mlItemId}
+                className="min-w-0 truncate text-sm font-semibold text-[var(--foreground)] sm:flex-1"
                 title={listing.title}
               >
                 {listing.title}
-              </a>
+              </ItemPageLink>
             )}
             {hasPills ? (
               <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:justify-end">

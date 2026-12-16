@@ -6,6 +6,7 @@ import { reportsConfig } from "@/config/reports";
 import { catalogStatusLabel } from "@/lib/catalog-report/catalog-status-label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { UserFeedback } from "@/components/ui/user-feedback";
 
@@ -353,6 +354,11 @@ export function CatalogCompetitionItemReportClient({ itemId }: { itemId: string 
                   {data.item.mlItemId}
                 </div>
               </div>
+              <Button asChild variant="outline" size="sm" className="shrink-0">
+                <ItemPageLink mlItemId={data.item.mlItemId} className="hover:no-underline">
+                  Ver anúncio
+                </ItemPageLink>
+              </Button>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--border)] pt-3 text-xs text-[var(--muted-foreground)]">
               <span>

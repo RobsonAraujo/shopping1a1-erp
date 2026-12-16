@@ -15,6 +15,7 @@ import { CalculatorTargetControl } from "@/components/calculadora/CalculatorTarg
 import { RotinaPriceSimulator } from "@/components/rotina/simulator/RotinaPriceSimulator";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import { fetchCalculatorApi, type CalculatorApi } from "@/lib/calculadora/calculator-api";
 import type { CalculatorListing } from "@/lib/calculadora/calculator-listings";
 import { effectiveCostFromNf } from "@/lib/calculadora/purchase-cost";
@@ -251,7 +252,13 @@ export function CalculatorPanel({
         <RotinaThumb src={listing.imageUrl} size={48} className="size-12" />
         <div className="min-w-0">
           <Heading className="line-clamp-2 text-base font-semibold leading-snug text-[var(--foreground)]">
-            {listing.title}
+            {demo ? (
+              listing.title
+            ) : (
+              <ItemPageLink mlItemId={mlItemId} title="Abrir a página do anúncio">
+                {listing.title}
+              </ItemPageLink>
+            )}
           </Heading>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
             <SegmentTag segment={listing.catalogListing ? "catalog" : "own"} />

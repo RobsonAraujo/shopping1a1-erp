@@ -22,6 +22,12 @@ const nextConfig: NextConfig = {
         destination: "/dashboard/acoes",
         permanent: false,
       },
+      // A página do anúncio morava em /dashboard/items: links salvos continuam valendo.
+      {
+        source: "/dashboard/items/:mlItemId",
+        destination: "/dashboard/anuncios/:mlItemId",
+        permanent: false,
+      },
     ];
   },
   async headers() {

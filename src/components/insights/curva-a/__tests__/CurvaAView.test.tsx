@@ -77,7 +77,7 @@ describe("CurvaAView", () => {
     const screen = render(viewData({ curveCount: 5, products }));
     assert.equal(screen.getAllByRole("link", { name: /^Produto \d$/ }).length, 5);
     const fifth = screen.getByRole("link", { name: "Produto 5" });
-    assert.equal(fifth.getAttribute("href"), "/dashboard/items/MLB5");
+    assert.equal(fifth.getAttribute("href"), "/dashboard/anuncios/MLB5");
     assert.match(fifth.closest("li")?.textContent ?? "", /5º/);
   });
 

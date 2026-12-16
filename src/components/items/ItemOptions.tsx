@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ListingOption } from "@/lib/products/listing-groups/listing-groups";
 import { listingOptionLabel } from "@/lib/products/listing-groups/listing-option-label";
 import { cn } from "@/lib/utils";
+import { itemPageHref } from "@/lib/items/item-page-href";
 
 /** Troca entre as opções de venda do mesmo produto (Clássico, Premium…). */
 export function ItemOptions({
@@ -23,7 +24,7 @@ export function ItemOptions({
           return (
             <li key={option.mlItemId}>
               <Link
-                href={`/dashboard/items/${option.mlItemId}`}
+                href={itemPageHref(option.mlItemId)}
                 prefetch={false}
                 aria-current={isCurrent ? "page" : undefined}
                 className={cn(

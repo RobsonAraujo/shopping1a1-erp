@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
+import { within } from "@testing-library/dom";
 import { act, renderIntoDocument } from "@/test-setup/render";
 import { HomeWidgetCatalogoElegivel } from "@/components/home/widgets/HomeWidgetCatalogoElegivel";
 import type {
@@ -58,10 +59,11 @@ describe("HomeWidgetCatalogoElegivel", () => {
     assert.match(text, /Elegíveis para catálogo/);
     assert.match(text, /SKU-1/);
     assert.match(text, /SKU-2/);
-    assert.equal(
-      container.querySelector("a[title]")?.getAttribute("href"),
-      "https://produto.mercadolivre.com.br/MLB-1",
-    );
+    // A linha abre a página do anúncio na Maipo; o ML fica no ícone ao lado.
+    const page = within(container).getByRole("link", { name: /SKU-1/ });
+    assert.equal(page.getAttribute("href"), "/dashboard/anuncios/MLB1");
+    const ml = within(container).getByRole("link", { name: "Ver Produto 1 no Mercado Livre" });
+    assert.equal(ml.getAttribute("href"), "https://produto.mercadolivre.com.br/MLB-1");
     unmount();
   });
 

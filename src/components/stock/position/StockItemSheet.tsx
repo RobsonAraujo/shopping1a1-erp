@@ -32,6 +32,7 @@ import {
   splitFullBreakdown,
   todayYmd,
 } from "@/components/stock/stock-format";
+import { itemPageHref } from "@/lib/items/item-page-href";
 
 const LOT_STATUS_LABEL = { active: "Vigente", queued: "Na fila", depleted: "Esgotado" } as const;
 
@@ -171,7 +172,7 @@ export function StockItemSheet({
               </SheetDescription>
               <div className="mt-2 flex flex-wrap gap-1">
                 {row.listings.map((l) => (
-                  <Link key={l.mlItemId} href={`/dashboard/items/${l.mlItemId}`}>
+                  <Link key={l.mlItemId} href={itemPageHref(l.mlItemId)}>
                     <Badge variant={l.registered ? "outline" : "muted"} className="font-normal hover:bg-[var(--accent)]">
                       {listingTypeLabel(l.listingTypeId)} · {l.mlItemId}
                       {l.registered ? "" : " · sem cadastro"}

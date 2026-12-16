@@ -62,7 +62,9 @@ function ExpiringRow({ row }: { row: PromotionSummaryRow }) {
   const urgent = row.daysUntilEnd !== null && row.daysUntilEnd <= 1;
   return (
     <HomeWidgetListRow
-      href={row.permalink}
+      mlItemId={row.mlItemId}
+      listingTitle={row.title}
+      mercadoLivre={{ href: row.permalink }}
       imageUrl={row.imageUrl}
       title={row.optionLabel ? `${row.sku ?? "Sem SKU"} · ${row.optionLabel}` : (row.sku ?? "Sem SKU")}
       subtitle={joinSubtitle([
@@ -73,7 +75,6 @@ function ExpiringRow({ row }: { row: PromotionSummaryRow }) {
       ])}
       trailing={daysUntilLabel(row.daysUntilEnd)}
       trailingClassName={urgent ? "text-rose-700" : "text-amber-800"}
-      hint={`${row.title} · abrir no Mercado Livre`}
     />
   );
 }
@@ -81,7 +82,9 @@ function ExpiringRow({ row }: { row: PromotionSummaryRow }) {
 function WithoutPromotionRow({ row }: { row: PromotionSummaryRow }) {
   return (
     <HomeWidgetListRow
-      href={row.permalink}
+      mlItemId={row.mlItemId}
+      listingTitle={row.title}
+      mercadoLivre={{ href: row.permalink }}
       imageUrl={row.imageUrl}
       title={row.optionLabel ? `${row.sku ?? "Sem SKU"} · ${row.optionLabel}` : (row.sku ?? "Sem SKU")}
       subtitle={joinSubtitle([
@@ -89,7 +92,6 @@ function WithoutPromotionRow({ row }: { row: PromotionSummaryRow }) {
         row.catalogListing && "Catálogo",
       ])}
       trailing={formatFinancialMoney(row.salePrice)}
-      hint={`${row.title} · abrir no Mercado Livre`}
     />
   );
 }

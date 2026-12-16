@@ -114,13 +114,14 @@ export function DashboardCatalogLosingPanel({
         {rows.slice(0, loaded ? rows.length : HOME_WIDGET_LIST_CAP).map((row) => (
           <HomeWidgetListRow
             key={row.mlItemId}
-            href={sellerListingModifyUrl(row.mlItemId)}
+            mlItemId={row.mlItemId}
+            listingTitle={row.title}
+            mercadoLivre={{ href: sellerListingModifyUrl(row.mlItemId), verb: "Editar" }}
             imageUrl={row.imageUrl}
             title={row.sku}
             subtitle={`${formatFinancialMoney(row.sellerPrice)} · ganhar ${formatFinancialMoney(row.priceToWin)}`}
             trailing={row.gap != null ? formatFinancialMoney(row.gap) : "Perdendo"}
             trailingClassName="text-rose-700"
-            hint={`${row.title} · editar no Mercado Livre`}
           />
         ))}
       </HomeWidgetList>

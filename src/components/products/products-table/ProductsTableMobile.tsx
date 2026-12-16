@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
 import { ProductThumbnail } from "@/components/products/ProductThumbnail";
 import { ListingOptionChips } from "@/components/products/ListingOptionChips";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import { itemListSearchEmptyMessage } from "@/components/shared/listings/ItemListSearch";
 import { formatFinancialMoney, formatFinancialPercent } from "@/lib/pricing/financial-margin";
 import type { ProductsTableProps } from "@/components/products/products-table/types";
@@ -70,14 +71,23 @@ export function ProductsTableMobile({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-2.5">
-                <ProductThumbnail
-                  src={product.imageUrl}
-                  alt={product.sku ?? product.mlItemId}
-                  size={44}
-                />
+                <ItemPageLink
+                  mlItemId={product.mlItemId}
+                  tabIndex={-1}
+                  aria-hidden
+                  className="shrink-0"
+                >
+                  <ProductThumbnail
+                    src={product.imageUrl}
+                    alt={product.sku ?? product.mlItemId}
+                    size={44}
+                  />
+                </ItemPageLink>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-[var(--foreground)]">
-                    {product.sku ?? "—"}
+                    <ItemPageLink mlItemId={product.mlItemId}>
+                      {product.sku ?? product.mlItemId}
+                    </ItemPageLink>
                   </p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
                     NCM {product.ncm ?? "—"}

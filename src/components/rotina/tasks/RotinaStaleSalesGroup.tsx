@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronRight, ExternalLink, EyeOff, MoreHorizontal } from "lucide-react";
 import { ListingTypeTag } from "@/components/rotina/ListingTypeTag";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
 import {
   RULE_ACCENT_CLASS,
@@ -264,11 +265,18 @@ export function RotinaStaleSalesGroup({
                     )}
                   >
                     <div className="flex gap-3 px-3 py-3 sm:px-4">
-                      <RotinaThumb
-                        src={listing.imageUrl}
-                        size={56}
-                        className="size-14 shrink-0 rounded-lg"
-                      />
+                      <ItemPageLink
+                        mlItemId={listing.mlItemId}
+                        tabIndex={-1}
+                        aria-hidden
+                        className="shrink-0"
+                      >
+                        <RotinaThumb
+                          src={listing.imageUrl}
+                          size={56}
+                          className="size-14 rounded-lg"
+                        />
+                      </ItemPageLink>
                       <div className="min-w-0 flex-1">
                         {visual.pill || row.continues ? (
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -297,7 +305,9 @@ export function RotinaStaleSalesGroup({
                           </div>
                         ) : null}
                         <p className="mt-1 truncate text-[15px] font-medium text-[var(--foreground)]">
-                          {listing.title}
+                          <ItemPageLink mlItemId={listing.mlItemId} title={listing.title}>
+                            {listing.title}
+                          </ItemPageLink>
                         </p>
                         <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
                           <SegmentTag segment={row.segment} />

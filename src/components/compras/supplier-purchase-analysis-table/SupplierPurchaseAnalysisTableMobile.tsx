@@ -29,6 +29,7 @@ import {
   type SupplierPurchaseAnalysisTableProps,
 } from "@/components/compras/supplier-purchase-analysis-table/types";
 import { listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
+import { itemPageHref } from "@/lib/items/item-page-href";
 
 export function SupplierPurchaseAnalysisTableMobile({
   rows,
@@ -68,7 +69,7 @@ export function SupplierPurchaseAnalysisTableMobile({
                 <div className="flex min-w-0 gap-3">
                   <Link
                     prefetch={false}
-                    href={`/dashboard/items/${row.item.id}`}
+                    href={itemPageHref(row.item.id)}
                     className="relative shrink-0 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--muted)]"
                   >
                     {imageUrl ? (

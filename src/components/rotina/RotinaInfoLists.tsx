@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
+import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
 import {
   formatClock,
@@ -86,30 +87,28 @@ function InfoSection({
   );
 }
 
-function ItemLink({ href, title }: { href: string; title: string }) {
+function ItemLink({ mlItemId, title }: { mlItemId: string; title: string }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="min-w-0 truncate font-medium text-[var(--foreground)] hover:underline"
+    <ItemPageLink
+      mlItemId={mlItemId}
+      className="min-w-0 truncate font-medium text-[var(--foreground)]"
       title={title}
     >
       {title}
-    </a>
+    </ItemPageLink>
   );
 }
 
 /** Uma linha das listas: anúncio em cima, o que aconteceu com ele embaixo. */
 function Row({
   imageUrl,
-  href,
+  mlItemId,
   title,
   aside,
   children,
 }: {
   imageUrl: string | null;
-  href: string;
+  mlItemId: string;
   title: string;
   aside?: ReactNode;
   children?: ReactNode;
@@ -120,7 +119,7 @@ function Row({
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
           <span className="flex min-w-0 flex-1">
-            <ItemLink href={href} title={title} />
+            <ItemLink mlItemId={mlItemId} title={title} />
           </span>
           {aside}
         </div>
@@ -205,7 +204,7 @@ export function RotinaInfoLists({
     <Row
       key={action.id}
       imageUrl={action.listing.imageUrl}
-      href={action.listing.permalink}
+      mlItemId={action.listing.mlItemId}
       title={action.listing.title}
       aside={
         <>
@@ -229,7 +228,7 @@ export function RotinaInfoLists({
     <Row
       key={key}
       imageUrl={item.imageUrl}
-      href={item.permalink}
+      mlItemId={item.mlItemId}
       title={item.title}
     >
       {detail}
@@ -348,17 +347,15 @@ export function RotinaInfoLists({
         <InfoSection title="Próprios que já têm catálogo ligado" count={info.linkedCatalog.length}>
           {info.linkedCatalog.map((pair) => (
             <div key={pair.catalog.mlItemId} className="flex flex-wrap items-center gap-x-1.5">
-              <ItemLink href={pair.own.permalink} title={pair.own.title} />
+              <ItemLink mlItemId={pair.own.mlItemId} title={pair.own.title} />
               <span>
                 ({formatUnitsRate(pair.own.unitsPerDay)}) → catálogo{" "}
-                <a
-                  href={pair.catalog.permalink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-[var(--foreground)] hover:underline"
+                <ItemPageLink
+                  mlItemId={pair.catalog.mlItemId}
+                  className="font-medium text-[var(--foreground)]"
                 >
                   {pair.catalog.mlItemId}
-                </a>{" "}
+                </ItemPageLink>{" "}
                 ({formatUnitsRate(pair.catalog.unitsPerDay)}
                 {pair.catalog.listedAt
                   ? `, desde ${formatShortDate(pair.catalog.listedAt, timeZone)}`

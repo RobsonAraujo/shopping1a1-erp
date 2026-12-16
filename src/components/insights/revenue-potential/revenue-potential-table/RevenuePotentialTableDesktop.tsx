@@ -9,6 +9,7 @@ import type {
   SortKey,
   SortDir,
 } from "@/components/insights/revenue-potential/revenue-potential-table/types";
+import { itemPageHref } from "@/lib/items/item-page-href";
 
 function fmtBrl(n: number): string {
   return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -139,7 +140,7 @@ export function RevenuePotentialTableDesktop({
                 <div className="flex min-w-0 items-center gap-2">
                   <Link
                     prefetch={false}
-                    href={`/dashboard/items/${row.mlItemId}`}
+                    href={itemPageHref(row.mlItemId)}
                     className="relative shrink-0 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--muted)]"
                   >
                     {row.imageUrl ? (
