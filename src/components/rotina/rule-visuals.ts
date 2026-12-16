@@ -15,23 +15,14 @@ import {
   Users,
 } from "lucide-react";
 import type { RotinaRuleKey, RotinaSegment } from "@/lib/rotina/rules/rule-registry";
-import {
-  CATEGORY_BADGE_CLASS,
-  CATEGORY_TEXT_CLASS,
-  STATUS_PILL_CLASS,
-  type CategoryTone,
-  type StatusTone,
-} from "@/lib/ui/tone";
+import { CATEGORY_BADGE_CLASS, STATUS_PILL_CLASS, type StatusTone } from "@/lib/ui/tone";
 
 /**
- * Duas famílias de cor, que não se misturam (ver `src/lib/ui/tone.ts`):
- *
- * - **Tema** (tom de categoria): a família da tarefa — catálogo, preço,
- *   promoção, ADS, vendas. Pinta o ícone do grupo, então todo grupo tem cor e a cor
- *   diz de que assunto ele é. Nunca quer dizer "bom" ou "ruim".
- * - **Estado** (`tone`): urgência, só dentro do card — catálogo **perdendo** é
- *   vermelho, **dividindo** o 1º lugar é amarelo, **ganhando com folga para
- *   subir** é verde (faixa lateral + pílula).
+ * Cor só para **estado** (`tone`): catálogo **perdendo** é vermelho, **dividindo**
+ * o 1º lugar é âmbar, **ganhando com folga para subir** é verde (faixa lateral +
+ * pílula). O tema (catálogo, preço, promoção, ADS, vendas) só agrupa a lista e
+ * não tem cor própria: com uma cor por tema, o âmbar da promoção e o verde do
+ * ADS se confundiam com "atenção" e "ok" (decisão do usuário, 12/2026).
  */
 export type RuleTheme = "catalog" | "price" | "promo" | "ads" | "sales";
 
@@ -46,15 +37,6 @@ export type RuleVisual = {
    * sozinho não diz qual é a situação ("Brigar no catálogo" × "Ganhar sozinho").
    */
   taskHint: string | null;
-};
-
-/** Catálogo = violeta, a mesma cor da etiqueta "Catálogo" dos cards. */
-const THEME_TONE: Record<RuleTheme, CategoryTone> = {
-  catalog: "violet",
-  price: "rose",
-  promo: "amber",
-  ads: "emerald",
-  sales: "primary",
 };
 
 export const RULE_VISUALS: Record<RotinaRuleKey, RuleVisual> = {
@@ -103,15 +85,8 @@ export const RULE_THEME_LABEL: Record<RuleTheme, string> = {
   sales: "Vendas",
 };
 
-/** Cor do título do tema na lista do dia. */
-export function themeTextClass(theme: RuleTheme): string {
-  return CATEGORY_TEXT_CLASS[THEME_TONE[theme]];
-}
-
-/** Fundo + cor do ícone da tarefa (cabeçalho do grupo, lista de Metas): o tema. */
-export function ruleIconClass(rule: RotinaRuleKey): string {
-  return CATEGORY_BADGE_CLASS[THEME_TONE[RULE_VISUALS[rule].theme]];
-}
+/** Fundo + cor do ícone da tarefa (cabeçalho do grupo, lista de Metas): o azul da marca em todas. */
+export const RULE_ICON_CLASS = CATEGORY_BADGE_CLASS.primary;
 
 /** Faixa à esquerda do card. */
 export const RULE_ACCENT_CLASS: Record<RuleVisual["tone"], string> = {
@@ -123,14 +98,17 @@ export const RULE_ACCENT_CLASS: Record<RuleVisual["tone"], string> = {
 
 /**
  * Próprio × Catálogo é **categoria** (nomeia o tipo de anúncio), não estado:
- * por isso o tom de categoria de `tone.ts`, nunca vermelho/amarelo/verde.
+ * etiqueta neutra, o ícone é que diferencia.
  */
+const SEGMENT_TAG_CLASS =
+  "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]/80";
+
 export const SEGMENT_VISUALS: Record<
   RotinaSegment,
   { label: string; icon: LucideIcon; className: string }
 > = {
-  own: { label: "Próprio", icon: Store, className: CATEGORY_BADGE_CLASS.primary },
-  catalog: { label: "Catálogo", icon: LayoutList, className: CATEGORY_BADGE_CLASS.violet },
+  own: { label: "Próprio", icon: Store, className: SEGMENT_TAG_CLASS },
+  catalog: { label: "Catálogo", icon: LayoutList, className: SEGMENT_TAG_CLASS },
 };
 
 export { STATUS_PILL_CLASS };

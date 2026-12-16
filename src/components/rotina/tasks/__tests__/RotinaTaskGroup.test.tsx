@@ -146,10 +146,11 @@ describe("RotinaTaskGroup", () => {
         (button) => button.textContent?.trim() === "Feito",
       );
       assert.equal(done.length, 2);
-      // A faixa de cada opção diz o tipo: Clássico azul, Premium magenta.
-      assert.ok(container.querySelector("li.border-l-sky-500"), "faixa da Clássico");
-      assert.ok(container.querySelector("li.border-l-fuchsia-500"), "faixa da Premium");
-      assert.equal(container.querySelector("li.border-l-rose-500"), null);
+      // Faixa lateral só diz estado: as opções (tipo) ficam sem ela.
+      const striped = [...container.querySelectorAll("li")].filter((item) =>
+        /\bborder-l-(sky|fuchsia|rose|amber|emerald)-/.test(item.className),
+      );
+      assert.equal(striped.length, 0);
     });
 
     it("does not repeat the product in the closed preview", () => {

@@ -2,13 +2,13 @@
 
 import { AlertTriangle, Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { RotinaFigureCell, RotinaFigurePanel } from "@/components/rotina/tasks/RotinaFigurePanel";
 import { formatMoney, formatPercent } from "@/lib/rotina/format";
 import type { RotinaFloorView } from "@/lib/rotina/floors/floor-view";
+import { STATUS_TEXT_CLASS } from "@/lib/ui/tone";
 import { cn } from "@/lib/utils";
 
-function moneyOrDash(value: number | null): string {
-  return value === null ? "—" : formatMoney(value);
-}
+const TITLE = "Até onde dá para ir";
 
 const REASON_TEXT: Record<RotinaFloorView["reason"], string> = {
   ok: "",
@@ -18,14 +18,18 @@ const REASON_TEXT: Record<RotinaFloorView["reason"], string> = {
   not_computed: "Preço mínimo ainda não calculado: clique em Atualizar.",
 };
 
-const PANEL_CLASS = "rounded-lg border border-[var(--border)]/70 bg-[var(--muted)]/35 px-3 py-2.5 text-xs";
-const LABEL_CLASS =
-  "block text-[10px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]";
+/** Rótulo do piso que vale: de onde ele saiu (após ADS, MC ou PMA). */
+function floorLabel(floor: RotinaFloorView, target: string): string {
+  if (floor.boundBy === "pma") return "Mínimo (é o seu PMA)";
+  return floor.afterAdsPrice !== null
+    ? `Mínimo para ${target} após ADS`
+    : `Mínimo para ${target} pela MC`;
+}
 
 /**
- * "Até onde dá para ir" de uma ação. Mostra o piso que vale (margem após ADS ou
- * PMA), os dois mínimos (após ADS e MC), o desconto máximo para promoção e as
- * faixas de preço a evitar.
+ * "Até onde dá para ir" de uma ação: o piso que vale em destaque e, ao lado, só
+ * os mínimos que dão outro número (MC, após ADS), o desconto máximo para
+ * promoção e as faixas de preço a evitar.
  */
 export function RotinaFloorBox({
   floor,
@@ -42,104 +46,116 @@ export function RotinaFloorBox({
 }) {
   if (floor.effectivePrice === null) {
     return (
-      <div className={cn(PANEL_CLASS, className)}>
-        <span className={LABEL_CLASS}>Até onde dá para ir</span>
-        <p className="mt-1 leading-relaxed text-[var(--muted-foreground)]">
+      <section
+        aria-label={TITLE}
+        className={cn("rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3.5", className)}
+      >
+        <h4 className="text-sm font-semibold text-[var(--foreground)]">{TITLE}</h4>
+        <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-foreground)]">
           {REASON_TEXT[floor.reason] || REASON_TEXT.not_computed}
         </p>
-      </div>
+      </section>
     );
   }
 
   const target = formatPercent(floor.targetPercent);
+  const effective = floor.effectivePrice;
   const discountBase =
     showDiscount && floor.maxDiscountPercent !== null ? floor.discountBase : null;
-  const discount = discountBase !== null;
+  const otherFloors = [
+    { key: "afterAds", label: "Após ADS", value: floor.afterAdsPrice },
+    { key: "mc", label: "Pela MC", value: floor.mcPrice },
+  ].filter(
+    (item): item is { key: string; label: string; value: number } =>
+      item.value !== null && Math.abs(item.value - effective) > 0.004,
+  );
+  const missingNote =
+    floor.afterAdsMissing === "ads_unavailable"
+      ? "O Product Ads não respondeu: vale o mínimo pela MC."
+      : floor.afterAdsMissing === "spend_without_sales"
+        ? "O ADS gastou sem vender: vale o mínimo pela MC."
+        : null;
+  const hasFooter =
+    missingNote !== null || floor.bands.length > 0 || floor.stale || !floor.refined;
 
   return (
-    <div className={cn(PANEL_CLASS, "space-y-2", className)}>
-      <span className={LABEL_CLASS}>Até onde dá para ir</span>
-      <div className={cn("grid gap-3", discount && "grid-cols-2")}>
-        <div className="min-w-0">
-          <span className="block text-[var(--muted-foreground)]">Mínimo p/ {target}:</span>
-          <strong className="block text-lg font-semibold leading-tight tabular-nums text-[var(--foreground)]">
-            {formatMoney(floor.effectivePrice)}
-          </strong>
-          {floor.boundBy === "pma" ? (
-            <span className="block text-[11px] text-[var(--muted-foreground)]">é o seu PMA</span>
-          ) : null}
-        </div>
-        {discountBase !== null ? (
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-1 text-[var(--muted-foreground)]">
-              desconto máx.
+    <RotinaFigurePanel
+      title={TITLE}
+      className={className}
+      footer={
+        hasFooter ? (
+          <>
+            {missingNote ? <p className="text-[var(--muted-foreground)]">{missingNote}</p> : null}
+            {floor.bands.map((band) => (
+              <p
+                key={`${band.from}-${band.to}`}
+                className={cn("flex gap-2", STATUS_TEXT_CLASS.warning)}
+              >
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  Evite {formatMoney(band.from)} a {formatMoney(band.to)}: nessa faixa o
+                  frete passa a ser seu e a margem fica abaixo de {target}.
+                </span>
+              </p>
+            ))}
+            {floor.stale ? (
+              <p className="text-[var(--muted-foreground)]">
+                Calculado com outra meta.{" "}
+                {onRecalculate ? (
+                  <button
+                    type="button"
+                    onClick={onRecalculate}
+                    disabled={recalculateDisabled}
+                    className={cn(
+                      "cursor-pointer rounded font-medium text-[var(--primary)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
+                      recalculateDisabled && "opacity-50",
+                    )}
+                  >
+                    Recalcular
+                  </button>
+                ) : null}
+              </p>
+            ) : null}
+            {!floor.refined ? (
+              <p className="text-[var(--muted-foreground)]">
+                Estimativa: o Mercado Livre não respondeu todas as cotações.
+              </p>
+            ) : null}
+          </>
+        ) : null
+      }
+    >
+      <RotinaFigureCell label={floorLabel(floor, target)} value={formatMoney(effective)} emphasis />
+      {otherFloors.map((item) => (
+        <RotinaFigureCell key={item.key} label={item.label} value={formatMoney(item.value)} />
+      ))}
+      {discountBase !== null ? (
+        <RotinaFigureCell
+          label={
+            <span className="inline-flex items-center gap-1">
+              Desconto máx.
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    className="cursor-pointer rounded text-[var(--muted-foreground)]/70 hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+                    className="cursor-pointer rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
                     aria-label="Sobre o desconto máximo"
                   >
                     <Info className="size-3.5" aria-hidden />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent className="max-w-xs">
-                  Desconto inteiro sobre o preço original sem passar do mínimo. Não
-                  considera co-participação do Mercado Livre na campanha: se o ML
-                  bancar parte do desconto, sobra mais margem.
+                  Desconto inteiro sobre o preço original sem passar do mínimo. Ex.: preço
+                  original R$ 100,00 e mínimo R$ 81,00 dão 19%. Não conta a parte que o
+                  Mercado Livre banca na campanha: se ele bancar, sobra mais margem.
                 </TooltipContent>
               </Tooltip>
             </span>
-            <strong className="block text-lg font-semibold leading-tight tabular-nums text-[var(--foreground)]">
-              {floor.maxDiscountPercent}%
-            </strong>
-            <span className="block text-[11px] tabular-nums text-[var(--muted-foreground)]">
-              sobre {formatMoney(discountBase)}
-            </span>
-          </div>
-        ) : null}
-      </div>
-
-      <p className="border-t border-[var(--border)]/70 pt-2 tabular-nums text-[var(--muted-foreground)]">
-        Após ADS {moneyOrDash(floor.afterAdsPrice)} · MC {moneyOrDash(floor.mcPrice)}
-        {floor.afterAdsMissing === "ads_unavailable"
-          ? " · ADS indisponível: vale o da MC"
-          : floor.afterAdsMissing === "spend_without_sales"
-            ? " · ADS gastando sem vender: vale o da MC"
-            : null}
-      </p>
-      {floor.bands.map((band) => (
-        <p key={`${band.from}-${band.to}`} className="flex gap-1.5 leading-relaxed text-amber-800">
-          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          <span>
-            Evite {formatMoney(band.from)} a {formatMoney(band.to)}: nessa faixa o
-            frete passa a ser seu e a margem fica abaixo de {target}.
-          </span>
-        </p>
-      ))}
-      {floor.stale ? (
-        <p className="text-[var(--muted-foreground)]">
-          Calculado com outra meta.{" "}
-          {onRecalculate ? (
-            <button
-              type="button"
-              onClick={onRecalculate}
-              disabled={recalculateDisabled}
-              className={cn(
-                "cursor-pointer rounded font-medium text-[var(--primary)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
-                recalculateDisabled && "opacity-50",
-              )}
-            >
-              Recalcular
-            </button>
-          ) : null}
-        </p>
+          }
+          value={`${floor.maxDiscountPercent}%`}
+          hint={`sobre ${formatMoney(discountBase)}`}
+        />
       ) : null}
-      {!floor.refined ? (
-        <p className="text-[var(--muted-foreground)]">
-          Estimativa: o Mercado Livre não respondeu todas as cotações.
-        </p>
-      ) : null}
-    </div>
+    </RotinaFigurePanel>
   );
 }

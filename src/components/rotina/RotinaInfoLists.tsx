@@ -23,10 +23,11 @@ import {
 import { ROTINA_RULES } from "@/lib/rotina/rules/rule-registry";
 import { isoIsToday } from "@/lib/rotina/time";
 import type { RotinaActionView, RotinaInfoItem, RotinaView } from "@/lib/rotina/view/view";
+import { STATUS_TEXT_CLASS } from "@/lib/ui/tone";
 import { cn } from "@/lib/utils";
 
 const UNDO_CLASS =
-  "shrink-0 cursor-pointer rounded text-xs font-medium text-[var(--primary)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50";
+  "shrink-0 cursor-pointer rounded text-[13px] font-medium text-[var(--primary)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50";
 
 type Section = { key: string; count: number; node: ReactNode };
 
@@ -42,9 +43,9 @@ function Panel({
   const visible = sections.filter((section) => section.count > 0);
   if (visible.length === 0) return null;
   return (
-    <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]/70">
-      <h2 className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
-        <Icon className="size-3.5 opacity-70" aria-hidden />
+    <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+      <h2 className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-3 text-[15px] font-semibold text-[var(--foreground)]">
+        <Icon className="size-4 text-[var(--muted-foreground)]" aria-hidden />
         {title}
       </h2>
       <div className="divide-y divide-[var(--border)]">
@@ -69,17 +70,17 @@ function InfoSection({
 }) {
   return (
     <details className="group">
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/30 focus-visible:bg-[var(--muted)]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3 text-sm text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/30 focus-visible:bg-[var(--muted)]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] [&::-webkit-details-marker]:hidden">
         <ChevronRight
           className="size-4 shrink-0 transition-transform group-open:rotate-90"
           aria-hidden
         />
-        <span className="min-w-0 flex-1 font-medium text-[var(--foreground)]/80">{title}</span>
-        <span className="rounded-full bg-[var(--muted)] px-2 py-0.5 text-xs font-semibold tabular-nums">
+        <span className="min-w-0 flex-1 text-[var(--foreground)]">{title}</span>
+        <span className="rounded-full bg-[var(--muted)] px-2 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--foreground)]/80">
           {count}
         </span>
       </summary>
-      <div className="space-y-3 px-4 pb-3 pl-10 text-xs text-[var(--muted-foreground)]">
+      <div className="space-y-3 px-5 pb-4 pl-11 text-[13px] text-[var(--muted-foreground)]">
         {hint ? <p className="leading-relaxed">{hint}</p> : null}
         {children}
       </div>
@@ -118,7 +119,7 @@ function Row({
       <RotinaThumb src={imageUrl} size={32} className="mt-0.5 size-8 rounded-md" />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex min-w-0 flex-1">
+          <span className="flex min-w-0 flex-1 text-sm">
             <ItemLink mlItemId={mlItemId} title={title} />
           </span>
           {aside}
@@ -151,9 +152,9 @@ function doneDetail(action: RotinaActionView, timeZone: string): string {
 }
 
 const OUTCOME_TONE = {
-  ok: { className: "text-emerald-800", icon: Check },
-  warn: { className: "text-amber-800", icon: AlertTriangle },
-  bad: { className: "text-rose-700", icon: XCircle },
+  ok: { className: STATUS_TEXT_CLASS.ok, icon: Check },
+  warn: { className: STATUS_TEXT_CLASS.warning, icon: AlertTriangle },
+  bad: { className: STATUS_TEXT_CLASS.danger, icon: XCircle },
 } as const;
 
 /** Resolvido: o problema que havia → o que o dado de agora mostra. */

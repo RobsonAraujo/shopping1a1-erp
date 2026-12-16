@@ -8,10 +8,8 @@ import { Button } from "@/components/ui/button";
 import { SegmentedTabs, tabId, tabPanelId } from "@/components/ui/segmented-tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CatalogPausedNotice } from "@/components/catalog-report/CatalogPausedNotice";
-import {
-  SNOOZE_OPTIONS,
-  type RotinaActionHandlers,
-} from "@/components/rotina/tasks/RotinaActionRow";
+import type { RotinaActionHandlers } from "@/components/rotina/tasks/RotinaActionRow";
+import { SNOOZE_OPTIONS } from "@/components/rotina/tasks/RotinaDecisionGroup";
 import { RotinaAllListingsTable } from "@/components/rotina/RotinaAllListingsTable";
 import type { ListingTargetDraft } from "@/components/rotina/targets/RotinaListingTargetForm";
 import { RotinaHeader } from "@/components/rotina/RotinaHeader";
@@ -23,12 +21,7 @@ import {
   RotinaTargetsSheet,
   type RotinaTargetsDraft,
 } from "@/components/rotina/targets/RotinaTargetsSheet";
-import {
-  RULE_THEME_LABEL,
-  RULE_VISUALS,
-  themeTextClass,
-  type RuleTheme,
-} from "@/components/rotina/rule-visuals";
+import { RULE_THEME_LABEL, RULE_VISUALS, type RuleTheme } from "@/components/rotina/rule-visuals";
 import { useRotinaRefresh } from "@/components/rotina/refresh/use-rotina-refresh";
 import { useUpdatedToday } from "@/components/rotina/refresh/use-updated-today";
 import { useBeforeUnloadGuard } from "@/hooks/use-before-unload-guard";
@@ -53,12 +46,16 @@ import {
   type ActionGroup,
   type SegmentFilter,
 } from "@/lib/rotina/view/view-summary";
-import type { RotinaOtherTask } from "@/components/rotina/tasks/RotinaActionRow";
+import type { RotinaOtherTask } from "@/components/rotina/tasks/RotinaOtherTasks";
+import { STATUS_PILL_CLASS } from "@/lib/ui/tone";
 import { cn } from "@/lib/utils";
 
 const STALE_SALES_DAYS_DEFAULT = NO_RECENT_SALES_DEFAULT_DAYS;
 
 type ViewTab = "acoes" | "anuncios";
+
+/** Título do tema (Catálogo, Promoção…): só agrupa, sem cor. */
+const THEME_HEADING_CLASS = "px-1 pt-1 text-sm font-medium text-[var(--muted-foreground)]";
 
 function countBadge(count: number): string | undefined {
   return count > 0 ? String(count) : undefined;
@@ -225,20 +222,13 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
     { id: "own" as const, label: "Próprios", badge: countBadge(segmentCounts.own) },
     { id: "catalog" as const, label: "Catálogo", badge: countBadge(segmentCounts.catalog) },
   ];
-  const activeTaskCount =
-    groups.reduce((total, group) => total + group.actions.length, 0) + staleSalesRows.length;
+  // Sem contador nas abas de visão: o segmento ao lado já diz quantas são.
   const viewTabs = [
-    {
-      id: "acoes" as const,
-      label: "Ações do dia",
-      badge: countBadge(activeTaskCount),
-    },
-    {
-      id: "anuncios" as const,
-      label: "Anúncios",
-      badge: countBadge(listingCounts[segment]),
-    },
+    { id: "acoes" as const, label: "Ações do dia" },
+    { id: "anuncios" as const, label: "Anúncios" },
   ];
+  // Filtrado em Próprios ou Catálogo, a etiqueta em cada linha só repetiria o filtro.
+  const showSegment = segment === "all";
   const visibleGroupKeys: RotinaRuleKey[] = [
     ...groups.map((group) => group.rule),
     ...(showStaleSalesGroup ? (["no_recent_sales"] as const) : []),
@@ -256,11 +246,7 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
       list.push(group);
       byTheme.set(theme, list);
     }
-    return [...byTheme].map(([theme, list]) => ({
-      theme,
-      groups: list,
-      count: list.reduce((total, group) => total + group.actions.length, 0),
-    }));
+    return [...byTheme].map(([theme, list]) => ({ theme, groups: list }));
   }, [groups]);
 
   const toggleGroup = useCallback((rule: RotinaRuleKey) => {
@@ -550,7 +536,12 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
           >
             {groups.length === 0 && !showStaleSalesGroup ? (
               <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)]/50 px-4 py-12 text-center">
-                <span className="flex size-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                <span
+                  className={cn(
+                    "flex size-14 items-center justify-center rounded-full",
+                    STATUS_PILL_CLASS.ok.wrap,
+                  )}
+                >
                   <CheckCircle2 className="size-7" aria-hidden />
                 </span>
                 <div>
@@ -565,19 +556,14 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
                 </div>
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3 px-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+                  <h2 className="text-[17px] font-semibold text-[var(--foreground)]">
                     Tarefas de hoje
-                    <span className="ml-1.5 font-normal normal-case tracking-normal">
-                      · {visibleGroupKeys.length}{" "}
-                      {visibleGroupKeys.length === 1 ? "tarefa" : "tarefas"}
-                    </span>
-                  </p>
+                  </h2>
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="-mr-2 text-[var(--muted-foreground)]"
+                    className="-mr-2 text-[var(--foreground)]/80"
                     onClick={() =>
                       setOpenGroups(allGroupsOpen ? new Set() : new Set(visibleGroupKeys))
                     }
@@ -592,24 +578,10 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
                 </div>
                 <div className="space-y-6">
                   {showStaleSalesGroup ? (
-                    <section
-                      aria-labelledby="rotina-theme-sales"
-                      className="space-y-2"
-                    >
-                      <h2
-                        id="rotina-theme-sales"
-                        className={cn(
-                          "flex items-center gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide",
-                          themeTextClass("sales"),
-                        )}
-                      >
-                        <span className="size-1.5 rounded-full bg-current" aria-hidden />
+                    <section aria-labelledby="rotina-theme-sales" className="space-y-2.5">
+                      <h3 id="rotina-theme-sales" className={THEME_HEADING_CLASS}>
                         {RULE_THEME_LABEL.sales}
-                        <span className="font-normal normal-case tracking-normal text-[var(--muted-foreground)]">
-                          · {staleSalesRows.length}{" "}
-                          {staleSalesRows.length === 1 ? "ação" : "ações"}
-                        </span>
-                      </h2>
+                      </h3>
                       <RotinaStaleSalesGroup
                         actions={staleSalesRows}
                         handlers={handlers}
@@ -620,6 +592,7 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
                         onOpenTargets={() => setTargetsOpen(true)}
                         open={openGroups.has("no_recent_sales")}
                         onToggle={() => toggleGroup("no_recent_sales")}
+                        showSegment={showSegment}
                       />
                     </section>
                   ) : null}
@@ -627,21 +600,11 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
                     <section
                       key={entry.theme}
                       aria-labelledby={`rotina-theme-${entry.theme}`}
-                      className="space-y-2"
+                      className="space-y-2.5"
                     >
-                      <h2
-                        id={`rotina-theme-${entry.theme}`}
-                        className={cn(
-                          "flex items-center gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide",
-                          themeTextClass(entry.theme),
-                        )}
-                      >
-                        <span className="size-1.5 rounded-full bg-current" aria-hidden />
+                      <h3 id={`rotina-theme-${entry.theme}`} className={THEME_HEADING_CLASS}>
                         {RULE_THEME_LABEL[entry.theme]}
-                        <span className="font-normal normal-case tracking-normal text-[var(--muted-foreground)]">
-                          · {entry.count} {entry.count === 1 ? "ação" : "ações"}
-                        </span>
-                      </h2>
+                      </h3>
                       {entry.groups.map((group) => (
                         <RotinaTaskGroup
                           key={group.rule}
@@ -652,6 +615,7 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
                           open={openGroups.has(group.rule)}
                           onToggle={() => toggleGroup(group.rule)}
                           lastRunLabel={freshness.lastRunLabel}
+                          showSegment={showSegment}
                           otherTasksOf={otherTasksOf}
                           onOpenTask={openTask}
                         />

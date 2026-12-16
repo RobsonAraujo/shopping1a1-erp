@@ -90,3 +90,14 @@ export const STATUS_PILL_CLASS: Record<
     dot: "bg-[var(--muted-foreground)]",
   },
 };
+
+/**
+ * Só o texto do estado, sem fundo — para frases e números soltos (veredito,
+ * valor acima da meta, faixa a evitar). Mesmos tons de `STATUS_PILL_CLASS`.
+ */
+export const STATUS_TEXT_CLASS: Record<StatusTone, string> = {
+  danger: "text-rose-700",
+  warning: "text-amber-800",
+  ok: "text-emerald-800",
+  neutral: "text-[var(--muted-foreground)]",
+};

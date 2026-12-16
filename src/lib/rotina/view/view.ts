@@ -696,7 +696,6 @@ function describe(
   rule: RotinaRuleKey,
   entity: Entity,
   listing: RotinaActionListing,
-  floor: RotinaFloorView | null,
   ctx: {
     now: Date;
     timeZone: string;
@@ -720,14 +719,6 @@ function describe(
         catalog?.statusSinceTruncated ? rotinaConfig.catalogHistoryDays : undefined,
       );
       const verb = rule === "catalog_losing" ? "Perdendo no catálogo" : "Dividindo o 1º lugar";
-      if (catalog?.priceToWin !== null && catalog?.priceToWin !== undefined) {
-        const label = rule === "catalog_losing" ? "Para ganhar" : "Para ganhar sozinho";
-        details.push(
-          `${label}: ${formatMoney(catalog.priceToWin)}${
-            catalog.sellerPrice !== null ? ` · você: ${formatMoney(catalog.sellerPrice)}` : ""
-          }`,
-        );
-      }
       const raise = raiseBeforeEpisode(catalog);
       if (raise) {
         details.push(
@@ -788,7 +779,6 @@ function describe(
     }
 
     case "promo_missing":
-      if (health) details.push(`Preço de hoje: ${formatMoney(health.salePrice)}`);
       return { headline: "Sem promoção ativa", details };
 
     case "ads_missing": {
@@ -811,10 +801,6 @@ function describe(
           details,
         };
       }
-      details.push(`${formatMoney(cost)} em ADS nos últimos ${period} dias`);
-      if (health.marginAfterAdsPercent !== null) {
-        details.push(`Margem após ADS: ${formatPercent(health.marginAfterAdsPercent)}`);
-      }
       return {
         headline: `TACOS ${formatPercent(health.tacosPercent)}, meta ${formatPercent(listing.tacosTargetPercent)}`,
         details,
@@ -829,11 +815,6 @@ function describe(
         margin.basis === "afterAds"
           ? `Margem após ADS ${formatPercent(margin.percent)}, mínimo ${min}`
           : `Margem ${formatPercent(margin.percent)} (MC), mínimo ${min}`;
-      details.push(
-        `MC ${formatPercent(health.marginPercent)} · após ADS ${formatPercent(
-          margin.fallback ? null : health.marginAfterAdsPercent,
-        )} a ${formatMoney(health.salePrice)}`,
-      );
       if (margin.fallback === "ads_unavailable") {
         details.push("O Product Ads não respondeu na última leitura: decidindo pela MC.");
       } else if (margin.fallback === "spend_without_sales") {
@@ -844,11 +825,6 @@ function describe(
       }
       if (catalog?.status === "winning") {
         details.push("Está ganhando o catálogo, mas abaixo do mínimo.");
-      }
-      if (floor?.effectivePrice !== null && floor?.effectivePrice !== undefined) {
-        if (floor.effectivePrice > health.salePrice) {
-          details.push(`Suba para ${formatMoney(floor.effectivePrice)} para voltar ao mínimo.`);
-        }
       }
       return { headline, details };
     }
@@ -1002,7 +978,7 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
         : null;
     const text =
       args.headlineOverride ??
-      describe(args.rule, args.entity, listing, floor, { now, timeZone, raise, ownOtherLabelOf });
+      describe(args.rule, args.entity, listing, { now, timeZone, raise, ownOtherLabelOf });
     const verdictData =
       live && floor && live.priceToWin !== null ? catalogVerdict(floor, live.priceToWin) : null;
 

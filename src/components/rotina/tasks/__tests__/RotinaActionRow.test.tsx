@@ -54,6 +54,23 @@ function render(action: ReturnType<typeof viewWith>["actions"][number], h = hand
   );
 }
 
+/** Abre a linha ("Detalhes"): números, mínimo, simulador. */
+function openDetails(container: HTMLElement) {
+  const button = [...container.querySelectorAll("button")].find(
+    (candidate) => candidate.textContent?.trim() === "Detalhes",
+  );
+  assert.ok(button, "falta o botão Detalhes");
+  act(() => {
+    button.click();
+  });
+}
+
+function findButton(container: HTMLElement, label: string) {
+  return [...container.querySelectorAll("button")].find((button) =>
+    button.textContent?.includes(label),
+  );
+}
+
 /** `Intl` usa espaço não separável depois do "R$". */
 function text(container: HTMLElement): string {
   return (container.textContent ?? "").replace(/ /g, " ");
@@ -97,12 +114,21 @@ describe("RotinaActionRow", () => {
     const action = view.actions.find((candidate) => candidate.rule === "promo_missing")!;
     const rendered = render(action);
     cleanup = rendered.unmount;
-    const content = text(rendered.container);
+    assert.match(text(rendered.container), /Sem promoção ativa/);
+    // Fechada, a linha já diz o alvo.
+    assert.match(text(rendered.container), /→ Desconto até 19%/);
+    openDetails(rendered.container);
+    const floor = rendered.container.querySelector('[aria-label="Até onde dá para ir"]') as HTMLElement;
+    assert.ok(floor);
+    const content = text(floor);
 
-    assert.match(content, /Sem promoção ativa/);
-    assert.match(content, /Mínimo p\/ 2%:\s*R\$ 104,50/);
-    assert.match(content, /Após ADS R\$ 104,50 · MC R\$ 99,80/);
-    assert.match(content, /desconto máx\.\s*19%/);
+    assert.match(content, /Mínimo para 2% após ADS\s*R\$ 104,50/);
+    // O após ADS é o próprio mínimo: não sai de novo.
+    assert.doesNotMatch(content, /Após ADS/);
+    assert.match(content, /Pela MC\s*R\$ 99,80/);
+    assert.match(content, /Desconto máx\.\s*19%\s*sobre R\$ 129,90/);
+    // Aberta, o alvo não se repete na linha.
+    assert.doesNotMatch(text(rendered.container), /→ Desconto até/);
   });
 
   it("warns about the price band where shipping makes the margin fall", () => {
@@ -121,6 +147,7 @@ describe("RotinaActionRow", () => {
     const action = view.actions.find((candidate) => candidate.rule === "promo_missing")!;
     const rendered = render(action);
     cleanup = rendered.unmount;
+    openDetails(rendered.container);
     assert.match(text(rendered.container), /Evite R\$ 79,00 a R\$ 82,19/);
   });
 
@@ -177,6 +204,7 @@ describe("RotinaActionRow", () => {
     const action = view.actions.find((candidate) => candidate.rule === "catalog_losing")!;
     const rendered = render(action);
     cleanup = rendered.unmount;
+    openDetails(rendered.container);
 
     const links = Object.fromEntries(
       [...rendered.container.querySelectorAll("a")].map((link) => [
@@ -191,10 +219,12 @@ describe("RotinaActionRow", () => {
     assert.equal(links["Ver concorrência"], "https://www.mercadolivre.com.br/p/MLB27951053/s");
     assert.equal(links["Abrir no ML"], undefined, "o botão genérico deu lugar ao da tarefa");
 
-    const content = text(rendered.container);
+    const figures = rendered.container.querySelector('[aria-label="Números do anúncio"]') as HTMLElement;
+    assert.ok(figures);
+    const content = text(figures);
     assert.match(content, /PMA\s*R\$ 89,90/);
     // Meta de TACOS do fixture: 10%.
-    assert.match(content, /TACOS 7d\s*5,2%\s*· meta 10%/);
+    assert.match(content, /TACOS 7 dias\s*5,2%\s*meta 10%/);
   });
 
   it("shows a raise as an estimate, in green, and opens the simulator at the ceiling", () => {
@@ -208,16 +238,16 @@ describe("RotinaActionRow", () => {
     cleanup = rendered.unmount;
     const row = rendered.container.querySelector("li")!;
     assert.match(row.className, /border-l-emerald-500/);
+    assert.match(text(rendered.container), /Ganhando com folga/);
+    assert.match(text(rendered.container), /→ Ganhar sozinho até ~R\$ 43,65/);
+    openDetails(rendered.container);
     const content = text(rendered.container);
-    assert.match(content, /Ganhando com folga/);
     assert.match(content, /Concorrente mais barato: R\$ 45,00 \(Flex\)/);
     assert.match(content, /Até onde dá para subir · estimativa/);
-    assert.match(content, /Ganhar sozinho até:\s*~R\$ 43,65\s*\+R\$ 3,65 por venda \(\+9,1%\)/);
+    assert.match(content, /Ganhar sozinho até\s*~R\$ 43,65\s*\+R\$ 3,65 por venda \(\+9,1%\)/);
     assert.match(content, /Hoje\s*R\$ 40,00\s*Dividir o 1º lugar\s*~R\$ 45,00/);
     assert.match(content, /É uma estimativa: simule antes e, depois de subir, confira se continua ganhando/);
-    const simulateButton = [...rendered.container.querySelectorAll("button")].find((button) =>
-      button.textContent?.includes("Simular a"),
-    );
+    const simulateButton = findButton(rendered.container, "Simular a");
     assert.ok(simulateButton);
     assert.match(text(simulateButton), /Simular a R\$ 43,65/);
   });
@@ -270,9 +300,8 @@ describe("RotinaActionRow", () => {
     assert.match(row.className, /border-l-rose-500/);
     assert.match(text(rendered.container), /Perdendo/);
 
-    const simulateButton = [...rendered.container.querySelectorAll("button")].find((button) =>
-      button.textContent?.includes("Simular a"),
-    );
+    openDetails(rendered.container);
+    const simulateButton = findButton(rendered.container, "Simular a");
     assert.ok(simulateButton);
     assert.match(text(simulateButton), /Simular a R\$ 94,90/);
     await act(async () => {
@@ -343,9 +372,8 @@ describe("RotinaActionRow", () => {
 
     const rendered = render(action);
     cleanup = rendered.unmount;
-    const simulateButton = [...rendered.container.querySelectorAll("button")].find((button) =>
-      button.textContent?.includes("Simular a"),
-    );
+    openDetails(rendered.container);
+    const simulateButton = findButton(rendered.container, "Simular a");
     assert.ok(simulateButton);
     await act(async () => {
       simulateButton.click();
@@ -369,29 +397,30 @@ describe("RotinaActionRow: TACOS no card de Ajustar margem", () => {
     assert.ok(action, "falta a tarefa de margem");
     const rendered = render(action);
     cleanup = rendered.unmount;
-    const facts = rendered.container.querySelector('[aria-label="Contexto do anúncio"]');
+    openDetails(rendered.container);
+    const facts = rendered.container.querySelector('[aria-label="Números do anúncio"]');
     return text((facts as HTMLElement | null) ?? rendered.container);
   }
 
   it("shows the 7-day TACOS and its target when the listing runs ADS", () => {
-    assert.match(marginCard({ tacosPercent: 3, adsStatus: "active" }), /TACOS 7d\s*3%\s*· meta 10%/);
+    assert.match(marginCard({ tacosPercent: 3, adsStatus: "active" }), /TACOS 7 dias\s*3%\s*meta 10%/);
   });
 
   it("says when the listing has no ADS, so the margin has no ADS deduction", () => {
-    assert.match(marginCard({ tacosPercent: 0, adsCost: 0, adsStatus: "idle" }), /TACOS 7d\s*sem ADS/);
+    assert.match(marginCard({ tacosPercent: 0, adsCost: 0, adsStatus: "idle" }), /TACOS 7 dias\s*sem ADS/);
   });
 
   it("says when the ADS spent without selling in the 7 days", () => {
     assert.match(
       marginCard({ tacosPercent: null, adsCost: 21, adsStatus: "active", marginAfterAdsPercent: null, marginPercent: 1 }),
-      /TACOS 7d\s*—\s*· R\$ 21,00 gastos sem venda/,
+      /TACOS 7 dias\s*—\s*R\$ 21,00 gastos sem venda/,
     );
   });
 
   it("says when Product Ads did not answer in the refresh", () => {
     assert.match(
       marginCard({ adsAvailable: false, tacosPercent: null, adsStatus: null, marginAfterAdsPercent: null, marginPercent: 1 }),
-      /TACOS 7d\s*indisponível/,
+      /TACOS 7 dias\s*indisponível/,
     );
   });
 });
@@ -476,9 +505,8 @@ describe("RotinaActionRow: Clássico ↔ Premium", () => {
     // O tipo aparece no card, ao lado de Próprio/Catálogo.
     assert.match(text(rendered.container), /Catálogo\s*Clássico/);
 
-    const simulateButton = [...rendered.container.querySelectorAll("button")].find((button) =>
-      button.textContent?.includes("Simular a"),
-    )!;
+    openDetails(rendered.container);
+    const simulateButton = findButton(rendered.container, "Simular a")!;
     await act(async () => {
       simulateButton.click();
     });
@@ -620,6 +648,7 @@ describe("RotinaActionRow: TACOS de hoje ou 7 dias no Simular", () => {
 
     const rendered = render(action);
     cleanup = rendered.unmount;
+    openDetails(rendered.container);
     const simulateButton = [...rendered.container.querySelectorAll("button")].find((button) =>
       button.textContent?.startsWith("Simular"),
     )!;
@@ -671,5 +700,75 @@ describe("RotinaActionRow: TACOS de hoje ou 7 dias no Simular", () => {
     await waitFor(() => assert.match(text(rendered.container), /Mínimo\s*R\$ 110,00/));
     assert.equal(callsTo("/simulate/ads").length, 1, "voltar para 7 dias não lê nada");
     assert.equal(callsTo("/api/rotina/simulate").length, 1);
+  });
+});
+
+describe("RotinaActionRow: linha compacta", () => {
+  function marginAction() {
+    const view = viewWith([
+      {
+        mlItemId: "OWN7",
+        imageUrl: null,
+        salePrice: 100,
+        marginPercent: 4,
+        marginAfterAdsPercent: 1,
+        floorAfterAdsPrice: 110,
+        floorMcPrice: 105,
+      },
+    ]);
+    const action = view.actions.find((candidate) => candidate.rule === "margin_below_min");
+    assert.ok(action, "falta a tarefa de margem");
+    return action;
+  }
+
+  it("shows the problem, the target, the ML button and Feito, and keeps the numbers closed", () => {
+    const action = marginAction();
+    const rendered = render(action);
+    cleanup = rendered.unmount;
+    const content = text(rendered.container);
+    assert.match(content, /→ Suba para R\$ 110,00/);
+    const primary = [...rendered.container.querySelectorAll("a")].find(
+      (link) => link.getAttribute("href") === action.links.primary.href,
+    );
+    assert.ok(primary, "falta o botão da tarefa no ML");
+    assert.ok(findButton(rendered.container, "Feito"));
+    assert.equal(rendered.container.querySelector('[aria-label="Números do anúncio"]'), null);
+    assert.equal(rendered.container.querySelector('[aria-label="Até onde dá para ir"]'), null);
+    const details = findButton(rendered.container, "Detalhes")!;
+    assert.equal(details.getAttribute("aria-expanded"), "false");
+  });
+
+  it("opens every number once and drops the target from the line", () => {
+    const rendered = render(marginAction());
+    cleanup = rendered.unmount;
+    openDetails(rendered.container);
+    assert.equal(findButton(rendered.container, "Detalhes")!.getAttribute("aria-expanded"), "true");
+    assert.ok(rendered.container.querySelector('[aria-label="Números do anúncio"]'));
+    const content = text(rendered.container);
+    assert.doesNotMatch(content, /→ Suba para/);
+    assert.equal(content.split("R$ 110,00").length - 1, 1, "o mínimo aparece uma vez");
+  });
+
+  it("tags Próprio/Catálogo only when the list mixes both", () => {
+    const action = marginAction();
+    const mixed = renderIntoDocument(
+      <TooltipProvider>
+        <ul>
+          <RotinaActionRow action={action} handlers={handlers()} timeZone={TZ} />
+        </ul>
+      </TooltipProvider>,
+    );
+    assert.match(text(mixed.container), /Próprio/);
+    mixed.unmount();
+
+    const filtered = renderIntoDocument(
+      <TooltipProvider>
+        <ul>
+          <RotinaActionRow action={action} handlers={handlers()} timeZone={TZ} showSegment={false} />
+        </ul>
+      </TooltipProvider>,
+    );
+    cleanup = filtered.unmount;
+    assert.doesNotMatch(text(filtered.container), /Próprio/);
   });
 });

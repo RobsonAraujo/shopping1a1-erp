@@ -26,7 +26,7 @@ export function ListingTypeTag({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-md border border-[var(--border)] bg-[var(--muted)]/40 px-1.5 py-0.5 text-[11px] font-medium leading-none text-[var(--muted-foreground)]",
+        "inline-flex shrink-0 items-center rounded-md border border-[var(--border)] bg-[var(--muted)]/40 px-1.5 py-0.5 text-xs font-medium leading-none text-[var(--muted-foreground)]",
         className,
       )}
     >
