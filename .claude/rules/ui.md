@@ -43,6 +43,9 @@ paths:
 | Carregando | `Skeleton` |
 | Data e período | `DatePicker`, `DateRangePicker`, `Calendar` |
 | Cabeçalho de tabela ordenável | `SortableTh` + `useTableSort` |
+| Título de página com ações | `PageHeader` (`shared/`). **(dívida)** `StockPageHeader` e `CalculatorPageHeader` repetem o markup |
+| Filtro rápido com contagem (chips) | `FilterChips` (tom de `FILTER_CHIP_CLASS` em `tone.ts`) |
+| Menu de ações ("⋯" da linha, "Importar ▾") | `ActionMenu` + `ActionMenuItem`. **(dívida)** `KanbanCardMenu`, `RotinaActionRow`, `RotinaStaleSalesGroup` e `HomeViewSwitcher` ainda montam o menu à mão com `Popover` |
 | Aviso dentro da página (erro, atenção, sucesso, info) | `UserFeedback` (`tone`) |
 | Feedback rápido de ação | `toast.success` / `toast.error` do `sonner` (o `<Toaster>` está no layout do dashboard) |
 | Erro que ocupa a página | `FullPageError` |
@@ -61,6 +64,7 @@ paths:
 - **Ação longa no servidor** (sync, geração de relatório, importação) bloqueia a tela com overlay de progresso + `useBeforeUnloadGuard` (aviso ao fechar a aba). **(dívida)** existem 5 overlays quase iguais (`DreSyncOverlay`, `TaxReportGenerationOverlay`, `FullShipmentImportOverlay`, `StockBlockingOverlay`, `RotinaRefreshOverlay`). **(alvo)** `ui/blocking-overlay.tsx`. Ao criar o sexto, proponha extrair (regra dos dois).
 - **Avisos de auditoria** (inconsistências informativas) são discretos: ícone `Info` cinza, abertos sob demanda. Nunca âmbar ou exclamação. Item que exige ação do usuário fica separado.
 - **Tabelas:** **(dívida)** 29 arquivos com `<table>` cru. **(alvo)** `ui/table` via `npx shadcn add table` na próxima tabela nova.
+- **Tela de lista** (cabeçalho, nota de uma linha, filtros com contagem, linha com Editar + ⋯): siga [`docs/decisions/0002-padrao-de-tela-de-lista.md`](../../docs/decisions/0002-padrao-de-tela-de-lista.md).
 - **Copy** em português do Brasil, frase curta, sem jargão técnico para o vendedor. A marca é "a Maipo" (feminino), vinda do módulo `lib/brand`.
 
 ## Dados no client

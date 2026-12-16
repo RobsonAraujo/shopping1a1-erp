@@ -16,6 +16,7 @@ Documentação de arquitetura e processos do projeto. O README na raiz cobre set
 | Documento | Conteúdo |
 |-----------|----------|
 | [0001: estrutura de pastas](decisions/0001-estrutura-de-pastas.md) | Módulo e assunto em `lib` e `components`, por que não `src/features`, alternativas descartadas |
+| [0002: padrão de tela de lista](decisions/0002-padrao-de-tela-de-lista.md) | Cabeçalho com ações, chips de situação com contagem, filtros por dimensão, linha com Editar + ⋯ (primeira tela: Meus produtos) |
 
 ## Planos de features (ainda não implementadas)
 

@@ -70,6 +70,9 @@ export type ProductView = ProductRecordForPricing & {
   updatedAt: string;
   /** Thumbnail do anúncio ML (snapshot em `Listing.imageUrlSnapshot`) — null se o anúncio ainda não foi sincronizado. */
   imageUrl: string | null;
+  /** Título do anúncio (`Listing.titleSnapshot`). Só a lista de Meus Produtos
+   * preenche; as respostas de criar/editar não trazem. */
+  title?: string | null;
   supplierId: string | null;
   supplierName: string | null;
   /** `false` = inativado pelo usuário — some das telas operacionais, mas
@@ -131,38 +134,49 @@ export function buildProductView(
   };
 }
 
+export type ListingSnapshot = { imageUrl: string | null; title: string | null };
+
 /**
- * Uma imagem por produto, resolvida pela identidade do anúncio
- * (`Listing.mlItemId` é PK — join exato, sem desempate).
+ * Miniatura e título de cada anúncio, numa query só, resolvidos pela
+ * identidade do anúncio (`Listing.mlItemId` é PK — join exato, sem desempate).
  *
  * Antes o join era pelo texto de SKU (`Listing.skuSnapshot == Product.sku`):
  * como `skuSnapshot` é ressincronizado a cada varredura do catálogo e
  * `Product.sku` não, trocar o SKU no anúncio fazia a miniatura simplesmente
  * sumir da tela.
  */
-export async function loadListingImageUrlsByMlItemId(
+export async function loadListingSnapshotsByMlItemId(
   organizationId: string,
   mlItemIds: string[],
-): Promise<Map<string, string>> {
+): Promise<Map<string, ListingSnapshot>> {
   const unique = [...new Set(mlItemIds.filter(Boolean))];
   if (unique.length === 0) return new Map();
 
   const listings = await prisma.listing.findMany({
-    where: {
-      organizationId,
-      mlItemId: { in: unique },
-      imageUrlSnapshot: { not: null },
-    },
-    select: { mlItemId: true, imageUrlSnapshot: true },
+    where: { organizationId, mlItemId: { in: unique } },
+    select: { mlItemId: true, imageUrlSnapshot: true, titleSnapshot: true },
   });
 
-  const byMlItemId = new Map<string, string>();
+  const byMlItemId = new Map<string, ListingSnapshot>();
   for (const listing of listings) {
-    if (!listing.imageUrlSnapshot) continue;
-    byMlItemId.set(
-      listing.mlItemId,
-      toMlListingThumbnailUrl(listing.imageUrlSnapshot),
-    );
+    byMlItemId.set(listing.mlItemId, {
+      imageUrl: listing.imageUrlSnapshot
+        ? toMlListingThumbnailUrl(listing.imageUrlSnapshot)
+        : null,
+      title: listing.titleSnapshot?.trim() || null,
+    });
+  }
+  return byMlItemId;
+}
+
+export async function loadListingImageUrlsByMlItemId(
+  organizationId: string,
+  mlItemIds: string[],
+): Promise<Map<string, string>> {
+  const snapshots = await loadListingSnapshotsByMlItemId(organizationId, mlItemIds);
+  const byMlItemId = new Map<string, string>();
+  for (const [mlItemId, snapshot] of snapshots) {
+    if (snapshot.imageUrl) byMlItemId.set(mlItemId, snapshot.imageUrl);
   }
   return byMlItemId;
 }

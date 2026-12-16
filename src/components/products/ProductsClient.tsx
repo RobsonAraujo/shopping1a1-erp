@@ -3,13 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Barcode,
-  Boxes,
   Coins,
-  Download,
   Info,
   Landmark,
-  Percent,
-  Plus,
+  Package,
   RefreshCw,
   Tag,
 } from "lucide-react";
@@ -18,10 +15,8 @@ import { toast } from "sonner";
 import { KitsModal } from "@/components/products/KitsModal";
 import { ImportAllProductsModal } from "@/components/products/ImportAllProductsModal";
 import { DeactivateProductDialog } from "@/components/shared/listings/DeactivateProductDialog";
-import { ItemListSearch } from "@/components/shared/listings/ItemListSearch";
-import Link from "next/link";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
 import { Switch } from "@/components/ui/switch";
 import { FormInput } from "@/components/ui/form-input";
@@ -47,6 +42,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ProductsTable } from "@/components/products/products-table";
+import { ProductsHeaderActions } from "@/components/products/list/ProductsHeaderActions";
+import { ProductsTaxNote } from "@/components/products/list/ProductsTaxNote";
+import { ProductsToolbar } from "@/components/products/list/ProductsToolbar";
+import {
+  SIMPLES_TAX_EXPLAINER,
+  formatPricingCostExplainer,
+  productTaxExplainer,
+} from "@/components/products/list/product-explainers";
+import { useProductListFilters } from "@/components/products/list/use-product-list-filters";
 import {
   IcmsIncentiveCard,
   IcmsIncentiveNcmNotice,
@@ -63,8 +67,8 @@ import {
   MaskedPercentField,
 } from "@/components/shared/FinancialCostInputFields";
 import { readApiError } from "@/lib/api/api-client-error";
-import { filterByItemListSearch } from "@/lib/item-list-search";
 import type { ProductView } from "@/lib/products/product-data";
+import type { ProductSituation } from "@/lib/products/product-list-filters";
 import { requestProductActive } from "@/lib/products/status/product-status-client";
 import {
   listingOptionsSummary,
@@ -75,7 +79,6 @@ import {
   formatFinancialPercent,
 } from "@/lib/pricing/financial-margin";
 import { computeEffectivePricingCost } from "@/lib/pricing/product-pricing";
-import { TAX_REPORT_MONTH_NAMES } from "@/lib/tax-report/routes";
 import { normalizeNcm } from "@/lib/tax-incentives/ncm";
 import type { IcmsIncentiveScreenData } from "@/lib/tax-incentives/types";
 import { cn } from "@/lib/utils";
@@ -98,76 +101,6 @@ type ProductsResponse = {
 
 /** Opções de venda que um cadastro novo cobre (vindas da sugestão de importação). */
 type CreateOptions = Array<{ mlItemId: string; listingTypeId: string | null }>;
-
-const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-});
-
-function formatPricingCostExplainer(product: ProductView): string {
-  const base = product.hasIcmsSt
-    ? (product.purchaseCostWithSt ?? 0)
-    : product.unitCostNf;
-  const baseLabel = product.hasIcmsSt
-    ? "Custo unitário NF + ICMS-ST"
-    : "Custo unitário NF";
-  const ipiText =
-    product.ipiPercent > 0
-      ? ` + IPI ${formatFinancialPercent(product.ipiPercent)}`
-      : " (IPI 0%)";
-  const resultText =
-    product.pricingCost !== null
-      ? ` = ${formatFinancialMoney(product.pricingCost)}`
-      : "";
-  return `${baseLabel} (${formatFinancialMoney(base)})${ipiText}${resultText}.`;
-}
-
-function daysSince(iso: string): number {
-  const diffMs = Date.now() - new Date(iso).getTime();
-  return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-}
-
-function taxReportPeriodLabel(year: number, month: number): string {
-  return `${TAX_REPORT_MONTH_NAMES[month - 1] ?? month}/${year}`;
-}
-
-/** `YYYY-MM-DD` → `DD/MM`. */
-function formatYmdDayMonth(ymd: string): string {
-  const [, month, day] = ymd.split("-");
-  return `${day}/${month}`;
-}
-
-/** Dias corridos entre `ymd` e hoje (calendário local). */
-function daysSinceYmd(ymd: string): number {
-  const [year, month, day] = ymd.split("-").map(Number);
-  const now = new Date();
-  const diffMs =
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) -
-    Date.UTC(year, month - 1, day);
-  return Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)));
-}
-
-/** Janela termina há mais que isso → a nota sugere recalcular o Tributário. */
-const TAX_WINDOW_STALE_DAYS = 3;
-
-function productTaxExplainer(product: ProductView): string {
-  if (product.taxPercent === null || !product.taxPercentGeneratedAt) {
-    return "Este anúncio ainda não aparece em nenhum relatório tributário calculado. Gere/recalcule o relatório tributário do mês em que ele vendeu para obter o imposto médio dele.";
-  }
-  if (
-    product.taxPercentBasis === "rolling30d" &&
-    product.taxPercentPeriodFrom &&
-    product.taxPercentPeriodTo
-  ) {
-    return `% operacional de imposto das vendas deste anúncio de ${formatYmdDayMonth(product.taxPercentPeriodFrom)} a ${formatYmdDayMonth(product.taxPercentPeriodTo)} (últimos 30 dias apurados no relatório tributário): imposto ÷ receita. Se houve vendas ou mudanças fiscais recentes, recalcule o relatório tributário para atualizar este valor.`;
-  }
-  const monthLabel =
-    product.taxPercentYear !== null && product.taxPercentMonth !== null
-      ? taxReportPeriodLabel(product.taxPercentYear, product.taxPercentMonth)
-      : "mês mais recente";
-  return `Este anúncio não vendeu nos últimos 30 dias apurados no relatório tributário — usamos o % operacional de ${monthLabel}, o mês mais recente em que ele vendeu (recalculado em ${DATE_TIME_FORMATTER.format(new Date(product.taxPercentGeneratedAt))}, ${daysSince(product.taxPercentGeneratedAt)} dia(s) atrás).`;
-}
 
 type ProductFormState = {
   mlItemId: string;
@@ -809,7 +742,12 @@ function toastError(message: string) {
   toast.error(message, { duration: 8000 });
 }
 
-export function ProductsClient() {
+export function ProductsClient({
+  initialSituation,
+}: {
+  /** Situação vinda de `?situacao=` (o link do Início abre já filtrado). */
+  initialSituation: ProductSituation;
+}) {
   const [data, setData] = useState<ProductsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -831,8 +769,6 @@ export function ProductsClient() {
   const [confirmSyncAll, setConfirmSyncAll] = useState(false);
   const [kitsModalOpen, setKitsModalOpen] = useState(false);
   const [importAllOpen, setImportAllOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showInactive, setShowInactive] = useState(false);
   const [pendingDeactivate, setPendingDeactivate] =
     useState<ProductView | null>(null);
   const [deactivating, setDeactivating] = useState(false);
@@ -929,42 +865,32 @@ export function ProductsClient() {
     [incentives],
   );
 
-  const inactiveCount = useMemo(
-    () => (data?.products ?? []).filter((p) => !p.active).length,
-    [data?.products],
+  const incentiveNcms = useMemo(
+    () => new Set((incentives?.rules ?? []).map((rule) => rule.ncm)),
+    [incentives],
   );
 
-  const sortedProducts = useMemo(() => {
-    const list = data?.products ?? [];
-    const base = showInactive ? list : list.filter((p) => p.active);
-    return [...base].sort((a, b) =>
-      (a.sku ?? a.mlItemId).localeCompare(b.sku ?? b.mlItemId, "pt-BR", {
-        sensitivity: "base",
-      }),
-    );
-  }, [data?.products, showInactive]);
-
-  const searchedProducts = useMemo(
-    () =>
-      filterByItemListSearch(sortedProducts, searchQuery, (product) => ({
-        sku: product.sku,
-        mlItemId: product.mlItemId,
-        // Qualquer MLB das opções de venda acha o produto.
-        extra: [product.ncm, ...(product.options ?? []).map((o) => o.mlItemId)],
-      })),
-    [sortedProducts, searchQuery],
-  );
+  const products = useMemo(() => data?.products ?? [], [data?.products]);
+  const isSimples = data?.taxRegime === "SIMPLES";
+  const list = useProductListFilters({
+    products,
+    initialSituation,
+    showTaxGap: !isSimples,
+    incentiveNcms,
+  });
 
   const {
     sort: productsSort,
-    sortedRows: filteredProducts,
+    sortedRows: visibleProducts,
     onSortChange: onProductsSortChange,
   } = useTableSort<ProductView, ProductSortKey>(
-    searchedProducts,
+    list.filtered,
     (product, key) => {
       switch (key) {
         case "sku":
           return product.sku ?? product.mlItemId;
+        case "supplier":
+          return product.supplierName;
         case "ncm":
           return product.ncm ?? "";
         case "pricingCost":
@@ -1020,7 +946,12 @@ export function ProductsClient() {
       const products = exists
         ? prev.products.map((p) =>
             p.mlItemId === product.mlItemId
-              ? { ...product, options: product.options ?? p.options }
+              ? {
+                  ...product,
+                  // Criar/editar não devolvem título nem opções de venda.
+                  title: product.title ?? p.title,
+                  options: product.options ?? p.options,
+                }
               : p,
           )
         : [...prev.products, product];
@@ -1135,7 +1066,7 @@ export function ProductsClient() {
 
   function onToggleActive(mlItemId: string, nextActive: boolean) {
     if (!nextActive) {
-      const product = sortedProducts.find((p) => p.mlItemId === mlItemId);
+      const product = products.find((p) => p.mlItemId === mlItemId);
       setPendingDeactivate(product ?? null);
       return;
     }
@@ -1221,144 +1152,29 @@ export function ProductsClient() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Só o Simples tem cartão de alíquota aqui: é o único número que
-          governa Imposto e margem no regime (e o aviso de "não configurada"
-          explica a coluna vazia). A alíquota de PIS/COFINS do Lucro Real saiu
-          — ela já é mostrada e editada em Config. tributária. */}
-      {data?.taxRegime === "SIMPLES" ? (
-        <Card className="rounded-2xl">
-          <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-2 sm:pb-2">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--primary)]/10 text-[var(--primary)]">
-              <Percent className="size-4" aria-hidden />
-            </span>
-            <CardTitle className="text-base">
-              Alíquota efetiva do Simples Nacional
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-[var(--muted-foreground)]">
-              Alíquota efetiva do DAS
-            </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-[var(--foreground)]">
-              {loading && data === null
-                ? "—"
-                : formatFinancialPercent(data.simplesAliquotaEfetivaPercent)}
-            </p>
-            <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-              {data.simplesAliquotaEfetivaPercent == null
-                ? "Ainda não configurada — Imposto e margem ficam indisponíveis até configurar. "
-                : ""}
-              Edite em{" "}
-              <Link
-                href="/dashboard/configuracoes/empresa"
-                className="font-medium text-[var(--primary)] underline underline-offset-2"
-              >
-                Configurações &gt; Empresa
-              </Link>
-              .
-            </p>
-          </CardContent>
-        </Card>
-      ) : null}
+    <div className="space-y-5">
+      <PageHeader
+        icon={Package}
+        title="Meus produtos"
+        subtitle="Custo e dados fiscais de cada produto. A Lucratividade usa estes números."
+        actions={
+          <ProductsHeaderActions
+            loading={loading}
+            importing={importing}
+            syncingAllSkus={syncingAllSkus}
+            onOpenKits={() => setKitsModalOpen(true)}
+            onImportNext={() => void importSkus()}
+            onImportAll={() => setImportAllOpen(true)}
+            onSyncAllSkus={() => setConfirmSyncAll(true)}
+            onNewProduct={() => setModal({ mode: "create", form: emptyForm() })}
+          />
+        }
+      />
 
-      {data?.taxRegime !== "SIMPLES" && data?.taxReportGeneratedAt ? (
-        <p className="text-xs text-[var(--muted-foreground)]">
-          {data.taxWindow ? (
-            <>
-              Coluna Imposto: média das vendas de{" "}
-              {formatYmdDayMonth(data.taxWindow.from)} a{" "}
-              {formatYmdDayMonth(data.taxWindow.to)} apuradas no relatório
-              tributário (anúncio sem venda nesse período usa o mês mais
-              recente em que vendeu).{" "}
-              {daysSinceYmd(data.taxWindow.to) > TAX_WINDOW_STALE_DAYS
-                ? `As vendas depois de ${formatYmdDayMonth(data.taxWindow.to)} ainda não entraram: `
-                : "Se houve mudanças fiscais recentes, "}
-            </>
-          ) : (
-            <>
-              Coluna Imposto: % do mês mais recente em que cada anúncio vendeu
-              no relatório tributário (gerado em{" "}
-              {DATE_TIME_FORMATTER.format(new Date(data.taxReportGeneratedAt))},{" "}
-              {daysSince(data.taxReportGeneratedAt)} dia(s) atrás). Se houve
-              vendas ou mudanças fiscais recentes,{" "}
-            </>
-          )}
-          <Link
-            href="/dashboard/relatorio-tributario"
-            className="font-medium text-[var(--primary)] underline underline-offset-2"
-          >
-            recalcule o relatório tributário
-          </Link>
-          .
-        </p>
-      ) : null}
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {sortedProducts.length}{" "}
-          {sortedProducts.length === 1 ? "produto" : "produtos"} cadastrados
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            disabled={loading || importing}
-            onClick={() => void importSkus()}
-          >
-            <RefreshCw
-              className={cn("size-4", importing && "animate-spin")}
-              aria-hidden
-            />
-            Importar anúncio
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            disabled={loading || syncingAllSkus}
-            onClick={() => setConfirmSyncAll(true)}
-          >
-            <RefreshCw
-              className={cn("size-4", syncingAllSkus && "animate-spin")}
-              aria-hidden
-            />
-            Sincronizar SKUs
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={() => setImportAllOpen(true)}
-          >
-            <Download className="size-4" aria-hidden />
-            Importar todos
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={() => setKitsModalOpen(true)}
-          >
-            <Boxes className="size-4" aria-hidden />
-            Kits sem SKU
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            className="gap-2"
-            onClick={() => setModal({ mode: "create", form: emptyForm() })}
-          >
-            <Plus className="size-4" aria-hidden />
-            Novo produto
-          </Button>
-        </div>
-      </div>
+      {/* No Simples é a linha da alíquota da empresa (a de PIS/COFINS do
+          Lucro Real fica em Config. tributária); no Lucro Real, de onde vem
+          a coluna Imposto. */}
+      <ProductsTaxNote data={data} />
 
       <KitsModal open={kitsModalOpen} onClose={() => setKitsModalOpen(false)} />
 
@@ -1396,68 +1212,41 @@ export function ProductsClient() {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <ItemListSearch
-          value={searchQuery}
-          onChange={setSearchQuery}
-          filteredCount={filteredProducts.length}
-          totalCount={sortedProducts.length}
-          placeholder="Buscar por SKU ou NCM…"
-          entitySingular="produto"
-          entityPlural="produtos"
-        />
-        {inactiveCount > 0 ? (
-          <label
-            htmlFor="show-inactive-products"
-            className="flex shrink-0 items-center gap-2 text-sm text-[var(--muted-foreground)]"
-          >
-            <Switch
-              id="show-inactive-products"
-              checked={showInactive}
-              onCheckedChange={setShowInactive}
-            />
-            {showInactive
-              ? "Mostrando inativos"
-              : `${inactiveCount} inativo${inactiveCount === 1 ? "" : "s"} oculto${inactiveCount === 1 ? "" : "s"}`}
-          </label>
-        ) : null}
-      </div>
-
       {/* Só falha de carregamento: sem dados na tela, o aviso precisa ficar
           fixo. Erros de ação vão por toast (ver `toastError`). */}
       {error ? <UserFeedback>{error}</UserFeedback> : null}
 
-      <ProductsTable
-        loading={loading}
-        sortedProducts={sortedProducts}
-        filteredProducts={filteredProducts}
-        searchQuery={searchQuery}
-        sort={productsSort}
-        onSortChange={onProductsSortChange}
-        formatPricingCostExplainer={formatPricingCostExplainer}
-        onSyncSku={(mlItemId) => void syncProductSku(mlItemId)}
-        syncingSkuId={syncingSkuId}
-        showFiscalFlags={data?.taxRegime !== "SIMPLES"}
-        incentiveByNcm={incentiveByNcm}
-        taxPercentExplainer={(product) =>
-          data?.taxRegime === "SIMPLES"
-            ? "Alíquota efetiva do Simples Nacional (DAS), informada manualmente em Configurações > Empresa — aplicada da mesma forma a todos os produtos (o Simples não apura ICMS/PIS/COFINS por SKU)."
-            : productTaxExplainer(product)
-        }
-        onEdit={(product) =>
-          setModal({ mode: "edit", form: formFromProduct(product) })
-        }
-        onDelete={(mlItemId) =>
-          setPendingDelete(
-            sortedProducts.find((p) => p.mlItemId === mlItemId) ?? null,
-          )
-        }
-        onToggleActive={onToggleActive}
-        onRemoveDuplicateOption={(product, option) =>
-          setPendingOptionRemoval({ product, option })
-        }
-        removingOptionId={removingOptionId}
-      />
+      <div className="space-y-3">
+        <ProductsToolbar list={list} showFiscal={!isSimples} />
+
+        <ProductsTable
+          loading={loading}
+          products={visibleProducts}
+          emptyMessage={list.emptyMessage}
+          onClearFilters={list.isFiltering ? list.clear : undefined}
+          sort={productsSort}
+          onSortChange={onProductsSortChange}
+          formatPricingCostExplainer={formatPricingCostExplainer}
+          onSyncSku={(mlItemId) => void syncProductSku(mlItemId)}
+          syncingSkuId={syncingSkuId}
+          showFiscalFlags={!isSimples}
+          incentiveByNcm={incentiveByNcm}
+          taxPercentExplainer={(product) =>
+            isSimples ? SIMPLES_TAX_EXPLAINER : productTaxExplainer(product)
+          }
+          onEdit={(product) =>
+            setModal({ mode: "edit", form: formFromProduct(product) })
+          }
+          onDelete={(mlItemId) =>
+            setPendingDelete(products.find((p) => p.mlItemId === mlItemId) ?? null)
+          }
+          onToggleActive={onToggleActive}
+          onRemoveDuplicateOption={(product, option) =>
+            setPendingOptionRemoval({ product, option })
+          }
+          removingOptionId={removingOptionId}
+        />
+      </div>
 
       {modal ? (
         <ProductFormModal
@@ -1580,7 +1369,7 @@ export function ProductsClient() {
               Sincronizar SKUs de todos os produtos?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {`Vamos ler os ${sortedProducts.length} anúncios no Mercado Livre e regravar o SKU dos que mudaram. Custo, imposto e nivelamentos do DRE não são alterados. Produtos cujo SKU colidiria com outro produto são pulados e aparecem no resumo. Pode levar alguns minutos.`}
+              {`Vamos ler os ${products.length} anúncios no Mercado Livre e regravar o SKU dos que mudaram. Custo, imposto e nivelamentos do DRE não são alterados. Produtos cujo SKU colidiria com outro produto são pulados e aparecem no resumo. Pode levar alguns minutos.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -14,6 +14,7 @@ import {
 } from "@/components/shared/listings/ShowPausedListingsSwitch";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FilterChips } from "@/components/ui/filter-chips";
 import {
   SegmentedTabs,
   tabId,
@@ -50,8 +51,6 @@ import {
   resolveTargetPriceCell,
 } from "@/lib/lucratividade/target-margin";
 import type { WholesaleReductionSettings } from "@/lib/pricing/wholesale-pricing";
-import { STATUS_PILL_CLASS } from "@/lib/ui/tone";
-import { cn } from "@/lib/utils";
 import { FinancialDetailSheet } from "@/components/lucratividade/detail-sheet/FinancialDetailSheet";
 import { FinancialEvaluationTable } from "@/components/lucratividade/financial-evaluation-table";
 import type { SortKey } from "@/components/lucratividade/financial-evaluation-table/types";
@@ -71,35 +70,6 @@ import type { SalesMixPeriod } from "@/components/lucratividade/hooks/useSalesMi
 import { useTargetMargin } from "@/components/lucratividade/hooks/useTargetMargin";
 
 type QuickFilter = "all" | "below" | "excluded";
-
-/** Cor de cada filtro rápido — "Fora da média" no mesmo âmbar das flags dos
- * anúncios e do badge do topo; "Abaixo da meta" em vermelho (margem a
- * corrigir). Cor discreta: bolinha e contador coloridos, fundo só levemente
- * tingido; o hover só pinta a borda na cor do filtro; o ativo ganha borda e
- * texto na cor, sem preenchimento sólido. */
-const QUICK_FILTER_TONE: Record<
-  QuickFilter,
-  { idle: string; active: string; dot: string; count: string }
-> = {
-  all: {
-    idle: "border-[var(--border)] bg-[var(--primary)]/[0.03] text-[var(--foreground)] hover:border-[var(--primary)]/40",
-    active: "border-[var(--primary)]/40 bg-[var(--primary)]/[0.08] text-[var(--primary)]",
-    dot: "bg-[var(--primary)]",
-    count: "bg-[var(--primary)]/10 text-[var(--primary)]",
-  },
-  below: {
-    idle: "border-[var(--border)] bg-rose-500/[0.03] text-[var(--foreground)] hover:border-rose-300",
-    active: "border-rose-300 bg-rose-500/[0.08] text-rose-700",
-    dot: STATUS_PILL_CLASS.danger.dot,
-    count: "bg-rose-500/10 text-rose-700",
-  },
-  excluded: {
-    idle: "border-[var(--border)] bg-amber-500/[0.04] text-[var(--foreground)] hover:border-amber-300",
-    active: "border-amber-300 bg-amber-500/[0.10] text-amber-800",
-    dot: STATUS_PILL_CLASS.warning.dot,
-    count: "bg-amber-500/15 text-amber-800",
-  },
-};
 
 const subscribeNoop = () => () => {};
 
@@ -562,50 +532,28 @@ export function FinancialEvaluationClient({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div
-                role="group"
-                aria-label="Filtrar anúncios"
-                className="flex flex-wrap items-center gap-2"
-              >
-                {(
-                  [
-                    { id: "all", label: "Todos", count: segmentRows.length },
-                    { id: "below", label: "Abaixo da meta", count: belowTargetCount },
-                    {
-                      id: "excluded",
-                      label: "Fora da média",
-                      count: summary.excluded.count,
-                    },
-                  ] as const
-                ).map((filter) => {
-                  const tone = QUICK_FILTER_TONE[filter.id];
-                  const active = quickFilter === filter.id;
-                  return (
-                    <button
-                      key={filter.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setQuickFilter(filter.id)}
-                      className={cn(
-                        "inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1",
-                        active ? tone.active : tone.idle,
-                      )}
-                    >
-                      <span className={cn("size-2 rounded-full", tone.dot)} aria-hidden />
-                      {filter.label}
-                      <span
-                        className={cn(
-                          "rounded-full px-1.5 font-semibold tabular-nums",
-                          tone.count,
-                        )}
-                      >
-                        {filter.count.toLocaleString("pt-BR")}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <FilterChips
+                ariaLabel="Filtrar anúncios"
+                value={quickFilter}
+                onValueChange={setQuickFilter}
+                // "Fora da média" no mesmo âmbar das flags dos anúncios e do
+                // badge do topo; "Abaixo da meta" em vermelho (margem a corrigir).
+                chips={[
+                  { id: "all", label: "Todos", count: segmentRows.length },
+                  {
+                    id: "below",
+                    label: "Abaixo da meta",
+                    count: belowTargetCount,
+                    tone: "danger",
+                  },
+                  {
+                    id: "excluded",
+                    label: "Fora da média",
+                    count: summary.excluded.count,
+                    tone: "warning",
+                  },
+                ]}
+              />
               {showTable && visibleRows.length > 0 ? (
                 <p className="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
                   <MousePointerClick className="size-3" aria-hidden />

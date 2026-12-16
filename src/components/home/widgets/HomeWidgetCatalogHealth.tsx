@@ -7,6 +7,7 @@ import {
   HomeWidgetMetric,
 } from "@/components/home/grid/HomeWidgetCard";
 import { useHomeCore } from "@/components/home/HomeDashboardProvider";
+import { productsPageHref } from "@/lib/products/product-list-url";
 
 
 /** Quantos produtos existem, quantos anúncios estão ativos e quantos custos
@@ -54,7 +55,7 @@ export function HomeWidgetCatalogHealth() {
       <div className="mt-3 border-t border-[var(--border)] pt-3">
         {needsReview > 0 ? (
           <Link
-            href="/dashboard/produtos"
+            href={productsPageHref("custo-pendente")}
             className="text-sm text-amber-800 underline-offset-4 hover:underline"
           >
             {needsReview.toLocaleString("pt-BR")}{" "}

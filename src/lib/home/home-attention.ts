@@ -6,6 +6,7 @@ import {
   type DreMonthRef,
 } from "@/lib/dre/dre-month-list";
 import type { HomeCoreSnapshot } from "@/lib/home/home-core-types";
+import { productsPageHref } from "@/lib/products/product-list-url";
 
 /**
  * A zona "precisa da sua atenção" — derivada **só do snapshot de core**,
@@ -127,7 +128,7 @@ export function buildHomeAttentionSignals(
         "produtos com custo a revisar",
       ),
       tone: "warning",
-      href: "/dashboard/produtos",
+      href: productsPageHref("custo-pendente"),
       severity: 70,
     });
   }

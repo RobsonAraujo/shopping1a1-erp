@@ -101,3 +101,48 @@ export const STATUS_TEXT_CLASS: Record<StatusTone, string> = {
   ok: "text-emerald-800",
   neutral: "text-[var(--muted-foreground)]",
 };
+
+/** Tom de um chip de filtro: `primary` para o chip neutro de "todos", e os
+ * `StatusTone` para os que filtram um estado. */
+export type FilterChipTone = "primary" | StatusTone;
+
+/**
+ * Chip de filtro (`FilterChips`). Cor discreta: bolinha e contador coloridos,
+ * fundo só levemente tingido; o hover só pinta a borda na cor do filtro; o
+ * ativo ganha borda e texto na cor, sem preenchimento sólido.
+ */
+export const FILTER_CHIP_CLASS: Record<
+  FilterChipTone,
+  { idle: string; active: string; dot: string; count: string }
+> = {
+  primary: {
+    idle: "border-[var(--border)] bg-[var(--primary)]/[0.03] text-[var(--foreground)] hover:border-[var(--primary)]/40",
+    active: "border-[var(--primary)]/40 bg-[var(--primary)]/[0.08] text-[var(--primary)]",
+    dot: "bg-[var(--primary)]",
+    count: "bg-[var(--primary)]/10 text-[var(--primary)]",
+  },
+  danger: {
+    idle: "border-[var(--border)] bg-rose-500/[0.03] text-[var(--foreground)] hover:border-rose-300",
+    active: "border-rose-300 bg-rose-500/[0.08] text-rose-700",
+    dot: STATUS_PILL_CLASS.danger.dot,
+    count: "bg-rose-500/10 text-rose-700",
+  },
+  warning: {
+    idle: "border-[var(--border)] bg-amber-500/[0.04] text-[var(--foreground)] hover:border-amber-300",
+    active: "border-amber-300 bg-amber-500/[0.10] text-amber-800",
+    dot: STATUS_PILL_CLASS.warning.dot,
+    count: "bg-amber-500/15 text-amber-800",
+  },
+  ok: {
+    idle: "border-[var(--border)] bg-emerald-500/[0.03] text-[var(--foreground)] hover:border-emerald-300",
+    active: "border-emerald-300 bg-emerald-500/[0.08] text-emerald-800",
+    dot: STATUS_PILL_CLASS.ok.dot,
+    count: "bg-emerald-500/10 text-emerald-800",
+  },
+  neutral: {
+    idle: "border-[var(--border)] bg-[var(--muted)]/30 text-[var(--foreground)] hover:border-[var(--muted-foreground)]/40",
+    active: "border-[var(--muted-foreground)]/40 bg-[var(--muted)] text-[var(--foreground)]",
+    dot: STATUS_PILL_CLASS.neutral.dot,
+    count: "bg-[var(--muted)] text-[var(--muted-foreground)]",
+  },
+};

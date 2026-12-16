@@ -6,7 +6,7 @@ import {
   buildProductView,
   ensureCompanySettings,
   listingImageUrlForMlItemId,
-  loadListingImageUrlsByMlItemId,
+  loadListingSnapshotsByMlItemId,
   productWriteToPrismaData,
   validateProductInput,
 } from "@/lib/products/product-data";
@@ -72,7 +72,7 @@ export async function GET() {
     // mesmo produto físico) aparece dentro do principal, como "cadastro
     // duplicado", e não como produto à parte.
     const products = allProducts.filter((p) => !groups.isOption(p.mlItemId));
-    const imageUrlsByMlItemId = await loadListingImageUrlsByMlItemId(
+    const listingsByMlItemId = await loadListingSnapshotsByMlItemId(
       organizationId,
       products.map((p) => p.mlItemId),
     );
@@ -86,17 +86,21 @@ export async function GET() {
       simplesAliquotaEfetivaPercent: settings.simplesAliquotaEfetivaPercent,
       taxReportGeneratedAt: taxFromReport.generatedAt,
       taxWindow: taxFromReport.window,
-      products: products.map((p) => ({
-        ...buildProductView(
-          p,
-          settings.pisCofinsPercent,
-          taxFromReport,
-          companyTaxContext,
-          imageUrlsByMlItemId.get(p.mlItemId) ?? null,
-          p.supplier,
-        ),
-        options: productOptionsView(groups, p.mlItemId),
-      })),
+      products: products.map((p) => {
+        const listing = listingsByMlItemId.get(p.mlItemId);
+        return {
+          ...buildProductView(
+            p,
+            settings.pisCofinsPercent,
+            taxFromReport,
+            companyTaxContext,
+            listing?.imageUrl ?? null,
+            p.supplier,
+          ),
+          title: listing?.title ?? null,
+          options: productOptionsView(groups, p.mlItemId),
+        };
+      }),
       duplicateOptionCount: allProducts.length - products.length,
       pendingDuplicateOptionCount: pendingOptionCadastros(groups).length,
     });
