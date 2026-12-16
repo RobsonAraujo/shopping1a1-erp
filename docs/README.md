@@ -17,6 +17,12 @@ Documentação de arquitetura e processos do projeto. O README na raiz cobre set
 |-----------|----------|
 | [0001: estrutura de pastas](decisions/0001-estrutura-de-pastas.md) | Módulo e assunto em `lib` e `components`, por que não `src/features`, alternativas descartadas |
 
+## Planos de features (ainda não implementadas)
+
+| Documento | Conteúdo |
+|-----------|----------|
+| [Kit próprio: estoque contado pelo componente](plans/kit-proprio.md) | Problemas, pesquisa do código (estoque, conta do Full, Compras, custo de kit), decisões de 15/12/2026, regras propostas e plano em 4 fases |
+
 ## Operação
 
 | Documento | Conteúdo |
