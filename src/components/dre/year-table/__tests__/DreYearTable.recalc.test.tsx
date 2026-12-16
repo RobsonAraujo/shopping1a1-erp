@@ -9,6 +9,7 @@ import {
   flush,
   openEditor,
   pressKey,
+  switchLayout,
   text,
   typeValue,
   yearView,
@@ -24,6 +25,7 @@ describe("DreYearTable — recálculo depois de uma edição manual", () => {
       calls.push([lineKey, month, amount]);
     };
     const view = renderIntoDocument(dreTable({ data, onLineChange }));
+    await switchLayout(view.container, "Demonstrativo");
     const revenueLabel = "Faturamento ML (Mês 1)";
 
     assert.equal(document.querySelectorAll('[aria-busy="true"]').length, 0);
@@ -75,14 +77,8 @@ describe("DreYearTable — recálculo depois de uma edição manual", () => {
   });
 
   it("na visão Comparar meses borra só a coluna do mês editado", async () => {
+    // Comparar meses é a visão inicial: não precisa trocar.
     const view = renderIntoDocument(dreTable({ data }));
-    const yearToggle = [...view.container.querySelectorAll("button")].find((button) =>
-      text(button).includes("Comparar meses"),
-    );
-    assert.ok(yearToggle);
-    await act(async () => {
-      yearToggle.click();
-    });
 
     view.rerender(dreTable({ data, recalc: { month: 1, editedKey: null } }));
     assert.match(

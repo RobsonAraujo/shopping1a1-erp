@@ -133,13 +133,22 @@ describe("registry de widgets da Home", () => {
     }
   });
 
-  it("o default já é útil sem personalizar nada", () => {
-    const visible = HOME_WIDGET_DEFINITIONS.filter((d) => d.defaultVisible);
-    assert.ok(visible.length >= 8, "Home default precisa nascer com conteúdo");
-    assert.ok(
-      visible.some((d) => d.pinned),
-      "a zona de atenção precisa estar no default",
-    );
+  it("o default é a Home enxuta escolhida pelo produto", () => {
+    // Decisão de produto (2026-12-15): seller novo abre só com a zona de
+    // atenção e os alertas. O resto (KPIs, Resultado do mês, Saúde do
+    // catálogo, cards pessoais) ele liga em Personalizar.
+    const visible = HOME_WIDGET_DEFINITIONS.filter((d) => d.defaultVisible)
+      .map((d) => d.id)
+      .sort();
+    assert.deepEqual(visible, [
+      "atencao",
+      "catalogo-elegivel",
+      "catalogo-perdendo",
+      "onboarding",
+      "pendencias",
+      "pma",
+      "promocoes",
+    ]);
   });
 
   it("getHomeWidgetDefinition devolve null pra id desconhecido", () => {

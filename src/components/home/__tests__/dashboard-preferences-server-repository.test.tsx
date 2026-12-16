@@ -69,10 +69,10 @@ describe("createServerDashboardPreferences", () => {
       return Response.json({ revision: 2 });
     });
 
-    repo.write(hide(repo.read(), "notas"));
+    repo.write(hide(repo.read(), "pendencias"));
     const widget = repo
       .read()
-      .views[0].widgets.find((w) => w.id === "notas");
+      .views[0].widgets.find((w) => w.id === "pendencias");
     assert.equal(widget?.visible, false, "a tela já mostra o novo estado");
 
     release();
@@ -82,7 +82,7 @@ describe("createServerDashboardPreferences", () => {
   it("agrupa escritas seguidas num PUT só", async () => {
     const { repo, calls } = repoWith(() => Response.json({ revision: 2 }));
 
-    repo.write(hide(repo.read(), "notas"));
+    repo.write(hide(repo.read(), "pendencias"));
     repo.write(hide(repo.read(), "foco"));
     repo.write(hide(repo.read(), "atalhos"));
     await repo.flush();
@@ -92,7 +92,7 @@ describe("createServerDashboardPreferences", () => {
     const hidden = sent[0].widgets
       .filter((w) => !w.visible)
       .map((w) => w.id);
-    assert.ok(hidden.includes("notas") && hidden.includes("foco"));
+    assert.ok(hidden.includes("pendencias") && hidden.includes("foco"));
   });
 
   it("trocar a versão principal NÃO vai pro servidor", async () => {
@@ -123,12 +123,12 @@ describe("createServerDashboardPreferences", () => {
       ),
     );
 
-    repo.write(hide(repo.read(), "notas"));
+    repo.write(hide(repo.read(), "pendencias"));
     await repo.flush();
 
     assert.equal(repo.read().views[0].name, "Vencedora");
     assert.equal(
-      repo.read().views[0].widgets.find((w) => w.id === "notas")?.visible,
+      repo.read().views[0].widgets.find((w) => w.id === "pendencias")?.visible,
       true,
       "a mudança local foi descartada, não mesclada às cegas",
     );
@@ -141,11 +141,11 @@ describe("createServerDashboardPreferences", () => {
       throw new Error("offline");
     });
 
-    repo.write(hide(repo.read(), "notas"));
+    repo.write(hide(repo.read(), "pendencias"));
     await repo.flush();
 
     assert.equal(
-      repo.read().views[0].widgets.find((w) => w.id === "notas")?.visible,
+      repo.read().views[0].widgets.find((w) => w.id === "pendencias")?.visible,
       true,
       "voltou ao confirmado",
     );
@@ -154,7 +154,7 @@ describe("createServerDashboardPreferences", () => {
 
   it("cria a linha quando a organização ainda não tem layout", async () => {
     const { repo, calls } = repoWith(() => Response.json({ revision: 1 }), 0);
-    repo.write(hide(repo.read(), "notas"));
+    repo.write(hide(repo.read(), "pendencias"));
     await repo.flush();
     assert.equal(calls[0].body.revision, 0, "revisão 0 = estou criando");
   });

@@ -33,7 +33,7 @@ export function StockCountsView({ counts, suppliers }: { counts: StockCountSumma
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [supplier, setSupplier] = useState("__all");
-  const [onlyWithStock, setOnlyWithStock] = useState(true);
+  const [onlyWithStock, setOnlyWithStock] = useState(false);
   const [blind, setBlind] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

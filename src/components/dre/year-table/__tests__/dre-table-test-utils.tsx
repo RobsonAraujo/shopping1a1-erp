@@ -128,7 +128,8 @@ export type LineChange = (
   amount: number,
 ) => void;
 
-/** Tabela no Demonstrativo de janeiro, com o provider de recálculo. */
+/** Tabela do DRE com janeiro selecionado, com o provider de recálculo. Abre em
+ * Comparar meses; `switchLayout` leva ao Demonstrativo. */
 export function dreTable({
   data,
   recalc = null,
@@ -168,6 +169,20 @@ export function editableValue(container: ParentNode, label: string): HTMLElement
   ].find((span) => (span.getAttribute("title") ?? "").includes(`editar ${label}`));
   assert.ok(node, `valor editável de ${label}`);
   return node;
+}
+
+/** Troca a visão da tabela pelo botão do topo ("Comparar meses" ou "Demonstrativo"). */
+export async function switchLayout(
+  container: ParentNode,
+  label: "Comparar meses" | "Demonstrativo",
+) {
+  const toggle = [...container.querySelectorAll("button")].find((button) =>
+    text(button).includes(label),
+  );
+  assert.ok(toggle, `botão ${label}`);
+  await act(async () => {
+    toggle.click();
+  });
 }
 
 export async function flush() {

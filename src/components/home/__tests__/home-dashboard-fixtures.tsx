@@ -1,5 +1,25 @@
 import type { HomeCoreSnapshot } from "@/lib/home/home-core-types";
 import { emptyHomeCoreSnapshot } from "@/lib/home/home-core-types";
+import {
+  DEFAULT_VIEW_ID,
+  buildDefaultDashboardPreferences,
+  setWidgetVisible,
+  type DashboardPreferences,
+} from "@/lib/home/preferences/dashboard-preferences";
+
+/**
+ * Layout padrão com o "Resultado do mês" ligado. Ele é o único widget que usa
+ * o batch (`/api/dashboard/widgets`) e nasce desligado, então teste do batch
+ * parte daqui.
+ */
+export function defaultPrefsWithBatchWidget(): DashboardPreferences {
+  return setWidgetVisible(
+    buildDefaultDashboardPreferences(),
+    DEFAULT_VIEW_ID,
+    "dre-resultado",
+    true,
+  );
+}
 
 export function coreSnapshot(
   overrides: Partial<HomeCoreSnapshot> = {},

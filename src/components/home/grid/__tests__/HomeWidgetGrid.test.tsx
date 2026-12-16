@@ -17,6 +17,7 @@ import { HOME_WIDGET_DEFINITIONS } from "@/lib/home/widgets/widget-registry";
 import { hasHomeWidgetRenderer } from "@/components/home/grid/HomeWidgetRenderer";
 import {
   coreSnapshot,
+  defaultPrefsWithBatchWidget,
   flush,
   installImmediateIntersectionObserver,
 } from "@/components/home/__tests__/home-dashboard-fixtures";
@@ -142,13 +143,17 @@ describe("HomeWidgetGrid", () => {
 
   it("renderiza os widgets visíveis do layout default", async () => {
     const { container, unmount } = await renderGrid();
-    const text = container.textContent ?? "";
+    const card = (id: string) =>
+      container.querySelector(`[data-widget-id="${id}"]`);
 
-    assert.match(text, /Compras/);
-    assert.match(text, /Full/);
-    assert.match(text, /Saúde do catálogo/);
-    assert.match(text, /Catálogo perdendo/);
-    assert.match(text, /Abaixo do PMA/);
+    for (const id of ["pendencias", "catalogo-perdendo", "pma"]) {
+      assert.ok(card(id), `${id} na grade`);
+      assert.equal(card(id)?.getAttribute("hidden"), null, `${id} visível`);
+    }
+    // Card sem busca no client continua montado quando escondido, só oculto.
+    for (const id of ["kpi-compras", "kpi-full", "produtos-saude", "notas"]) {
+      assert.ok(card(id)?.hasAttribute("hidden"), `${id} nasce desligado`);
+    }
 
     for (const definition of HOME_WIDGET_DEFINITIONS) {
       if (definition.defaultVisible) continue;
@@ -164,27 +169,29 @@ describe("HomeWidgetGrid", () => {
   });
 
   it("pede só as chaves dos widgets visíveis, num único request", async () => {
-    const { fetchMock, unmount } = await renderGrid();
+    const { fetchMock, unmount } = await renderGrid({
+      preferences: defaultPrefsWithBatchWidget(),
+    });
     const urls = batchUrls(fetchMock.mock.calls);
 
     assert.equal(urls.length, 1, "um request de batch, não mais");
-    // `dre-resultado` (finance) é o único widget de batch, e nasce visível.
+    // `dre-resultado` (finance) é o único widget de batch; aqui está ligado.
     assert.match(urls[0], /keys=finance/);
     assert.equal(urls[0].includes("keys=finance"), true);
     unmount();
   });
 
   it("não faz nenhum request de batch quando nenhum widget de batch está visível", async () => {
-    let prefs = buildDefaultDashboardPreferences();
-    prefs = setWidgetVisible(prefs, "default", "dre-resultado", false);
-
-    const { fetchMock, unmount } = await renderGrid({ preferences: prefs });
+    // O padrão já nasce com o "Resultado do mês" (o único widget de batch) desligado.
+    const { fetchMock, unmount } = await renderGrid();
     assert.deepEqual(batchUrls(fetchMock.mock.calls), []);
     unmount();
   });
 
   it("não repete request quando a grade re-renderiza", async () => {
-    const { fetchMock, repository, unmount } = await renderGrid();
+    const { fetchMock, repository, unmount } = await renderGrid({
+      preferences: defaultPrefsWithBatchWidget(),
+    });
     const before = batchUrls(fetchMock.mock.calls).length;
     assert.equal(before, 1);
 
@@ -203,7 +210,9 @@ describe("HomeWidgetGrid", () => {
   });
 
   it("esconder e reexibir um widget de batch não dispara request novo", async () => {
-    const { fetchMock, repository, unmount } = await renderGrid();
+    const { fetchMock, repository, unmount } = await renderGrid({
+      preferences: defaultPrefsWithBatchWidget(),
+    });
     const before = batchUrls(fetchMock.mock.calls).length;
 
     await act(async () => {
@@ -319,6 +328,7 @@ describe("HomeWidgetGrid", () => {
 
   it("uma slice que falhou degrada só o card dela", async () => {
     const { container, unmount } = await renderGrid({
+      preferences: defaultPrefsWithBatchWidget(),
       respond: (url) => {
         if (url.includes("/api/dashboard/widgets?")) {
           return Response.json({
@@ -342,7 +352,7 @@ describe("HomeWidgetGrid", () => {
     assert.match(text, /Resultado do mês/, "o card continua na tela");
     assert.match(text, /finance_failed/, "com o erro dentro dele");
     // e o resto da Home segue de pé
-    assert.match(text, /Compras/);
+    assert.match(text, /Pendências do sistema/);
     assert.match(text, /Catálogo perdendo/);
     unmount();
   });

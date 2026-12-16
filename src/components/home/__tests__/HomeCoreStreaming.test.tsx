@@ -6,7 +6,12 @@ import { HomeDashboardProvider } from "@/components/home/HomeDashboardProvider";
 import { HomeWidgetRenderer } from "@/components/home/grid/HomeWidgetRenderer";
 import { createMemoryDashboardPreferences } from "@/lib/home/preferences/dashboard-preferences-repository";
 import type { HomeCoreSnapshot } from "@/lib/home/home-core-types";
-import { coreSnapshot, flush } from "./home-dashboard-fixtures";
+import type { DashboardPreferences } from "@/lib/home/preferences/dashboard-preferences";
+import {
+  coreSnapshot,
+  defaultPrefsWithBatchWidget,
+  flush,
+} from "./home-dashboard-fixtures";
 
 function deferredCore() {
   let resolve!: (core: HomeCoreSnapshot) => void;
@@ -35,7 +40,11 @@ describe("Home com o snapshot chegando por stream", () => {
 
   // `renderIntoDocument` usa `act` síncrono, e componente que suspende exige o
   // `act` aguardado: sem isso o React não processa a retomada depois do `resolve`.
-  async function renderWidgets(core: Promise<HomeCoreSnapshot>, ids: string[]) {
+  async function renderWidgets(
+    core: Promise<HomeCoreSnapshot>,
+    ids: string[],
+    preferences?: DashboardPreferences,
+  ) {
     const container = document.createElement("div");
     document.body.appendChild(container);
     const root = createRoot(container);
@@ -43,7 +52,7 @@ describe("Home com o snapshot chegando por stream", () => {
       root.render(
         <HomeDashboardProvider
           core={core}
-          repository={createMemoryDashboardPreferences()}
+          repository={createMemoryDashboardPreferences(preferences)}
         >
           {ids.map((id) => (
             <HomeWidgetRenderer key={id} id={id} />
@@ -106,7 +115,11 @@ describe("Home com o snapshot chegando por stream", () => {
   it("só pede o batch depois que o snapshot chega, para não disputar o pool", async () => {
     const fetchMock = mockFetch();
     const core = deferredCore();
-    const { unmount } = await renderWidgets(core.promise, ["produtos-saude"]);
+    const { unmount } = await renderWidgets(
+      core.promise,
+      ["produtos-saude"],
+      defaultPrefsWithBatchWidget(),
+    );
 
     assert.equal(batchCalls(fetchMock), 0, "o batch não pode sair antes do snapshot");
 

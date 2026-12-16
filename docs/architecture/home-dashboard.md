@@ -121,6 +121,11 @@ teto de exibição mais o total, e a lista completa sai de uma rota própria qua
 usuário clica. O estado expandido é efêmero de propósito — persistir traria a
 lista grande de volta em todo acesso e desfaria a economia.
 
+**Ligados por padrão** (decisão de produto de 2026-12-15): as duas faixas,
+Pendências do sistema, Catálogo perdendo, Abaixo do PMA, Elegíveis para catálogo e
+Promoções. Os outros nascem desligados e o seller liga em Personalizar. Vale para
+toda organização sem layout salvo; quem já salvou mantém o que tinha.
+
 | Widget | Fonte | Custo por carregamento | Quem produz o dado |
 |--------|-------|------------------------|--------------------|
 | **Precisa da sua atenção** (faixa) | `core` | zero — é derivação pura (`home-attention.ts`) do snapshot | nada próprio |
@@ -139,7 +144,7 @@ lista grande de volta em todo acesso e desfaria a economia.
 | **Onde você vai trabalhar hoje** | `local` | zero rede | o próprio navegador |
 | **Notas rápidas** | `local` | zero rede | o próprio navegador |
 | **Foco** | `local` | zero rede | o próprio navegador |
-| **Atalhos** (off por default) | `local` | zero rede, e o código entra por `dynamic()` | — |
+| **Atalhos** | `local` | zero rede, e o código entra por `dynamic()` | — |
 
 Legenda de promoções: `A` = anúncios ativos buscados, `M` = monitorados (conforme
 Configurações > Planejamento; por padrão, só os próprios), `P` = dos monitorados,
@@ -270,7 +275,7 @@ O caminho já mapeado, em ordem de custo/benefício:
 
 ### Egress de banco
 
-O default da Home custa ~25 KB de egress. O que já está resolvido e **não pode
+Com todos os cards de banco ligados, a Home custa ~25 KB de egress. O que já está resolvido e **não pode
 regredir**: a projeção lean do DRE (3 MB → 13 KB) e o `select` estreito nos
 snapshots de pendências (`payload` de mês inteiro fora do caminho).
 

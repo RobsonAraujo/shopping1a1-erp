@@ -9,7 +9,7 @@ export const maxDuration = 120;
 
 const bodySchema = z.object({
   supplierName: z.string().max(200).nullable().optional(),
-  onlyWithStock: z.boolean().default(true),
+  onlyWithStock: z.boolean().default(false),
   blind: z.boolean().default(false),
 });
 

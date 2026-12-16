@@ -13,6 +13,7 @@ import {
   validateProductInput,
 } from "@/lib/products/product-data";
 import { productDeleteBlockedMessage } from "@/lib/products/product-delete-guard";
+import { shouldSuggestCostLeveling } from "@/lib/products/product-leveling-suggestion";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
 import { parseJsonBody } from "@/lib/api/api-validation";
@@ -195,7 +196,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
         options: productOptionsView(groups, product.mlItemId),
       },
       levelingSuggestion:
-        changedFields.length > 0
+        shouldSuggestCostLeveling(before, changedFields)
           ? {
               changedFields,
               previousValues,

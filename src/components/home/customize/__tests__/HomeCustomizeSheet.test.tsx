@@ -81,14 +81,14 @@ describe("HomeCustomizeSheet", () => {
     const before = getDefaultView(repository.read()).widgets.find(
       (w: { id: string }) => w.id === "produtos-saude",
     );
-    assert.equal(before?.visible, true);
+    assert.equal(before?.visible, false, "nasce desligado");
 
     await click(byLabel("Mostrar Saúde do catálogo"));
 
     const after = getDefaultView(repository.read()).widgets.find(
       (w: { id: string }) => w.id === "produtos-saude",
     );
-    assert.equal(after?.visible, false);
+    assert.equal(after?.visible, true);
     unmount();
   });
 
