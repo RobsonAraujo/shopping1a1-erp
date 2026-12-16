@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CatalogPausedNotice } from "@/components/catalog-report/CatalogPausedNotice";
 import { SectionCard } from "@/components/items/SectionCard";
 import { StatusPill } from "@/components/shared/metrics/StatusPill";
 import { Button } from "@/components/ui/button";
@@ -68,5 +69,16 @@ function Price({ label, value }: { label: string; value: number | null }) {
         {formatMoneyBRLOrDash(value)}
       </dd>
     </div>
+  );
+}
+
+/** O card com o status de catálogo pausado (`catalogCompetitionConfig.paused`). */
+export function ItemCatalogPausedCard() {
+  return (
+    <SectionCard title="Disputa no catálogo">
+      <CatalogPausedNotice>
+        Enquanto isso, a disputa do anúncio fica fora do ar para não mostrar status velho.
+      </CatalogPausedNotice>
+    </SectionCard>
   );
 }

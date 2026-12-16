@@ -300,6 +300,8 @@ export type RotinaView = {
   /** Anúncios com meta própria (exceção ao padrão) — lista da sheet de Metas. */
   targetOverrides: RotinaTargetOverride[];
   warnings: string[];
+  /** Status de catálogo pausado (`catalogCompetitionConfig.paused`): a tela avisa. */
+  catalogPaused: boolean;
 };
 
 export type RotinaTargetOverride = {
@@ -316,6 +318,8 @@ export type RotinaViewInput = {
   settings: RotinaSettings;
   health: readonly RotinaListingSnapshot[];
   catalogLive: readonly RotinaCatalogLive[];
+  /** Ignora `catalogLive`: o status está velho e nenhuma tarefa sai dele. */
+  catalogPaused?: boolean;
   targets: ReadonlyMap<string, ListingTargetValues>;
   states: readonly ActionStateSnapshot[];
   lastRun: RotinaRunSummary | null;
@@ -906,6 +910,8 @@ function staleSalesDiagnosis(
 export function buildRotinaView(input: RotinaViewInput): RotinaView {
   const { now, timeZone, settings } = input;
   const nowIso = now.toISOString();
+  const catalogPaused = input.catalogPaused === true;
+  const catalogLive = catalogPaused ? [] : input.catalogLive;
   const ownOtherLabelOf: OwnOtherLabelOf = (itemId) =>
     input.saleOptions?.get(itemId)?.listingTypeLabel ?? null;
 
@@ -942,7 +948,7 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
   for (const health of input.health) {
     entities.set(health.mlItemId, { mlItemId: health.mlItemId, health, catalog: null });
   }
-  for (const catalog of input.catalogLive) {
+  for (const catalog of catalogLive) {
     const existing = entities.get(catalog.mlItemId);
     if (existing) existing.catalog = catalog;
     else entities.set(catalog.mlItemId, { mlItemId: catalog.mlItemId, health: null, catalog });
@@ -1354,7 +1360,7 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
       `${staleFloors} preço(s) mínimo(s) foram calculados com outra meta: use "recalcular" no anúncio ou atualize tudo.`,
     );
   }
-  const polled = input.catalogLive
+  const polled = catalogLive
     .map((catalog) => catalog.polledAt)
     .filter((value): value is string => value !== null)
     .sort();
@@ -1446,5 +1452,6 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
     listings,
     targetOverrides,
     warnings,
+    catalogPaused,
   };
 }

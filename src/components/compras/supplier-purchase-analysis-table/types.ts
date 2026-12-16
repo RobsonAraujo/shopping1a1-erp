@@ -5,6 +5,7 @@ import type {
   PurchaseStatus,
 } from "@/lib/compras/analysis/purchase-analysis";
 import type { TableSort } from "@/components/ui/sortable-th";
+import { catalogCompetitionConfig } from "@/config/catalog-competition";
 
 export type SupplierPurchaseAnalysisTableProps = {
   rows: PurchaseAnalysisItemRow[];
@@ -84,6 +85,8 @@ export function catalogReportHref(itemId: string) {
   return `/dashboard/catalog-report/${itemId}`;
 }
 
+/** Pausado (`catalogCompetitionConfig.paused`): sem status velho nem link para o relatório fora do ar. */
 export function showCatalogReportLink(row: PurchaseAnalysisItemRow): boolean {
+  if (catalogCompetitionConfig.paused) return false;
   return row.item.catalog_listing === true || row.catalogStatus !== null;
 }

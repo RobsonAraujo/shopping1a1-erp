@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { catalogCompetitionConfig } from "@/config/catalog-competition";
 import {
   BarChart3,
   Boxes,
@@ -162,6 +163,9 @@ export const DASHBOARD_NAV_GROUPS: DashboardNavGroup[] = [
         label: "Relatório de catálogo",
         description: "Quem está ganhando, dividindo ou perdendo no catálogo",
         icon: ChartNoAxesColumn,
+        badge: catalogCompetitionConfig.paused
+          ? { label: "Em manutenção", variant: "secondary" }
+          : undefined,
       },
       {
         href: "/dashboard/insights/potencial-faturamento",

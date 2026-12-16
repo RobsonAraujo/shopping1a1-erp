@@ -1,3 +1,4 @@
+import { catalogCompetitionConfig } from "@/config/catalog-competition";
 import { rotinaConfig } from "@/config/rotina";
 import type { ListingHealthRun } from "@/generated/prisma";
 import { prisma } from "@/lib/db/db";
@@ -72,33 +73,37 @@ export async function loadRotinaView(
 ): Promise<RotinaView> {
   const timeZone = rotinaConfig.timeZone;
   const todayStart = startOfLocalDay(now, timeZone);
+  const catalogPaused = catalogCompetitionConfig.paused;
 
   const [settings, healthRows, targets, catalogRows, stateRows, lastRun, lastComplete] =
     await Promise.all([
       loadRotinaSettings(organizationId),
       prisma.listingHealth.findMany({ where: { organizationId } }),
       loadListingTargets(organizationId),
-      prisma.listing.findMany({
-        where: {
-          organizationId,
-          catalogListing: true,
-          activeOnMl: true,
-          catalogStatus: { not: null },
-        },
-        select: {
-          mlItemId: true,
-          titleSnapshot: true,
-          skuSnapshot: true,
-          imageUrlSnapshot: true,
-          mlStatus: true,
-          catalogStatus: true,
-          catalogSellerPrice: true,
-          catalogPriceToWin: true,
-          catalogPolledAt: true,
-          catalogProductId: true,
-          catalogCompetitors: true,
-        },
-      }),
+      // Pausado: o status está velho, nem lê (e sem ele não há histórico a ler).
+      catalogPaused
+        ? Promise.resolve([])
+        : prisma.listing.findMany({
+            where: {
+              organizationId,
+              catalogListing: true,
+              activeOnMl: true,
+              catalogStatus: { not: null },
+            },
+            select: {
+              mlItemId: true,
+              titleSnapshot: true,
+              skuSnapshot: true,
+              imageUrlSnapshot: true,
+              mlStatus: true,
+              catalogStatus: true,
+              catalogSellerPrice: true,
+              catalogPriceToWin: true,
+              catalogPolledAt: true,
+              catalogProductId: true,
+              catalogCompetitors: true,
+            },
+          }),
       prisma.listingActionState.findMany({
         where: {
           organizationId,
@@ -227,6 +232,7 @@ export async function loadRotinaView(
     settings,
     health: healthRows.map(healthRowToSnapshot),
     catalogLive,
+    catalogPaused,
     targets,
     states,
     lastRun: toRunSummary(lastRun),

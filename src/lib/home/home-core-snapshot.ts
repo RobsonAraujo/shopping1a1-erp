@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/db";
 import { getCatalogPollStats } from "@/lib/catalog-report/catalog-competition-poll-stats";
 import { loadCatalogLosingAlerts } from "@/lib/home/widgets/catalog-losing-data";
+import { catalogCompetitionConfig } from "@/config/catalog-competition";
 import { loadOperationsSummaryFromDb } from "@/lib/compras/board/replenishment-cycle-data";
 import { getOnboardingChecklistState } from "@/lib/onboarding/onboarding-checklist";
 import { logServerError } from "@/lib/infra/server-public-error";
@@ -149,8 +150,13 @@ export async function loadHomeCoreSnapshot(
     await Promise.all([
       guard("onboarding", getOnboardingChecklistState(organizationId)),
       guard("operations", loadOperationsSummaryFromDb(organizationId)),
-      guard("catalogLosing", loadCatalogLosingAlerts(organizationId)),
-      guard("catalogPoll", getCatalogPollStats(organizationId)),
+      // Pausado: status velho não vira alerta nem "monitoramento parado".
+      catalogCompetitionConfig.paused
+        ? null
+        : guard("catalogLosing", loadCatalogLosingAlerts(organizationId)),
+      catalogCompetitionConfig.paused
+        ? null
+        : guard("catalogPoll", getCatalogPollStats(organizationId)),
       guard("catalog", loadCatalogHealth(organizationId)),
       guard("pendings", loadPendings(organizationId, now)),
     ]);

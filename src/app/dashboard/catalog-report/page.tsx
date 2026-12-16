@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Trophy } from "lucide-react";
 import { CatalogCompetitionReportClient } from "@/components/catalog-report/CatalogCompetitionReportClient";
+import { CatalogPausedNotice } from "@/components/catalog-report/CatalogPausedNotice";
+import { catalogCompetitionConfig } from "@/config/catalog-competition";
 
 export const metadata: Metadata = {
   title: "Relatório de catálogo",
@@ -23,7 +25,13 @@ export default function CatalogReportPage() {
         </div>
       </div>
 
-      <CatalogCompetitionReportClient />
+      {catalogCompetitionConfig.paused ? (
+        <CatalogPausedNotice title="Relatório em manutenção">
+          Enquanto isso, o relatório fica fora do ar para não mostrar status velho.
+        </CatalogPausedNotice>
+      ) : (
+        <CatalogCompetitionReportClient />
+      )}
     </div>
   );
 }

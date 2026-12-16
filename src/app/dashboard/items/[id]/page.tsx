@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cache, Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { ItemCatalogCard } from "@/components/items/ItemCatalogCard";
+import { ItemCatalogCard, ItemCatalogPausedCard } from "@/components/items/ItemCatalogCard";
 import { ItemFacts, ItemVariationsCard } from "@/components/items/ItemFacts";
 import { ItemHeader } from "@/components/items/ItemHeader";
 import { ItemMarginCard } from "@/components/items/ItemMarginCard";
@@ -14,6 +14,7 @@ import { ItemStockCard } from "@/components/items/ItemStockCard";
 import { Breadcrumbs } from "@/components/shared/navigation/Breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserFeedback } from "@/components/ui/user-feedback";
+import { catalogCompetitionConfig } from "@/config/catalog-competition";
 import { logServerError, publicPageLoadMessage } from "@/lib/infra/server-public-error";
 import {
   loadItemCatalog,
@@ -195,7 +196,8 @@ function ItemDetail({
         </Suspense>
       </div>
 
-      {item.catalog_listing ? (
+      {item.catalog_listing && catalogCompetitionConfig.paused ? <ItemCatalogPausedCard /> : null}
+      {item.catalog_listing && !catalogCompetitionConfig.paused ? (
         <Suspense fallback={<Skeleton className="h-56 rounded-3xl" />}>
           <Loaded
             result={settle("catalog", loadItemCatalog(organizationId, item.id))}

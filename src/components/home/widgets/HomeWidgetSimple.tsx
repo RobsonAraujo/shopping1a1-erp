@@ -1,12 +1,16 @@
 "use client";
 
-import { DashboardCatalogLosingPanel } from "@/components/home/widgets/DashboardCatalogLosingPanel";
+import {
+  CatalogLosingPausedPanel,
+  DashboardCatalogLosingPanel,
+} from "@/components/home/widgets/DashboardCatalogLosingPanel";
 import { DashboardOnboardingChecklist } from "@/components/home/widgets/DashboardOnboardingChecklist";
 import { DashboardSalesCard } from "@/components/home/widgets/DashboardSalesCard";
 import {
   useHomeCore,
   useHomeSellerCard,
 } from "@/components/home/HomeDashboardProvider";
+import { catalogCompetitionConfig } from "@/config/catalog-competition";
 
 /**
  * Adapters de uma linha: leem o contexto e entregam ao componente que já
@@ -29,6 +33,7 @@ export function HomeWidgetOnboarding() {
 
 export function HomeWidgetCatalogoPerdendo() {
   const { catalogLosing } = useHomeCore();
+  if (catalogCompetitionConfig.paused) return <CatalogLosingPausedPanel />;
   return (
     <DashboardCatalogLosingPanel
       preview={catalogLosing.rows}

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SegmentedTabs, tabId, tabPanelId } from "@/components/ui/segmented-tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CatalogPausedNotice } from "@/components/catalog-report/CatalogPausedNotice";
 import {
   SNOOZE_OPTIONS,
   type RotinaActionHandlers,
@@ -499,6 +500,13 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
           onOpenTargets={() => setTargetsOpen(true)}
           busy={busy}
         />
+
+        {view.catalogPaused ? (
+          <CatalogPausedNotice title="Tarefas de catálogo em manutenção">
+            Enquanto isso, Perdendo, Dividindo e Subir preço ficam fora da lista para não
+            mostrar status velho. As outras tarefas seguem normais.
+          </CatalogPausedNotice>
+        ) : null}
 
         {view.warnings.length > 0 ? (
           <ul className="space-y-1 px-1">

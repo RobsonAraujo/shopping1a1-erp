@@ -11,6 +11,7 @@ import {
 import { useWidgetFetch } from "@/components/home/hooks/use-widget-fetch";
 import { clearWidgetFetch } from "@/lib/home/widgets/widget-fetch-cache";
 import { UserFeedback } from "@/components/ui/user-feedback";
+import { CATALOG_PAUSED_REASON } from "@/components/catalog-report/CatalogPausedNotice";
 import { formatApiErrorMessage, readApiError } from "@/lib/api/api-client-error";
 import { formatFinancialMoney } from "@/lib/pricing/financial-margin";
 import { sellerListingModifyUrl } from "@/lib/mercadolibre/links/seller-listing-url";
@@ -123,6 +124,18 @@ export function DashboardCatalogLosingPanel({
           />
         ))}
       </HomeWidgetList>
+    </HomeWidgetCard>
+  );
+}
+
+/** O card com o status de catálogo pausado (`catalogCompetitionConfig.paused`). */
+export function CatalogLosingPausedPanel() {
+  return (
+    <HomeWidgetCard definitionId="catalogo-perdendo">
+      <HomeWidgetEmpty
+        title="Em manutenção"
+        description={`${CATALOG_PAUSED_REASON} O card volta em breve.`}
+      />
     </HomeWidgetCard>
   );
 }

@@ -730,3 +730,33 @@ describe("buildRotinaView: opções de venda", () => {
     assert.ok(premiumCard.impact > 0);
   });
 });
+
+describe("buildRotinaView: catálogo pausado", () => {
+  // O cron de catálogo parou: o status gravado está velho e não pode virar tarefa.
+  const live = [
+    catalogLive({ mlItemId: "CAT1", priceToWin: 94.9, polledAt: "2026-11-01T10:00:00.000Z" }),
+    winningWithRoom({ mlItemId: "CAT5" }),
+  ];
+
+  it("drops every catalog-status task and the cron warning, keeping the rest", () => {
+    const view = buildRotinaView(
+      input({ health: [ownNoPromo, catalogRow], catalogLive: live, catalogPaused: true }),
+    );
+
+    assert.equal(view.catalogPaused, true);
+    const rules = view.actions.map((action) => action.rule);
+    assert.ok(!rules.includes("catalog_losing"));
+    assert.ok(!rules.includes("catalog_shared"));
+    assert.ok(!rules.includes("catalog_raise_price"));
+    assert.ok(view.actions.some((action) => action.id === "promo_missing:OWN1"));
+    assert.equal(view.listings.find((row) => row.mlItemId === "CAT1")?.catalogStatus, null);
+    assert.ok(!view.warnings.some((warning) => /cron de catálogo/.test(warning)));
+  });
+
+  it("uses the catalog status when not paused", () => {
+    const view = buildRotinaView(input({ health: [ownNoPromo, catalogRow], catalogLive: live }));
+    assert.equal(view.catalogPaused, false);
+    assert.ok(view.actions.some((action) => action.id === "catalog_losing:CAT1"));
+    assert.ok(view.actions.some((action) => action.id === "catalog_raise_price:CAT5"));
+  });
+});

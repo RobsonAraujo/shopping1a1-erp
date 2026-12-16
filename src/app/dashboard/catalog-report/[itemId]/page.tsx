@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ChevronLeft, LineChart } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/navigation/Breadcrumbs";
 import { CatalogCompetitionItemReportClient } from "@/components/catalog-report/CatalogCompetitionItemReportClient";
+import { CatalogPausedNotice } from "@/components/catalog-report/CatalogPausedNotice";
 import { Button } from "@/components/ui/button";
+import { catalogCompetitionConfig } from "@/config/catalog-competition";
 
 type PageProps = {
   params: Promise<{ itemId: string }>;
@@ -50,7 +52,13 @@ export default async function CatalogReportItemPage({ params }: PageProps) {
         </div>
       </div>
 
-      <CatalogCompetitionItemReportClient itemId={itemId} />
+      {catalogCompetitionConfig.paused ? (
+        <CatalogPausedNotice title="Timeline em manutenção">
+          Enquanto isso, a timeline fica fora do ar para não mostrar status velho.
+        </CatalogPausedNotice>
+      ) : (
+        <CatalogCompetitionItemReportClient itemId={itemId} />
+      )}
     </div>
   );
 }
