@@ -21,7 +21,15 @@ import { actionFigures } from "@/lib/rotina/view/action-figures";
 import type { RotinaActionView } from "@/lib/rotina/view/view";
 import { cn } from "@/lib/utils";
 
-const SHOW_DISCOUNT = new Set<RotinaRuleKey>(["promo_expiring", "promo_missing"]);
+const DISCOUNT_RULES = new Set<RotinaRuleKey>(["promo_expiring", "promo_missing", "no_recent_sales"]);
+
+/**
+ * Desconto máx. e atalhos de desconto: promoção e anúncio próprio parado
+ * (baixar o preço). O parado de catálogo briga pelo preço p/ ganhar.
+ */
+function showsDiscount(action: RotinaActionView): boolean {
+  return DISCOUNT_RULES.has(action.rule) && !action.listing.catalogListing;
+}
 
 const SECONDARY_BUTTON_CLASS = "h-11 gap-1.5 px-3.5 text-sm sm:h-10";
 
@@ -30,13 +38,12 @@ function simulatorSetup(action: RotinaActionView) {
   const catalog = action.catalog;
   const contested = catalog?.status === "losing" || catalog?.status === "shared";
   const raise = action.rule === "catalog_raise_price" ? (catalog?.raise ?? null) : null;
-  const promo = action.rule === "promo_missing" || action.rule === "promo_expiring";
   const suggestions = buildSimulatorSuggestions({
     priceToWin: contested ? (catalog?.priceToWin ?? null) : null,
     suggestedPrice: contested ? (catalog?.suggestedPrice ?? null) : null,
     floor: action.floor,
     salePrice: action.listing.salePrice,
-    discounts: promo ? PROMO_DISCOUNT_SHORTCUTS : undefined,
+    discounts: showsDiscount(action) ? PROMO_DISCOUNT_SHORTCUTS : undefined,
     raise,
   });
   const defaultPrice = raise
@@ -47,6 +54,31 @@ function simulatorSetup(action: RotinaActionView) {
   // O botão diz o preço quando ele é o alvo da tarefa (ganhar ou subir).
   const pricedLabel = contested || (raise !== null && raise.winCeiling !== null);
   return { suggestions, defaultPrice: defaultPrice ?? null, contested: pricedLabel };
+}
+
+/** "Detalhes ⌄" da linha: abre e fecha a `RotinaActionDetails`. */
+export function RotinaDetailsToggle({
+  open,
+  onToggle,
+  controls,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  /** Id do painel aberto. */
+  controls: string;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-controls={open ? controls : undefined}
+      className="gap-1 px-2.5 text-[var(--foreground)]/80 aria-expanded:bg-[var(--muted)]"
+    >
+      Detalhes
+      <ChevronDown className={cn("transition-transform", open && "rotate-180")} aria-hidden />
+    </Button>
+  );
 }
 
 /**
@@ -117,7 +149,7 @@ export function RotinaActionDetails({
           {action.floor ? (
             <RotinaFloorBox
               floor={action.floor}
-              showDiscount={SHOW_DISCOUNT.has(action.rule)}
+              showDiscount={showsDiscount(action)}
               onRecalculate={listing.hasHealth ? () => onRecalculate(listing.mlItemId) : undefined}
               recalculateDisabled={busy}
             />

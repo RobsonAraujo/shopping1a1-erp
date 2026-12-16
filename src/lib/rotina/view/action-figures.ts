@@ -1,4 +1,5 @@
 import { formatMoney, formatPercent } from "@/lib/rotina/format";
+import type { RotinaRuleKey } from "@/lib/rotina/rules/rule-registry";
 import type { RotinaActionView } from "@/lib/rotina/view/view";
 
 /**
@@ -8,7 +9,9 @@ import type { RotinaActionView } from "@/lib/rotina/view/view";
  *   ("Suba para R$ 109,90"). Some quando a linha abre, porque o painel do piso
  *   (ou da subida) mostra o mesmo número em destaque.
  * - `actionFigures`: a grade "Números do anúncio" da linha aberta. Pula o que a
- *   frase da tarefa já diz (ex.: o TACOS em "Revisar ADS").
+ *   frase da tarefa já diz (ex.: o TACOS em "Revisar ADS"). No anúncio parado
+ *   ("Sem venda recente") o ADS ganha célula própria: ligar ou reforçar o ADS é
+ *   uma das saídas.
  */
 
 export type ActionFigure = {
@@ -50,10 +53,18 @@ export function actionKeyFigure(action: RotinaActionView): string | null {
       return floor?.maxDiscountPercent != null && floor.discountBase !== null
         ? `Desconto até ${floor.maxDiscountPercent}%`
         : null;
+    case "no_recent_sales": {
+      const floorPrice = floor?.effectivePrice ?? null;
+      if (floorPrice === null || listing.salePrice === null) return null;
+      return floorPrice < listing.salePrice ? `Dá para baixar até ${formatMoney(floorPrice)}` : null;
+    }
     default:
       return null;
   }
 }
+
+/** Regras em que o "gastou sem vender" aparece no lugar do TACOS. */
+const TACOS_MISSING_RULES = new Set<RotinaRuleKey>(["margin_below_min", "no_recent_sales"]);
 
 function tacosFigure(action: RotinaActionView): ActionFigure | null {
   const { listing } = action;
@@ -68,9 +79,8 @@ function tacosFigure(action: RotinaActionView): ActionFigure | null {
       warn: listing.tacosPercent > listing.tacosTargetPercent,
     };
   }
-  // "Ajustar margem" sempre diz de onde veio o ADS da conta, mesmo sem TACOS.
-  if (action.rule !== "margin_below_min" || !listing.tacosMissing) return null;
-  if (listing.tacosMissing === "spend_without_sales") {
+  // Gastou sem vender: o TACOS não existe, mas o gasto é o que importa.
+  if (listing.tacosMissing === "spend_without_sales" && TACOS_MISSING_RULES.has(action.rule)) {
     return {
       key: "tacos",
       label,
@@ -79,10 +89,34 @@ function tacosFigure(action: RotinaActionView): ActionFigure | null {
       warn: true,
     };
   }
+  // "Ajustar margem" sempre diz de onde veio o ADS da conta, mesmo sem TACOS.
+  // No parado, a célula ADS já diz que não há ADS.
+  if (action.rule !== "margin_below_min" || !listing.tacosMissing) return null;
   return {
     key: "tacos",
     label,
     value: listing.tacosMissing === "no_ads" ? "sem ADS" : "indisponível",
+  };
+}
+
+/**
+ * Célula ADS do anúncio parado: está no ADS e quanto gastou na janela. Gasto
+ * sem venda fica só no TACOS, para não repetir o número; sem resposta do
+ * Product Ads, o gasto não vale.
+ */
+function adsFigure(action: RotinaActionView): ActionFigure | null {
+  if (action.rule !== "no_recent_sales") return null;
+  const { listing } = action;
+  const unavailable = listing.tacosMissing === "unavailable";
+  const value = unavailable ? "Não respondeu" : (listing.adsLabel ?? "Fora do ADS");
+  const cost = listing.adsCost ?? 0;
+  const showCost = cost > 0 && !unavailable && listing.tacosMissing !== "spend_without_sales";
+  const period = listing.adsPeriodDays ? ` em ${listing.adsPeriodDays} dias` : " gastos";
+  return {
+    key: "ads",
+    label: "ADS",
+    value,
+    hint: showCost ? `${formatMoney(cost)}${period}` : undefined,
   };
 }
 
@@ -105,6 +139,8 @@ export function actionFigures(action: RotinaActionView): ActionFigure[] {
       value: formatPercent(listing.marginAfterAdsPercent),
     });
   }
+  const ads = adsFigure(action);
+  if (ads) figures.push(ads);
   const tacos = tacosFigure(action);
   if (tacos) figures.push(tacos);
   if (rule === "tacos_above" && listing.tacosPercent !== null && listing.adsCost !== null) {

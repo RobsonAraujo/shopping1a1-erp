@@ -22,6 +22,7 @@ import {
 import type { TableSort } from "@/components/ui/sortable-th";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { UserFeedback } from "@/components/ui/user-feedback";
+import { compareSortValues, type SortValue } from "@/hooks/use-table-sort";
 import { readApiError } from "@/lib/api/api-client-error";
 import { filterByItemListSearch } from "@/lib/item-list-search";
 import type { FinancialEvaluationRow } from "@/lib/lucratividade/evaluation/financial-evaluation-data";
@@ -141,7 +142,7 @@ function isPeriodPreset(view: LucratividadeView): view is LucratividadePeriodPre
 
 /** Valor de ordenação — `null` vai sempre pro fim. Fora da média não tem
  * margem confiável, então não disputa posição nas colunas de margem. */
-function sortValue(row: FinancialEvaluationRow, key: SortKey): number | string | null {
+function sortValue(row: FinancialEvaluationRow, key: SortKey): SortValue {
   switch (key) {
     case "product":
       return (row.sku ?? row.title ?? row.mlItemId).toLowerCase();
@@ -163,16 +164,7 @@ function compareRows(
   b: FinancialEvaluationRow,
   sort: TableSort<SortKey>,
 ): number {
-  const va = sortValue(a, sort.key);
-  const vb = sortValue(b, sort.key);
-  if (va === null && vb === null) return 0;
-  if (va === null) return 1;
-  if (vb === null) return -1;
-  const dir = sort.direction === "asc" ? 1 : -1;
-  if (typeof va === "string" || typeof vb === "string") {
-    return dir * String(va).localeCompare(String(vb), "pt-BR");
-  }
-  return dir * (va - vb);
+  return compareSortValues(sortValue(a, sort.key), sortValue(b, sort.key), sort.direction);
 }
 
 export function FinancialEvaluationClient({

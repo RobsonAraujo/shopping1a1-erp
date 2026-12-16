@@ -593,6 +593,7 @@ export function RotinaPageClient({ view }: { view: RotinaView }) {
                         open={openGroups.has("no_recent_sales")}
                         onToggle={() => toggleGroup("no_recent_sales")}
                         showSegment={showSegment}
+                        timeZone={view.timeZone}
                       />
                     </section>
                   ) : null}

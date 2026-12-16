@@ -3,7 +3,6 @@
 import { useState } from "react";
 import {
   CheckCircle2,
-  ChevronDown,
   ExternalLink,
   EyeOff,
   MoreHorizontal,
@@ -19,7 +18,10 @@ import { ListingTypeTag } from "@/components/rotina/ListingTypeTag";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
 import { RULE_ACCENT_CLASS, RULE_VISUALS, STATUS_PILL_CLASS } from "@/components/rotina/rule-visuals";
-import { RotinaActionDetails } from "@/components/rotina/tasks/RotinaActionDetails";
+import {
+  RotinaActionDetails,
+  RotinaDetailsToggle,
+} from "@/components/rotina/tasks/RotinaActionDetails";
 import {
   MENU_ITEM_CLASS,
   RotinaDecisionGroup,
@@ -277,16 +279,11 @@ export function RotinaActionRow({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end">
-          <Button
-            variant="ghost"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls={open ? detailsId : undefined}
-            className="gap-1 px-2.5 text-[var(--foreground)]/80 aria-expanded:bg-[var(--muted)]"
-          >
-            Detalhes
-            <ChevronDown className={cn("transition-transform", open && "rotate-180")} aria-hidden />
-          </Button>
+          <RotinaDetailsToggle
+            open={open}
+            onToggle={() => setOpen((value) => !value)}
+            controls={detailsId}
+          />
           <Button
             asChild
             variant="outline"

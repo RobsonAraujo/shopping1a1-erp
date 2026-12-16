@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
+import { within } from "@testing-library/dom";
 import { act, renderIntoDocument, waitFor } from "@/test-setup/render";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RotinaAllListingsTable } from "@/components/rotina/RotinaAllListingsTable";
@@ -144,5 +145,46 @@ describe("RotinaAllListingsTable", () => {
     const [row, draft] = onSaveTarget.mock.calls[0].arguments;
     assert.equal(row.mlItemId, "OWN2");
     assert.deepEqual(draft, { minMarginPercent: 7.5, tacosTargetPercent: null });
+  });
+
+  it("sorts by a column on click, keeping listings without a value at the end", () => {
+    const rows = buildRotinaView({
+      now: NOW,
+      timeZone: TZ,
+      settings: settings(),
+      health: [
+        listing({ mlItemId: "OWN1", title: "Kit Escova", imageUrl: null, marginPercent: 5 }),
+        listing({ mlItemId: "OWN2", title: "Mouse W", imageUrl: null, marginPercent: 20 }),
+        listing({ mlItemId: "OWN3", title: "Zeta sem custo", imageUrl: null, marginPercent: null }),
+      ],
+      catalogLive: [],
+      targets: new Map(),
+      states: [],
+      lastRun: null,
+      lastCompleteRunAt: "2026-11-10T09:00:00.000Z",
+    }).listings;
+    const rendered = renderIntoDocument(
+      <TooltipProvider>
+        <RotinaAllListingsTable
+          rows={rows}
+          segment="all"
+          timeZone={TZ}
+          busy={false}
+          onSaveTarget={async () => true}
+        />
+      </TooltipProvider>,
+    );
+    cleanup = rendered.unmount;
+    const order = () =>
+      [...rendered.container.querySelectorAll("tbody tr")].map((tr) =>
+        ["Kit Escova", "Mouse W", "Zeta sem custo"].find((title) => tr.textContent?.includes(title)),
+      );
+
+    assert.deepEqual(order(), ["Kit Escova", "Mouse W", "Zeta sem custo"], "ordem padrão do retrato");
+    const mc = within(rendered.container).getByRole("button", { name: "MC" });
+    click(mc);
+    assert.deepEqual(order(), ["Mouse W", "Kit Escova", "Zeta sem custo"]);
+    click(mc);
+    assert.deepEqual(order(), ["Kit Escova", "Mouse W", "Zeta sem custo"]);
   });
 });

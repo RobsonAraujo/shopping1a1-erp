@@ -47,6 +47,7 @@ import {
 } from "@/lib/rotina/rules/rules";
 import { stateKey } from "@/lib/rotina/rules/reconcile";
 import { isRuleEnabled, type RotinaSettings } from "@/lib/rotina/settings/settings-shared";
+import { listingImpact } from "@/lib/rotina/view/listings-sort";
 import { noRecentSalesNote } from "@/lib/rotina/view/no-recent-sales";
 import { isoIsToday, localDayDiff } from "@/lib/rotina/time";
 import type {
@@ -124,6 +125,8 @@ export type RotinaActionListing = {
    */
   tacosPercent: number | null;
   adsPeriodDays: number | null;
+  /** "ADS ativo" / "ADS pausado" / "Sem campanha"; `null` = fora do ADS ou não lido. */
+  adsLabel: string | null;
   /**
    * Por que não há TACOS para mostrar (`tacosPercent` nulo): sem ADS ativo,
    * gasto sem venda na janela, ou o Product Ads não respondeu na rodada.
@@ -341,6 +344,7 @@ const FLOOR_RULES = new Set<RotinaRuleKey>([
   "promo_expiring",
   "promo_missing",
   "margin_below_min",
+  "no_recent_sales",
 ]);
 const CATALOG_POLL_STALE_MS = 6 * 60 * 60 * 1000;
 
@@ -449,6 +453,7 @@ function identity(
         ? health.tacosPercent
         : null,
     adsPeriodDays: health?.adsPeriodDays ?? null,
+    adsLabel: health?.adsAvailable ? adsLabel(health.adsStatus) : null,
     tacosMissing: tacosMissingOf(health),
     adsCost: health?.adsCost ?? null,
     catalogProductId: health?.catalogProductId ?? catalog?.catalogProductId ?? null,
@@ -1293,8 +1298,8 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
     });
   }
   listings.sort((a, b) => {
-    const impactA = (a.unitsPerDay ?? 0) * a.salePrice;
-    const impactB = (b.unitsPerDay ?? 0) * b.salePrice;
+    const impactA = listingImpact(a);
+    const impactB = listingImpact(b);
     if (impactA !== impactB) return impactB - impactA;
     return a.title.localeCompare(b.title, "pt-BR");
   });

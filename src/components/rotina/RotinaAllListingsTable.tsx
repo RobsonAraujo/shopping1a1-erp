@@ -5,6 +5,7 @@ import { Calculator, Search, Target } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormInput } from "@/components/ui/form-input";
+import { SortableTh } from "@/components/ui/sortable-th";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Sheet,
@@ -19,11 +20,18 @@ import type { ListingTargetDraft } from "@/components/rotina/targets/RotinaListi
 import { RotinaListingTargetPopover } from "@/components/rotina/targets/RotinaListingTargetPopover";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
 import { ItemPageLink, MercadoLivreIconLink } from "@/components/shared/listings/ItemPageLink";
+import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
 import { ListingTypeTag } from "@/components/rotina/ListingTypeTag";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
 import { STATUS_PILL_CLASS } from "@/components/rotina/rule-visuals";
+import { useTableSort } from "@/hooks/use-table-sort";
 import { formatMoney, formatPercent, formatUnitsRate } from "@/lib/rotina/format";
 import { simulatorSetupForListing } from "@/lib/rotina/simulator/simulator-suggestions";
+import {
+  ROTINA_LISTING_SORT_COLUMNS,
+  rotinaListingSortValue,
+  type RotinaListingSortKey,
+} from "@/lib/rotina/view/listings-sort";
 import type { RotinaListingRow } from "@/lib/rotina/view/view";
 import type { SegmentFilter } from "@/lib/rotina/view/view-summary";
 import type { CatalogLiveStatus } from "@/lib/rotina/types";
@@ -133,6 +141,12 @@ export function RotinaAllListingsTable({
       ),
     [rows, segment, query],
   );
+  // Sem coluna marcada no começo: a ordem do retrato (o que mais fatura por dia).
+  const { sort, sortedRows, onSortChange } = useTableSort<RotinaListingRow, RotinaListingSortKey>(
+    visible,
+    rotinaListingSortValue,
+    { key: "impact", direction: "desc" },
+  );
 
   if (rows.length === 0) {
     return (
@@ -166,7 +180,7 @@ export function RotinaAllListingsTable({
 
       {/* Mobile: cartões */}
       <ul className="space-y-2 sm:hidden">
-        {visible.map((row) => (
+        {sortedRows.map((row) => (
           <li
             key={row.mlItemId}
             className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-xs"
@@ -250,26 +264,35 @@ export function RotinaAllListingsTable({
           <thead className="border-b border-[var(--border)] bg-[var(--muted)]/40 text-left text-xs text-[var(--muted-foreground)]">
             <tr>
               <th className={TH_CLASS}>Anúncio</th>
-              <th className={cn(TH_CLASS, "text-right")}>Preço</th>
-              <th className={cn(TH_CLASS, "text-right")}>MC</th>
-              <th
-                className={cn(TH_CLASS, "text-right")}
-                title="Com o TACOS dos últimos 7 dias, da atualização. No Simular dá para testar com o de hoje."
-              >
-                Após ADS
-              </th>
-              <th className={cn(TH_CLASS, "text-right")}>Mínimo</th>
-              <th className={cn(TH_CLASS, "text-right")}>Desc. máx.</th>
-              <th className={TH_CLASS}>ADS</th>
-              <th className={TH_CLASS}>Catálogo</th>
-              <th className={cn(TH_CLASS, "text-right")}>Ações</th>
+              {ROTINA_LISTING_SORT_COLUMNS.map((column) => (
+                <SortableTh
+                  key={column.key}
+                  label={column.label}
+                  sortKey={column.key}
+                  sort={sort}
+                  onSortChange={onSortChange}
+                  align={column.align}
+                  // Uma linha só: na coluna apertada, o ícone quebrava para baixo
+                  // e o título desalinhava dos outros.
+                  className={cn(TH_CLASS, "whitespace-nowrap")}
+                  hint={
+                    column.hint ? (
+                      <PlanningInfoTrigger
+                        content={column.hint}
+                        label={`Sobre a coluna ${column.label}`}
+                        className="size-4"
+                      />
+                    ) : undefined
+                  }
+                />
+              ))}
               <th className="px-3 py-2.5">
                 <span className="sr-only">Ferramentas</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {visible.map((row) => (
+            {sortedRows.map((row) => (
               <tr
                 key={row.mlItemId}
                 className="border-b border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--muted)]/25"

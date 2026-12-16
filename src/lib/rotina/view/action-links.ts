@@ -30,6 +30,8 @@ export function buildActionLinks(args: {
     label: "Editar preço",
     href: sellerListingModifyUrl(args.mlItemId),
   };
+  const promotions: ActionLink = { label: "Abrir promoções", href: sellerPromotionsUrl() };
+  const productAds: ActionLink = { label: "Abrir Product Ads", href: productAdsCampaignsUrl() };
 
   switch (args.rule) {
     case "catalog_losing":
@@ -44,13 +46,10 @@ export function buildActionLinks(args: {
       };
     case "promo_missing":
     case "promo_expiring":
-      return { primary: { label: "Abrir promoções", href: sellerPromotionsUrl() }, extra: [] };
+      return { primary: promotions, extra: [] };
     case "ads_missing":
     case "tacos_above":
-      return {
-        primary: { label: "Abrir Product Ads", href: productAdsCampaignsUrl() },
-        extra: [],
-      };
+      return { primary: productAds, extra: [] };
     case "catalog_takeover":
       if (!args.related) return { primary: editPrice, extra: [] };
       return {
@@ -60,10 +59,11 @@ export function buildActionLinks(args: {
         },
         extra: competition(args.related.catalogProductId),
       };
+    // Parado: baixar o preço, entrar em promoção ou ligar/reforçar o ADS.
     case "no_recent_sales":
       return {
         primary: editPrice,
-        extra: args.catalogListing ? competition(args.catalogProductId) : [],
+        extra: args.catalogListing ? competition(args.catalogProductId) : [promotions, productAds],
       };
   }
 }

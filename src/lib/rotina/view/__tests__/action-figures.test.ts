@@ -144,3 +144,59 @@ describe("actionFigures", () => {
     assert.equal(figures.pma, undefined);
   });
 });
+
+describe("Sem venda recente: números do anúncio parado", () => {
+  function staleOf(view: ReturnType<typeof viewWith>, mlItemId: string) {
+    const action = view.staleSalesActions.find((candidate) => candidate.listing.mlItemId === mlItemId);
+    assert.ok(action, `falta o card parado de ${mlItemId}`);
+    return action;
+  }
+
+  it("says how low the price can go when the minimum is below today's price", () => {
+    const view = viewWith([{ mlItemId: "OWN1", salePrice: 100, floorAfterAdsPrice: 84, floorMcPrice: 80 }]);
+    assert.equal(plain(actionKeyFigure(staleOf(view, "OWN1"))), "Dá para baixar até R$ 84,00");
+  });
+
+  it("has no target when the minimum is at or above today's price", () => {
+    const view = viewWith([{ mlItemId: "OWN1", salePrice: 100, floorAfterAdsPrice: 104, floorMcPrice: 101 }]);
+    assert.equal(actionKeyFigure(staleOf(view, "OWN1")), null);
+  });
+
+  it("shows the ADS status with the spend, the TACOS and the margins", () => {
+    const view = viewWith([
+      { mlItemId: "OWN1", adsStatus: "active", adsCost: 21, tacosPercent: 3, pmaPrice: 90 },
+    ]);
+    const figures = figureMap(actionFigures(staleOf(view, "OWN1")));
+    assert.deepEqual(Object.keys(figures), ["price", "mc", "afterAds", "ads", "tacos", "pma"]);
+    assert.equal(figures.ads, "ADS ativo | R$ 21,00 em 7 dias");
+    assert.equal(figures.tacos, "3% | meta 10%");
+  });
+
+  it("says the listing is out of ADS, without a TACOS cell", () => {
+    const view = viewWith([{ mlItemId: "OWN1", adsStatus: null, adsCost: 0, tacosPercent: 0 }]);
+    const figures = figureMap(actionFigures(staleOf(view, "OWN1")));
+    assert.equal(figures.ads, "Fora do ADS");
+    assert.equal(figures.tacos, undefined);
+  });
+
+  it("says when ADS is paused or Product Ads did not answer", () => {
+    const paused = viewWith([{ mlItemId: "OWN1", adsStatus: "paused", adsCost: 0, tacosPercent: 0 }]);
+    assert.equal(figureMap(actionFigures(staleOf(paused, "OWN1"))).ads, "ADS pausado");
+
+    const unread = viewWith([{ mlItemId: "OWN1", adsAvailable: false, adsStatus: null, tacosPercent: null }]);
+    assert.equal(figureMap(actionFigures(staleOf(unread, "OWN1"))).ads, "Não respondeu");
+  });
+
+  it("shows ADS spent without selling once, in amber, in the TACOS cell", () => {
+    const view = viewWith([
+      { mlItemId: "OWN1", adsStatus: "active", adsCost: 21, tacosPercent: null, marginAfterAdsPercent: null },
+    ]);
+    const figures = actionFigures(staleOf(view, "OWN1"));
+    const ads = figures.find((item) => item.key === "ads");
+    const tacos = figures.find((item) => item.key === "tacos");
+    assert.equal(ads?.value, "ADS ativo");
+    assert.equal(ads?.hint, undefined);
+    assert.equal(plain(`${tacos?.value} | ${tacos?.hint}`), "— | R$ 21,00 gastos sem venda");
+    assert.equal(tacos?.warn, true);
+  });
+});

@@ -686,6 +686,34 @@ describe("buildRotinaView: sem venda recente", () => {
     );
     assert.equal(view.staleSalesActions.length, 0);
   });
+
+  it("carries the minimum price and the ADS status, like the other cards", () => {
+    const view = buildRotinaView(
+      input({ health: [stale, { ...stale, mlItemId: "OWN8", adsStatus: "paused" }] }),
+    );
+    const card = view.staleSalesActions.find((action) => action.id === "no_recent_sales:OWN9");
+    assert.ok(card?.floor, "o card parado tem o piso");
+    assert.equal(card.floor.effectivePrice, 84);
+    assert.equal(card.listing.adsLabel, "Sem campanha");
+    const paused = view.staleSalesActions.find((action) => action.id === "no_recent_sales:OWN8");
+    assert.equal(paused?.listing.adsLabel, "ADS pausado");
+  });
+
+  it("links an own listing to promotions and Product Ads, a catalog one to the competition", () => {
+    const catalog = { ...stale, mlItemId: "CAT9", catalogListing: true, catalogProductId: "MLB27951053" };
+    const view = buildRotinaView(input({ health: [stale, catalog] }));
+    const labelsOf = (id: string) => {
+      const card = view.staleSalesActions.find((action) => action.id === id);
+      assert.ok(card, `faltou o card ${id}`);
+      return [card.links.primary, ...card.links.extra].map((link) => link.label);
+    };
+    assert.deepEqual(labelsOf("no_recent_sales:OWN9"), [
+      "Editar preço",
+      "Abrir promoções",
+      "Abrir Product Ads",
+    ]);
+    assert.deepEqual(labelsOf("no_recent_sales:CAT9"), ["Editar preço", "Ver concorrência"]);
+  });
 });
 
 describe("buildRotinaView: opções de venda", () => {

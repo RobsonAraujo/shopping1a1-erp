@@ -6,6 +6,10 @@ import { ListingTypeTag } from "@/components/rotina/ListingTypeTag";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
 import { SegmentTag } from "@/components/rotina/SegmentTag";
 import { RULE_ACCENT_CLASS, RULE_VISUALS, STATUS_PILL_CLASS } from "@/components/rotina/rule-visuals";
+import {
+  RotinaActionDetails,
+  RotinaDetailsToggle,
+} from "@/components/rotina/tasks/RotinaActionDetails";
 import type { RotinaActionHandlers } from "@/components/rotina/tasks/RotinaActionRow";
 import {
   MENU_ITEM_CLASS,
@@ -24,6 +28,7 @@ import {
   noRecentSalesDayOptions,
 } from "@/lib/rotina/view/no-recent-sales";
 import { ROTINA_RULES } from "@/lib/rotina/rules/rule-registry";
+import { actionKeyFigure } from "@/lib/rotina/view/action-figures";
 import { sellerListingModifyUrl } from "@/lib/mercadolibre/links/seller-listing-url";
 import type { RotinaActionView } from "@/lib/rotina/view/view";
 import { cn } from "@/lib/utils";
@@ -87,18 +92,26 @@ function daysLabel(days: number): string {
   return days === 1 ? "1 dia" : `${days} dias`;
 }
 
-/** Um anúncio parado, numa linha: quando vendeu, o que dá para mexer e o que fazer. */
+/**
+ * Um anúncio parado, numa linha: quando vendeu, o que dá para mexer e o que
+ * fazer. "Detalhes" abre os mesmos números e o Simular dos outros cards.
+ */
 function StaleRow({
   row,
   handlers,
   showSegment,
+  timeZone,
 }: {
   row: RotinaActionView;
   handlers: RotinaActionHandlers;
   showSegment: boolean;
+  timeZone: string;
 }) {
+  const [open, setOpen] = useState(false);
   const visual = RULE_VISUALS.no_recent_sales;
   const listing = row.listing;
+  const keyFigure = actionKeyFigure(row);
+  const detailsId = `rotina-details-${row.id}`;
   const diagnosis = row.staleSales?.diagnosis ?? [];
   const meta = [
     listing.saleOption ? `produto com ${listing.saleOption.optionsLabel}` : null,
@@ -143,7 +156,12 @@ function StaleRow({
               <ListingTypeTag listingTypeId={listing.listingTypeId} />
               {meta.length > 0 ? <span className="min-w-0 tabular-nums">{meta.join(" · ")}</span> : null}
             </div>
-            <p className="mt-2.5 text-[15px] leading-snug text-[var(--foreground)]">{row.headline}</p>
+            <p className="mt-2.5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[15px] leading-snug tabular-nums text-[var(--foreground)]">
+              <span>{row.headline}</span>
+              {keyFigure && !open ? (
+                <span className="font-semibold text-[var(--primary)]">→ {keyFigure}</span>
+              ) : null}
+            </p>
             {diagnosis.length > 0 ? (
               <p className="mt-1 text-sm text-[var(--muted-foreground)]">
                 Dá para mexer: {diagnosis.join(" · ")}
@@ -152,6 +170,11 @@ function StaleRow({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end">
+          <RotinaDetailsToggle
+            open={open}
+            onToggle={() => setOpen((value) => !value)}
+            controls={detailsId}
+          />
           <Button
             asChild
             variant="outline"
@@ -167,6 +190,16 @@ function StaleRow({
           </RotinaDecisionGroup>
         </div>
       </div>
+      {open ? (
+        <div id={detailsId} className="pb-5 pl-4 pr-4 sm:pl-[78px] sm:pr-5">
+          <RotinaActionDetails
+            action={row}
+            timeZone={timeZone}
+            onRecalculate={handlers.onRecalculate}
+            busy={handlers.busy}
+          />
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -187,6 +220,7 @@ export function RotinaStaleSalesGroup({
   open,
   onToggle,
   showSegment = true,
+  timeZone,
 }: {
   actions: RotinaActionView[];
   handlers: RotinaActionHandlers;
@@ -200,6 +234,7 @@ export function RotinaStaleSalesGroup({
   open: boolean;
   onToggle: () => void;
   showSegment?: boolean;
+  timeZone: string;
 }) {
   const sectionId = "rotina-group-no_recent_sales";
   const panelId = `${sectionId}-panel`;
@@ -275,7 +310,13 @@ export function RotinaStaleSalesGroup({
           ) : (
             <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
               {rows.map((row) => (
-                <StaleRow key={row.id} row={row} handlers={handlers} showSegment={showSegment} />
+                <StaleRow
+                  key={row.id}
+                  row={row}
+                  handlers={handlers}
+                  showSegment={showSegment}
+                  timeZone={timeZone}
+                />
               ))}
             </ul>
           )}
