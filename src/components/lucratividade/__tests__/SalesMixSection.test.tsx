@@ -248,7 +248,8 @@ describe("SalesMixSection", () => {
       items.get("shipping") ?? "",
       /Estimado.*frete padrão do Full do anúncio \(R\$\s7,35\/un\.\).*nas vendas que não são Flex.*Flex \(2 un\.\) entram sem frete.*Em breve/,
     );
-    assert.match(items.get("cost") ?? "", /Estimado.*cadastro atual.*R\$\s18,72\/un\./i);
+    assert.match(items.get("cost") ?? "", /Igual ao DRE.*cadastro atual.*R\$\s18,72\/un\./i);
+    assert.doesNotMatch(items.get("cost") ?? "", /Em breve/);
     assert.match(items.get("tax") ?? "", /Estimado.*Tributário.*1,64%.*Em breve/);
     assert.match(items.get("returns") ?? "", /Não descontadas.*Em breve/);
     assert.match(items.get("ads") ?? "", /Fora da tabela/);

@@ -3,11 +3,6 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, ChevronDown, Info } from "lucide-react";
 import {
-  MaskedMoneyField,
-  MaskedPercentField,
-} from "@/components/shared/FinancialCostInputFields";
-import { PlanningInfoTrigger } from "@/components/shared/metrics/PlanningInfoTrigger";
-import {
   formatFinancialMoney,
   formatFinancialPercent,
   type MarginBasis,
@@ -20,6 +15,7 @@ import {
 } from "@/lib/lucratividade/row-issues";
 import { valueToneClass } from "@/lib/ui/tone";
 import { cn } from "@/lib/utils";
+import { MarginCostSection } from "@/components/lucratividade/detail-sheet/MarginCostSection";
 import { MarginPriceSuggestion } from "@/components/lucratividade/detail-sheet/MarginPriceSuggestion";
 import { SalesMixSection } from "@/components/lucratividade/detail-sheet/SalesMixSection";
 import type { LiveListingRowState } from "@/components/lucratividade/hooks/useLiveListingRow";
@@ -219,59 +215,7 @@ export function MarginTab({
         marginBasis={marginBasis}
       />
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-semibold">Custos do cadastro</p>
-          <Link
-            href="/dashboard/produtos"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--primary)] hover:underline"
-          >
-            Editar em Meus produtos
-            <ArrowRight className="size-3" aria-hidden />
-          </Link>
-        </div>
-        {row.isKitComposition && row.kitComponents ? (
-          <p className="text-xs text-[var(--muted-foreground)]">
-            Kit sem SKU próprio — custo e imposto vêm da composição:{" "}
-            {row.kitComponents.map((c) => `${c.sku} × ${c.quantity}`).join(", ")}.
-          </p>
-        ) : row.sku ? (
-          <p className="text-xs text-[var(--muted-foreground)]">
-            SKU {row.sku}
-          </p>
-        ) : null}
-        <div className="grid gap-3 sm:grid-cols-3">
-          <MaskedMoneyField
-            key={`product-cost-${row.mlItemId}`}
-            id="product-cost"
-            label="Custo de precificação"
-            value={row.productCost}
-            readOnly
-          />
-          <MaskedMoneyField
-            key={`extra-costs-${row.mlItemId}`}
-            id="extra-costs"
-            label="Custos extras"
-            value={row.extraCosts}
-            readOnly
-          />
-          <div className="relative">
-            {row.isKitComposition ? (
-              <PlanningInfoTrigger
-                className="absolute -top-1 right-0"
-                content="Anúncio kit: esta alíquota é a média ponderada dos impostos dos SKUs componentes cadastrados (ponderada pelo custo de cada um)."
-              />
-            ) : null}
-            <MaskedPercentField
-              key={`tax-rate-${row.mlItemId}`}
-              id="tax-rate"
-              label="Alíquota impostos"
-              value={row.taxRatePercent}
-              readOnly
-            />
-          </div>
-        </div>
-      </section>
+      <MarginCostSection row={row} isSimulation={isSimulation} />
 
       {notes.length > 0 || row.adsMetricsAvailable ? (
         <details className="group rounded-lg border border-[var(--border)]">

@@ -6,6 +6,7 @@ import {
   computeLevelingPricingCost,
   dateRangesOverlap,
   enumerateMonthsOverlappingDateRange,
+  findLevelingForSale,
   isValidDatePeriod,
   levelingScope,
   resolveLevelingCostForOrderDate,
@@ -179,6 +180,47 @@ describe("dre-product-cost-leveling helpers", () => {
         2026,
         1,
       ),
+      41,
+    );
+  });
+
+  it("finds the sale's leveling on the principal listing first, then on the listing itself", () => {
+    const levelings = [
+      {
+        sku: "SKU-A",
+        productMlItemId: "MLB-PRINCIPAL",
+        startDate: "2026-01-01",
+        endDate: "2026-01-31",
+        pricingCost: 41,
+      },
+      {
+        sku: "SKU-A",
+        productMlItemId: "MLB-OPCAO",
+        startDate: "2026-01-01",
+        endDate: "2026-02-28",
+        pricingCost: 50,
+      },
+    ];
+    const sale = (orderDateYmd: string) => ({
+      itemId: "MLB-OPCAO",
+      principalId: "MLB-PRINCIPAL",
+      sku: "SKU-A",
+      orderDateYmd,
+      year: Number(orderDateYmd.slice(0, 4)),
+      month: Number(orderDateYmd.slice(5, 7)),
+    });
+    // O principal cobre o dia: vale o dele, não o da opção.
+    assert.equal(findLevelingForSale(levelings, sale("2026-01-20"))?.pricingCost, 41);
+    // O principal não cobre o dia: o da própria opção fica de reserva.
+    assert.equal(findLevelingForSale(levelings, sale("2026-02-10"))?.pricingCost, 50);
+    // Nenhum cobre: cadastro (null).
+    assert.equal(findLevelingForSale(levelings, sale("2026-03-10")), null);
+    // Anúncio que não é opção (principal = ele mesmo).
+    assert.equal(
+      findLevelingForSale(levelings, {
+        ...sale("2026-01-20"),
+        itemId: "MLB-PRINCIPAL",
+      })?.pricingCost,
       41,
     );
   });

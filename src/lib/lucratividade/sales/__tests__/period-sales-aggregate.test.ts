@@ -62,6 +62,37 @@ describe("aggregatePeriodSalesByItem", () => {
     assert.equal(agg.revenue, 10);
   });
 
+  it("counts units per sale day in São Paulo, the day the DRE uses for the cost leveling", () => {
+    const agg = aggregatePeriodSalesByItem([
+      // 23h30 em São Paulo (−03:00) ainda é o dia 15, mesmo já sendo 16 em UTC.
+      {
+        id: 1,
+        status: "paid",
+        date_closed: "2026-12-15T23:30:00.000-03:00",
+        order_items: [{ item: { id: "MLB1" }, quantity: 2, unit_price: 10 }],
+      },
+      {
+        id: 2,
+        status: "paid",
+        date_closed: "2026-12-15T10:00:00.000-03:00",
+        order_items: [{ item: { id: "MLB1" }, quantity: 1, unit_price: 10 }],
+      },
+      {
+        id: 3,
+        status: "paid",
+        date_closed: "2026-12-16T00:10:00.000-03:00",
+        order_items: [{ item: { id: "MLB1" }, quantity: 4, unit_price: 10 }],
+      },
+      // Sem data: fica em "" (vai para o cadastro atual).
+      order([{ item: { id: "MLB1" }, quantity: 5, unit_price: 10 }]),
+    ]).get("MLB1");
+    assert.ok(agg);
+    assert.deepEqual(
+      Object.fromEntries(agg.unitsByDay),
+      { "2026-12-15": 3, "2026-12-16": 4, "": 5 },
+    );
+  });
+
   it("drops empty lines", () => {
     const map = aggregatePeriodSalesByItem([
       order([{ item: { id: "MLB1" }, quantity: 0, unit_price: 0 }]),

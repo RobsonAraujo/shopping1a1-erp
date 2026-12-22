@@ -1,4 +1,4 @@
-import { findLevelingForOrderDate } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
+import { findLevelingForSale } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
 import type { DreProductCostLevelingRecord } from "@/lib/dre/cost-leveling/dre-product-cost-leveling-shared";
 import { orderDateYmdFromOrder } from "@/lib/mercadolibre/api";
 import { normalizeProductSku } from "@/lib/pricing/product-pricing";
@@ -59,22 +59,14 @@ export function resolveCustoDaVenda(input: {
     (input.itemId ? input.custoLookup.byMlItemId.get(input.itemId) : undefined) ??
     input.custoLookup.bySku.get(normalizeProductSku(input.sku));
   if (input.levelings.length === 0) return { custo: base, fonte: "cadastro" };
-  const orderDateYmd = orderDateYmdFromOrder({ date_closed: input.orderDate });
-  const findFor = (mlItemId: string | null) =>
-    findLevelingForOrderDate(
-      input.levelings,
-      mlItemId,
-      input.sku,
-      orderDateYmd,
-      input.year,
-      input.month,
-    );
-  // Opção de venda: o nivelamento do anúncio principal vale para ela; o da
-  // própria opção (cadastro duplicado antigo) fica de reserva.
-  const principal = input.itemId ? input.custoLookup.principalOf?.(input.itemId) : undefined;
-  const leveling =
-    (principal && principal !== input.itemId ? findFor(principal) : null) ??
-    findFor(input.itemId || null);
+  const leveling = findLevelingForSale(input.levelings, {
+    itemId: input.itemId,
+    principalId: input.itemId ? (input.custoLookup.principalOf?.(input.itemId) ?? null) : null,
+    sku: input.sku,
+    orderDateYmd: orderDateYmdFromOrder({ date_closed: input.orderDate }),
+    year: input.year,
+    month: input.month,
+  });
   if (!leveling) return { custo: base, fonte: "cadastro" };
   return { custo: applyLevelingToCusto(base, leveling), fonte: "nivelamento" };
 }

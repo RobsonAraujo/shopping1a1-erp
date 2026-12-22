@@ -340,7 +340,7 @@ describe("describeMarginPrecision — o que é real e o que é estimado", () => 
         ["price", "real"],
         ["fee", "real"],
         ["shipping", "estimated"],
-        ["cost", "estimated"],
+        ["cost", "real"],
         ["tax", "estimated"],
         ["returns", "not_applied"],
         ["ads", "outside"],
@@ -350,6 +350,9 @@ describe("describeMarginPrecision — o que é real e o que é estimado", () => 
     assert.match(byKey.get("shipping")!.detail, /^O frete padrão do Full do anúncio \(R\$\s7,35\/un\.\)/);
     assert.match(byKey.get("shipping")!.detail, /igual para todas as vendas/);
     assert.match(byKey.get("cost")!.detail, /Cadastro atual \(R\$\s18,72\/un\./);
+    assert.match(byKey.get("cost")!.detail, /nenhum nivelamento do DRE cobre estas vendas/);
+    assert.equal(byKey.get("cost")!.statusLabel, "Igual ao DRE");
+    assert.equal(byKey.get("cost")!.comingSoon, null);
     assert.match(byKey.get("tax")!.detail, /Tributário.*1,64%/);
     assert.equal(byKey.get("tax")!.comingSoon, "imposto de cada venda.");
     assert.equal(byKey.get("returns")!.comingSoon, "descontar as devoluções.");
@@ -362,6 +365,24 @@ describe("describeMarginPrecision — o que é real e o que é estimado", () => 
     ).find((i) => i.key === "shipping")!;
     assert.match(shipping.detail, /^O frete padrão do Full do anúncio \(R\$\s7,35\/un\.\).*nas vendas que não são Flex/);
     assert.match(shipping.detail, /Flex \(2 un\.\) entram sem frete: o bônus de envio paga a entrega/);
+  });
+
+  it("cost: says how many units used the DRE leveling (cost at sale time)", () => {
+    const ctx = { taxRegime: "LUCRO_REAL" as const, listingLogistic: "full" as const, feeFromRow: false };
+    const partial = describeMarginPrecision(
+      { ...row, periodUnitsSold: 42, periodLeveledUnits: 12 },
+      ctx,
+    ).find((i) => i.key === "cost")!;
+    assert.match(
+      partial.detail,
+      /^Custo da época de cada venda, como no DRE: 12 de 42 un\. pelo nivelamento, as demais pelo cadastro atual \(R\$\s18,72\/un\./,
+    );
+    const all = describeMarginPrecision(
+      { ...row, periodUnitsSold: 42, periodLeveledUnits: 42 },
+      ctx,
+    ).find((i) => i.key === "cost")!;
+    assert.match(all.detail, /^Custo da época da venda, pelo nivelamento do DRE/);
+    assert.equal(all.status, "real");
   });
 
   it("Simples uses the company rate and has nothing coming for tax", () => {
@@ -388,6 +409,7 @@ describe("describeMarginPrecision — o que é real e o que é estimado", () => 
       feeFromRow: false,
     });
     assert.match(missing.find((i) => i.key === "cost")!.detail, /Sem custo cadastrado/);
+    assert.equal(missing.find((i) => i.key === "cost")!.statusLabel, "Sem custo");
     assert.match(missing.find((i) => i.key === "tax")!.detail, /Sem alíquota/);
     assert.match(missing.find((i) => i.key === "shipping")!.detail, /^A cotação de frete padrão do anúncio/);
   });

@@ -64,6 +64,11 @@ import {
   type SalesMixEntry,
 } from "@/lib/lucratividade/sales/sales-mix";
 import { loadFlexShipmentIds } from "@/lib/lucratividade/sales/flex-shipments";
+import {
+  resolvePeriodProductCost,
+  type PeriodLeveling,
+} from "@/lib/lucratividade/sales/period-product-cost";
+import { loadLevelingRecordsOverlappingRange } from "@/lib/dre/cost-leveling/dre-product-cost-leveling";
 import { refineMinSalePriceForTargetMargin } from "@/lib/pricing/refine-min-sale-price";
 
 export {
@@ -109,6 +114,10 @@ export type FinancialEvaluationRow = {
   shippingQuoteCost?: number | null;
   /** Só no modo período: unidades enviadas pelo Flex. */
   periodFlexUnits?: number;
+  /** Só no modo período: unidades com o custo de um nivelamento do DRE (a
+   * época da venda). As demais usam o cadastro atual, e `productCost` é a
+   * média por unidade das duas. */
+  periodLeveledUnits?: number;
   breakdown: FinancialMarginBreakdown | null;
   acosPercent: number | null;
   tacosPercent: number | null;
@@ -763,6 +772,7 @@ async function buildRowForPeriodItem(
   agg: PeriodSaleAgg,
   taxBySku: Map<string, number>,
   taxByMlItemId: Map<string, number>,
+  levelings: readonly PeriodLeveling[],
   kitContext?: KitContext,
   pmaLookup?: PmaLookup,
   /** SKU cadastrado no Product vinculado por mlItemId, quando existe — sobrepõe o SKU ao vivo do anúncio (ver src/lib/products/product-resolver.ts). */
@@ -774,8 +784,6 @@ async function buildRowForPeriodItem(
 
   const {
     sku,
-    productCost,
-    extraCosts,
     taxRatePercent,
     isKitComposition,
     kitComponents,
@@ -788,13 +796,29 @@ async function buildRowForPeriodItem(
     kitContext,
     effectiveSku,
   );
+  // Custo da época de cada venda (nivelamento do DRE, senão o cadastro).
+  const periodCost = resolvePeriodProductCost({
+    unitsByDay: agg.unitsByDay,
+    itemId: item.id,
+    principalId: pmaLookup?.principalOf?.(item.id) ?? item.id,
+    sku,
+    base: pricing,
+    kit:
+      isKitComposition && kitComponents && kitContext
+        ? { components: kitComponents, pricingBySku: kitContext.pricingBySku }
+        : null,
+    levelings,
+  });
+  const { productCost, extraCosts } = periodCost;
 
   const salePrice =
     agg.quantity > 0 ? roundMoney(agg.revenue / agg.quantity) : 0;
   const currencyId = item.currency_id ?? null;
 
   notes.push(
-    `Preço médio de ${agg.quantity} un. vendidas no período (custos/impostos do cadastro atual).`,
+    periodCost.leveledUnits > 0
+      ? `Preço médio de ${agg.quantity} un. vendidas no período. Custo da época de cada venda, como no DRE: ${periodCost.leveledUnits} un. pelo nivelamento, as demais pelo cadastro atual.`
+      : `Preço médio de ${agg.quantity} un. vendidas no período. Custo do cadastro atual (nenhum nivelamento cobre essas vendas).`,
   );
 
   let mlFeeAmount: number | null = null;
@@ -913,6 +937,7 @@ async function buildRowForPeriodItem(
     shippingCost,
     shippingQuoteCost,
     periodFlexUnits: agg.flexUnits,
+    periodLeveledUnits: periodCost.leveledUnits,
     breakdown,
     errors,
     warnings,
@@ -1437,12 +1462,13 @@ export async function loadFinancialEvaluationRowsForPeriod(
   }
 
   const siteId = siteIdFromItemId(itemIds[0]!) || "MLB";
-  const [items, adsLoad] = await Promise.all([
+  const [items, adsLoad, levelings] = await Promise.all([
     fetchItemsByIdsBatched(accessToken, itemIds),
     loadAdsMetricsByItem(accessToken, siteId, itemIds, {
       dateFrom: range.dateFrom,
       dateTo: range.dateTo,
     }),
+    loadLevelingRecordsOverlappingRange(organizationId, range.dateFrom, range.dateTo),
   ]);
   signal?.throwIfAborted();
 
@@ -1495,6 +1521,7 @@ export async function loadFinancialEvaluationRowsForPeriod(
         agg,
         ctx.taxBySku,
         ctx.taxByMlItemId,
+        levelings,
         ctx.kitContext,
         ctx.pmaLookup,
         sku,

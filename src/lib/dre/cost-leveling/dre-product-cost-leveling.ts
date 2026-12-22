@@ -2,8 +2,8 @@ import { prisma } from "@/lib/db/db";
 import { decimalToNumber } from "@/lib/catalog-report/catalog-competition";
 import { normalizeProductSku } from "@/lib/pricing/product-pricing";
 import {
+  civilMonthBounds,
   computeLevelingPricingCost,
-  dateRangeOverlapsMonth,
   dateRangesOverlap,
   DreProductCostLevelingError,
   isValidDatePeriod,
@@ -23,6 +23,7 @@ export {
   DreProductCostLevelingError,
   enumerateMonthsOverlappingDateRange,
   findLevelingForOrderDate,
+  findLevelingForSale,
   isValidDatePeriod,
   isValidYmd,
   levelingScope,
@@ -380,22 +381,36 @@ export async function loadLevelingRecordsOverlappingMonth(
   month: number,
 ): Promise<DreProductCostLevelingRecord[]> {
   if (!Number.isInteger(month) || month < 1 || month > 12) return [];
+  const { startDate, endDate } = civilMonthBounds(year, month);
+  return loadLevelingRecordsOverlappingRange(organizationId, startDate, endDate);
+}
 
-  const monthStart = new Date(Date.UTC(year, month - 1, 1));
-  const monthEnd = new Date(Date.UTC(year, month, 0));
+/**
+ * Nivelamentos (histórico completo do cadastro) que intersectam o intervalo
+ * de dias `YYYY-MM-DD` (inclusivo). A Lucratividade usa com o período
+ * escolhido na tela; o DRE e o Tributário, com o mês civil.
+ */
+export async function loadLevelingRecordsOverlappingRange(
+  organizationId: string,
+  fromYmd: string,
+  toYmd: string,
+): Promise<DreProductCostLevelingRecord[]> {
+  if (!isValidDatePeriod(fromYmd, toYmd)) return [];
+  const range = { startDate: fromYmd, endDate: toYmd };
 
   const rows = await prisma.dreProductCostLeveling.findMany({
     where: {
       organizationId,
-      startDate: { lte: monthEnd },
-      endDate: { gte: monthStart },
+      startDate: { lte: new Date(`${toYmd}T00:00:00.000Z`) },
+      endDate: { gte: new Date(`${fromYmd}T00:00:00.000Z`) },
     },
   });
 
   return rows
     .map((row) => ({ productMlItemId: row.productMlItemId, view: toView(row) }))
     .filter(({ view }) =>
-      dateRangeOverlapsMonth(view.startDate, view.endDate, year, month),
+      isValidDatePeriod(view.startDate, view.endDate) &&
+      dateRangesOverlap(view, range),
     )
     .map(({ productMlItemId, view }) => ({
       sku: normalizeProductSku(view.sku),

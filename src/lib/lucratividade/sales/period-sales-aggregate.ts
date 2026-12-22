@@ -1,3 +1,4 @@
+import { orderDateYmdFromOrder } from "@/lib/mercadolibre/api";
 import { orderChannel } from "@/lib/mercadolibre/orders/order-channel";
 import type {
   OrderSearchOrder,
@@ -24,6 +25,10 @@ export type PeriodSaleAgg = {
    * sem a forma de envio (essa só no painel, sob demanda); cada entrada
    * traz as suas unidades Flex. */
   mix: SalesMixEntry[];
+  /** Unidades por dia do pedido (`YYYY-MM-DD` em São Paulo, a mesma regra do
+   * DRE): base do custo da época da venda (nivelamento). Pedido sem data fica
+   * em `""` e usa o cadastro atual. */
+  unitsByDay: Map<string, number>;
 };
 
 export function quantityFromOrderLine(line: { quantity?: unknown }): number {
@@ -88,6 +93,7 @@ export function aggregatePeriodSalesByItem(
   for (const order of orders) {
     if (order.status === "cancelled") continue;
     const channel = orderChannel(order);
+    const dayYmd = orderDateYmdFromOrder(order) ?? "";
     const isFlex =
       order.shipping?.id != null && flexShipmentIds.has(String(order.shipping.id));
     for (const line of order.order_items ?? []) {
@@ -105,10 +111,14 @@ export function aggregatePeriodSalesByItem(
         saleFeeKnownQty: 0,
         flexUnits: 0,
         mix: [],
+        unitsByDay: new Map<string, number>(),
       };
       existing.quantity += quantity;
       existing.revenue += revenue;
       if (isFlex) existing.flexUnits += quantity;
+      if (quantity > 0) {
+        existing.unitsByDay.set(dayYmd, (existing.unitsByDay.get(dayYmd) ?? 0) + quantity);
+      }
 
       const saleFee = saleFeePerUnitFromOrderLine(line);
       if (saleFee !== null && quantity > 0) {

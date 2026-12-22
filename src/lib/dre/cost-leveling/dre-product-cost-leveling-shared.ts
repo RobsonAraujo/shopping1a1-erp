@@ -263,6 +263,45 @@ export function findLevelingForOrderDate<
   return matches.find((row) => dateRangesOverlap(row, monthBounds)) ?? null;
 }
 
+/**
+ * O nivelamento que vale para a venda de um anúncio. Opção de venda: vale o
+ * nivelamento do anúncio principal; o da própria opção (cadastro duplicado
+ * antigo) fica de reserva. Mesma regra no DRE, no Tributário e na
+ * Lucratividade.
+ */
+export function findLevelingForSale<
+  T extends Pick<
+    DreProductCostLevelingPricing,
+    "sku" | "productMlItemId" | "startDate" | "endDate"
+  >,
+>(
+  levelings: readonly T[],
+  sale: {
+    itemId: string;
+    /** Anúncio principal do produto; igual a `itemId` (ou null) quando não é opção. */
+    principalId: string | null;
+    sku: string;
+    orderDateYmd: string | null;
+    year: number;
+    month: number;
+  },
+): T | null {
+  const findFor = (mlItemId: string | null) =>
+    findLevelingForOrderDate(
+      levelings,
+      mlItemId,
+      sale.sku,
+      sale.orderDateYmd,
+      sale.year,
+      sale.month,
+    );
+  const { itemId, principalId } = sale;
+  return (
+    (principalId && principalId !== itemId ? findFor(principalId) : null) ??
+    findFor(itemId || null)
+  );
+}
+
 /** Nivelamento com o histórico completo do cadastro — usado pelo relatório tributário. */
 export type DreProductCostLevelingRecord = DreProductCostLevelingPricing & {
   hasIcmsSt: boolean;

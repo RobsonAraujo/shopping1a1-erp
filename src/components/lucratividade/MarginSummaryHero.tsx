@@ -554,8 +554,8 @@ export function MarginSummaryHero({
           ) : (
             <>
               Média ponderada pelo faturamento: quem vende mais pesa mais.
-              Margem = preço − taxa ML − frete − custo − impostos, com custos e
-              impostos do cadastro atual.
+              Margem = preço − taxa ML − frete − custo − impostos. O custo é o
+              da época de cada venda, o mesmo do DRE.
             </>
           )}
         </p>

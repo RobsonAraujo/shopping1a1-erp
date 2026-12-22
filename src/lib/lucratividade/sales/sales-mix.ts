@@ -595,6 +595,50 @@ export type MarginPrecisionItem = {
 };
 
 /**
+ * Custo do produto: o da época de cada venda, pela mesma regra do DRE (o
+ * nivelamento que cobre o dia do pedido, senão o cadastro atual).
+ */
+function describeCostPrecision(
+  row: Pick<
+    FinancialEvaluationRow,
+    "periodUnitsSold" | "periodLeveledUnits" | "isKitComposition"
+  >,
+  /** Custo + extras por unidade; null = sem custo. */
+  cost: number | null,
+): MarginPrecisionItem {
+  if (cost === null) {
+    return {
+      key: "cost",
+      label: "Custo do produto",
+      status: "not_applied",
+      statusLabel: "Sem custo",
+      detail: "Sem custo cadastrado — por isso o anúncio fica fora da média.",
+      comingSoon: null,
+    };
+  }
+  const leveled = row.periodLeveledUnits ?? 0;
+  const units = row.periodUnitsSold ?? 0;
+  const value = `${formatFinancialMoney(cost)}/un. com custos extras`;
+  const subject = row.isKitComposition ? "Composição do kit" : "Custo";
+  let detail: string;
+  if (leveled > 0 && leveled >= units) {
+    detail = `${subject} da época da venda, pelo nivelamento do DRE (${value}, em média).`;
+  } else if (leveled > 0) {
+    detail = `${subject} da época de cada venda, como no DRE: ${leveled.toLocaleString("pt-BR")} de ${units.toLocaleString("pt-BR")} un. pelo nivelamento, as demais pelo cadastro atual (${value}, em média).`;
+  } else {
+    detail = `${row.isKitComposition ? "Composição do kit no cadastro atual" : "Cadastro atual"} (${value}): nenhum nivelamento do DRE cobre estas vendas. Se o custo mudou no período, registre o custo antigo em um nivelamento.`;
+  }
+  return {
+    key: "cost",
+    label: "Custo do produto",
+    status: "real",
+    statusLabel: "Igual ao DRE",
+    detail,
+    comingSoon: null,
+  };
+}
+
+/**
  * "O que é real e o que é estimado" da margem do período — um item por
  * componente, com o que ainda é média/estimativa e o que vai corrigir isso.
  */
@@ -604,6 +648,8 @@ export function describeMarginPrecision(
     | "shippingCost"
     | "shippingQuoteCost"
     | "periodFlexUnits"
+    | "periodUnitsSold"
+    | "periodLeveledUnits"
     | "productCost"
     | "extraCosts"
     | "taxRatePercent"
@@ -653,17 +699,7 @@ export function describeMarginPrecision(
           : `${shippingSource}${perUnit(shippingQuote)}, cotado pelo Mercado Livre e igual para todas as vendas — não é o frete real de cada pedido.`,
       comingSoon: "frete real de cada pedido e custo da sua entrega Flex.",
     },
-    {
-      key: "cost",
-      label: "Custo do produto",
-      status: "estimated",
-      statusLabel: "Estimado",
-      detail:
-        cost === null
-          ? "Sem custo cadastrado — por isso o anúncio fica fora da média."
-          : `${row.isKitComposition ? "Composição do kit no cadastro atual" : "Cadastro atual"} (${formatFinancialMoney(cost)}/un. com custos extras), não o custo da época da venda.`,
-      comingSoon: "custo da época da venda.",
-    },
+    describeCostPrecision(row, cost),
     {
       key: "tax",
       label: "Impostos",

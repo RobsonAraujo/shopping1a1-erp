@@ -49,7 +49,13 @@ Na fatura, o DIFAL vem separado (`MlBillingDreLines.difal`, `MlDetailsAggregatio
 
 ## Nivelamento de custo
 
-Custo unitário por produto e período, só para o DRE (`cost-leveling/dre-product-cost-leveling*.ts`). O pedido casa pelo **dia civil em São Paulo** (`orderDateYmdFromOrder`). Alterar um nivelamento exige re-sincronizar os meses afetados: o modal acumula as faixas alteradas (na edição, a faixa antiga **e** a nova), pergunta ao fechar, e a tela do DRE avisa `levelingChangedAfterSync` quando um nivelamento que cobre o mês mudou depois da última sync (exclusões não deixam rastro no banco — só a pergunta ao fechar cobre esse caso).
+Custo unitário por produto e período (`cost-leveling/dre-product-cost-leveling*.ts`): o histórico do cadastro, para cada venda usar o custo da época dela. O pedido casa pelo **dia civil em São Paulo** (`orderDateYmdFromOrder`), e a opção de venda usa o nivelamento do anúncio principal (`findLevelingForSale`). Quem usa:
+
+- **DRE:** Custo produto de cada mês.
+- **Tributário:** créditos da compra (`tax-report/enrichment/aplicar-nivelamento.ts`).
+- **Lucratividade por período:** custo médio das vendas, com os custos extras do nivelamento quando preenchidos (`lucratividade/sales/period-product-cost.ts`). Calcula na hora, sem re-sync.
+
+No DRE, alterar um nivelamento exige re-sincronizar os meses afetados: o modal acumula as faixas alteradas (na edição, a faixa antiga **e** a nova), pergunta ao fechar, e a tela do DRE avisa `levelingChangedAfterSync` quando um nivelamento que cobre o mês mudou depois da última sync (exclusões não deixam rastro no banco — só a pergunta ao fechar cobre esse caso).
 
 ## Pedidos cancelados e devolvidos
 

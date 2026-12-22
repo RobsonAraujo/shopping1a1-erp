@@ -52,8 +52,8 @@ import {
 } from "@/lib/pricing/product-pricing";
 import {
   applyLevelingsForOrderDate,
+  findLevelingForSale,
   loadLevelingsOverlappingMonth,
-  resolveLevelingCostForOrderDate,
   type DreProductCostLevelingPricing,
 } from "@/lib/dre/cost-leveling/dre-product-cost-leveling";
 import {
@@ -331,21 +331,17 @@ function computeErpCostsForLines(
     // DreProductCostLeveling.sku fazia o nivelamento sumir sem aviso quando o
     // vendedor trocava o SKU no ML.
     const pricingBaseForItem = pricingByMlItemIdBase.get(line.itemId);
-    const levelingCostFor = (mlItemId: string) =>
-      resolveLevelingCostForOrderDate(
-        levelings,
-        mlItemId,
-        normalizedSku,
-        line.orderDateYmd ?? null,
-        year,
-        month,
-      );
     // Opção de venda: o nivelamento do principal vale para ela; o da própria
     // opção (cadastro duplicado antigo) fica de reserva.
-    const principalId = principalOf(line.itemId);
     const leveledCostForItem =
-      (principalId !== line.itemId ? levelingCostFor(principalId) : null) ??
-      levelingCostFor(line.itemId);
+      findLevelingForSale(levelings, {
+        itemId: line.itemId,
+        principalId: principalOf(line.itemId),
+        sku: normalizedSku,
+        orderDateYmd: line.orderDateYmd ?? null,
+        year,
+        month,
+      })?.pricingCost ?? null;
     const isLeveledForItem = leveledCostForItem !== null;
     const pricing: ResolvedProductPricing | undefined = isLeveledForItem
       ? {
