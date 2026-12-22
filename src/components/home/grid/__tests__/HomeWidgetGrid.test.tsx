@@ -146,7 +146,7 @@ describe("HomeWidgetGrid", () => {
     const card = (id: string) =>
       container.querySelector(`[data-widget-id="${id}"]`);
 
-    for (const id of ["pendencias", "catalogo-perdendo", "pma"]) {
+    for (const id of ["pendencias", "pma"]) {
       assert.ok(card(id), `${id} na grade`);
       assert.equal(card(id)?.getAttribute("hidden"), null, `${id} visível`);
     }
@@ -353,7 +353,7 @@ describe("HomeWidgetGrid", () => {
     assert.match(text, /finance_failed/, "com o erro dentro dele");
     // e o resto da Home segue de pé
     assert.match(text, /Pendências do sistema/);
-    assert.match(text, /Catálogo perdendo/);
+    assert.match(text, /Abaixo do PMA/);
     unmount();
   });
 
@@ -478,20 +478,7 @@ describe("HomeWidgetGrid", () => {
   it("a zona de atenção lista os sinais, do mais grave para o menos", async () => {
     const { container, unmount } = await renderGrid({
       core: coreSnapshot({
-        catalogLosing: {
-          total: 1,
-          rows: [
-          {
-            mlItemId: "MLB1",
-            sku: "SKU1",
-            title: "Item",
-            imageUrl: null,
-            sellerPrice: 100,
-            priceToWin: 90,
-            gap: 10,
-          },
-          ],
-        },
+        catalog: { productCount: 10, needsCostReviewCount: 1, activeListingCount: 10 },
         pendings: {
           failedInventoryRuns: 1,
           unreconciledDreMonths: [],
@@ -505,10 +492,10 @@ describe("HomeWidgetGrid", () => {
     const text = container.textContent ?? "";
     assert.match(text, /Precisa da sua atenção/);
     assert.match(text, /fechamento de estoque falhou/);
-    assert.match(text, /anúncio perdendo o catálogo/);
+    assert.match(text, /produto com custo a revisar/);
     assert.ok(
       text.indexOf("fechamento de estoque falhou") <
-        text.indexOf("anúncio perdendo o catálogo"),
+        text.indexOf("produto com custo a revisar"),
       "o sinal mais grave vem primeiro",
     );
     unmount();

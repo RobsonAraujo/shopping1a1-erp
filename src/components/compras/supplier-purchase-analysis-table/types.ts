@@ -5,7 +5,6 @@ import type {
   PurchaseStatus,
 } from "@/lib/compras/analysis/purchase-analysis";
 import type { TableSort } from "@/components/ui/sortable-th";
-import { catalogCompetitionConfig } from "@/config/catalog-competition";
 
 export type SupplierPurchaseAnalysisTableProps = {
   rows: PurchaseAnalysisItemRow[];
@@ -73,20 +72,7 @@ export function formatCoverage(days: number | null): string {
   return `${floored} ${floored === 1 ? "dia" : "dias"}`;
 }
 
-export function catalogStatusLabel(status: string | null): string | null {
-  if (!status) return null;
-  if (status === "winning") return "Ganhando";
-  if (status === "losing") return "Perdendo";
-  if (status === "shared") return "Compartilhado";
-  return "Fora da disputa";
-}
-
-export function catalogReportHref(itemId: string) {
-  return `/dashboard/catalog-report/${itemId}`;
-}
-
-/** Pausado (`catalogCompetitionConfig.paused`): sem status velho nem link para o relatório fora do ar. */
-export function showCatalogReportLink(row: PurchaseAnalysisItemRow): boolean {
-  if (catalogCompetitionConfig.paused) return false;
-  return row.item.catalog_listing === true || row.catalogStatus !== null;
+/** Anúncio de catálogo: só a etiqueta, sem status (a disputa vive nas Ações do dia). */
+export function isCatalogListingRow(row: PurchaseAnalysisItemRow): boolean {
+  return row.item.catalog_listing === true;
 }

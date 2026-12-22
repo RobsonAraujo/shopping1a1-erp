@@ -21,8 +21,6 @@ export function buildSimulatorSuggestions(args: {
   salePrice: number | null;
   /** Atalhos de desconto (promoção): % sobre o preço original. */
   discounts?: number[];
-  /** Subir preço no catálogo: as duas estimativas. */
-  raise?: { winCeiling: number | null; shareCeiling: number | null } | null;
 }): SimulatorSuggestion[] {
   const list: SimulatorSuggestion[] = [];
   const push = (label: string, price: number | null | undefined, kind?: "floor") => {
@@ -31,8 +29,6 @@ export function buildSimulatorSuggestions(args: {
     if (list.some((entry) => Math.abs(entry.price - rounded) < 0.005)) return;
     list.push(kind ? { label, price: rounded, kind } : { label, price: rounded });
   };
-  push("Ganhar sozinho (estim.)", args.raise?.winCeiling);
-  push("Dividir (estim.)", args.raise?.shareCeiling);
   push("Preço p/ ganhar", args.priceToWin);
   push("Abaixo da faixa", args.suggestedPrice);
   push("Mínimo", args.floor?.effectivePrice, "floor");
@@ -49,12 +45,12 @@ export function buildSimulatorSuggestions(args: {
 /**
  * Atalhos e preço inicial de um anúncio da lista "Todos os anúncios" (aba
  * Anúncios da Central e Calculadora): fora de uma tarefa, o que importa é
- * ganhar o catálogo disputado, o teto de quem ganha e o mínimo.
+ * ganhar o catálogo disputado e o mínimo.
  */
 export function simulatorSetupForListing(
   row: Pick<
     RotinaListingRow,
-    "catalogStatus" | "priceToWin" | "floor" | "salePrice" | "catalogListing" | "raiseCeiling"
+    "catalogStatus" | "priceToWin" | "floor" | "salePrice" | "catalogListing"
   >,
 ): { suggestions: SimulatorSuggestion[]; defaultPrice: number | null } {
   const contested = row.catalogStatus === "losing" || row.catalogStatus === "shared";
@@ -66,8 +62,7 @@ export function simulatorSetupForListing(
       floor: row.floor,
       salePrice: row.salePrice,
       discounts: row.catalogListing ? undefined : PROMO_DISCOUNT_SHORTCUTS,
-      raise: row.raiseCeiling !== null ? { winCeiling: row.raiseCeiling, shareCeiling: null } : null,
     }),
-    defaultPrice: priceToWin ?? row.raiseCeiling ?? row.floor.effectivePrice ?? row.salePrice,
+    defaultPrice: priceToWin ?? row.floor.effectivePrice ?? row.salePrice,
   };
 }

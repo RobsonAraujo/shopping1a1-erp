@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  CATALOG_RAISE_CHECK_LINE,
-  buildRotinaView,
-  type RotinaViewInput,
-} from "@/lib/rotina/view/view";
+import { buildRotinaView, type RotinaViewInput } from "@/lib/rotina/view/view";
 import {
   applyActionOverrides,
   groupActiveByRule,
@@ -15,11 +11,9 @@ import {
   NOW,
   TZ,
   catalogLive,
-  competition,
   listing,
   settings,
   state,
-  winningWithRoom,
 } from "@/lib/rotina/__tests__/fixtures";
 
 function input(overrides: Partial<RotinaViewInput> = {}): RotinaViewInput {
@@ -415,89 +409,10 @@ describe("buildRotinaView", () => {
   });
 });
 
-describe("buildRotinaView: subir preço no catálogo", () => {
-  const raised = winningWithRoom({ mlItemId: "CAT5", title: "Cabo USB (catálogo)" });
-
-  it("shows both estimates, the gain and the check-after line, labelled as estimate", () => {
-    const view = buildRotinaView(input({ catalogLive: [raised] }));
-    const action = view.actions.find((item) => item.id === "catalog_raise_price:CAT5");
-    assert.ok(action);
-    assert.equal(action.segment, "catalog");
-    assert.equal(action.ageLabel, null);
-    assert.equal(action.catalog?.raise?.winCeiling, 43.65);
-    assert.equal(action.catalog?.raise?.shareCeiling, 45);
-    assert.equal(action.headline, "Ganhando com folga no catálogo");
-    // O texto diz o porquê; os números vão no painel ao lado.
-    assert.equal(action.details.length, 1);
-    assert.match(
-      action.details[0],
-      /^Concorrente mais barato: R\$\s?45,00 \(Flex\) · 2 outros vendedores no produto$/,
-    );
-    assert.deepEqual(action.raisePanel, {
-      currentPrice: 40,
-      winCeiling: 43.65,
-      shareCeiling: 45,
-      gainPerUnit: 3.65,
-      gainPercent: 9.13,
-      // Sem retrato da rodada, não há leitura de vendas: sem estimativa por mês.
-      monthlyGain: null,
-      warnings: [],
-    });
-    assert.deepEqual(action.verdict, { tone: "neutral", text: CATALOG_RAISE_CHECK_LINE });
-    assert.equal(action.floor, null, "subir não precisa do piso");
-    assert.equal(action.links.primary.label, "Editar preço");
-    assert.equal(action.links.extra[0]?.label, "Ver concorrência");
-  });
-
-  it("warns when your other listing in the same product sits below the ceiling", () => {
-    const sibling = winningWithRoom({
-      mlItemId: "CAT6",
-      competition: competition({
-        ownOfferCount: 2,
-        ownOther: { itemId: "MLB-IRMAO", price: 41.5, logisticType: "fulfillment" },
-      }),
-    });
-    const view = buildRotinaView(input({ catalogLive: [sibling] }));
-    const action = view.actions.find((item) => item.id === "catalog_raise_price:CAT6");
-    assert.ok(action);
-    assert.equal(action.raisePanel?.warnings.length, 1);
-    assert.match(
-      action.raisePanel?.warnings[0] ?? "",
-      /^Seu outro anúncio neste produto \(MLB-IRMAO\) está a R\$\s?41,50: .*suba os dois\.$/,
-    );
-  });
-
-  it("puts the estimated ceiling on the listings table only when it is a task", () => {
-    const health = listing({ mlItemId: "CAT5", catalogListing: true, salePrice: 40 });
-    const view = buildRotinaView(input({ health: [health], catalogLive: [raised] }));
-    assert.equal(view.listings.find((row) => row.mlItemId === "CAT5")?.raiseCeiling, 43.65);
-    // 2 vendas/dia × R$ 3,65 × 30 = R$ 219 por mês, em reais inteiros.
-    assert.equal(
-      view.actions.find((item) => item.id === "catalog_raise_price:CAT5")?.raisePanel?.monthlyGain,
-      219,
-    );
-
-    const tight = buildRotinaView(
+describe("buildRotinaView: subida antes da perda", () => {
+  it("the losing or shared card says when you raised the price just before", () => {
+    const view = buildRotinaView(
       input({
-        health: [health],
-        catalogLive: [raised],
-        settings: settings({ catalogRaiseMinPercent: 50 }),
-      }),
-    );
-    assert.equal(tight.listings.find((row) => row.mlItemId === "CAT5")?.raiseCeiling, null);
-  });
-
-  it("after 'feito', the next catalog reading tells how it went", () => {
-    const done = state({
-      mlItemId: "CAT5",
-      rule: "catalog_raise_price",
-      status: "done",
-      statusChangedAt: "2026-11-10T12:00:00.000Z",
-    });
-    // Leitura das 14h (depois do clique): subiu para 45 e passou a dividir.
-    const shared = buildRotinaView(
-      input({
-        states: [done],
         catalogLive: [
           catalogLive({
             mlItemId: "CAT5",
@@ -510,44 +425,10 @@ describe("buildRotinaView: subir preço no catálogo", () => {
         ],
       }),
     );
-    const outcome = shared.info.resolvedToday.find((item) => item.mlItemId === "CAT5");
-    assert.equal(outcome?.outcomeTone, "warn");
-    assert.match(outcome?.outcome ?? "", /Passou a dividir o 1º lugar a R\$\s?45,00: para ganhar sozinho, R\$\s?43,90/);
-    const sharedCard = shared.actions.find((item) => item.id === "catalog_shared:CAT5");
+    const sharedCard = view.actions.find((item) => item.id === "catalog_shared:CAT5");
     assert.ok(
       sharedCard?.details.some((line) => /Você subiu de R\$\s?40,00 para R\$\s?45,00/.test(line)),
     );
-
-    // Leitura das 14h: subiu para 43,50 e continua ganhando, sem folga nova.
-    const fine = buildRotinaView(
-      input({
-        states: [done],
-        catalogLive: [
-          winningWithRoom({
-            mlItemId: "CAT5",
-            sellerPrice: 43.5,
-            priceToWin: 43.5,
-          }),
-        ],
-      }),
-    );
-    const ok = fine.info.resolvedToday.find((item) => item.mlItemId === "CAT5");
-    assert.equal(ok?.outcomeTone, "ok");
-    assert.match(ok?.outcome ?? "", /Continua ganhando a R\$\s?43,50/);
-  });
-
-  it("stays in 'feitos hoje' until a newer catalog reading arrives", () => {
-    const done = state({
-      mlItemId: "CAT5",
-      rule: "catalog_raise_price",
-      status: "done",
-      statusChangedAt: "2026-11-10T14:30:00.000Z",
-    });
-    const view = buildRotinaView(input({ states: [done], catalogLive: [raised] }));
-    const action = view.actions.find((item) => item.id === "catalog_raise_price:CAT5");
-    assert.equal(action?.bucket, "done");
-    assert.equal(action?.doneToday, true);
-    assert.equal(view.info.resolvedToday.some((item) => item.mlItemId === "CAT5"), false);
   });
 
   it("does not blame an old raise for a recent loss", () => {
@@ -565,6 +446,35 @@ describe("buildRotinaView: subir preço no catálogo", () => {
     const losing = view.actions.find((item) => item.id === "catalog_losing:CAT6");
     assert.ok(losing);
     assert.equal(losing.details.some((line) => line.startsWith("Você subiu")), false);
+  });
+});
+
+describe("buildRotinaView: 'Subir preço no catálogo' removida", () => {
+  // A regra saiu em 12/2026 (o ML recusa a leitura dos concorrentes), mas
+  // marcações antigas dela continuam no banco.
+  it("ignores old marks of the removed rule and makes no task for a winning listing", () => {
+    const old = [
+      state({
+        mlItemId: "CAT5",
+        rule: "catalog_raise_price",
+        status: "done",
+        statusChangedAt: "2026-11-10T12:00:00.000Z",
+      }),
+      state({
+        mlItemId: "CAT5",
+        rule: "catalog_raise_price",
+        status: "resolved",
+        resolvedAt: "2026-11-10T13:00:00.000Z",
+      }),
+    ];
+    const view = buildRotinaView(
+      input({
+        states: old,
+        catalogLive: [catalogLive({ mlItemId: "CAT5", status: "winning", priceToWin: 40 })],
+      }),
+    );
+    assert.equal(view.actions.length, 0);
+    assert.equal(view.info.resolvedToday.length, 0);
   });
 });
 
@@ -759,32 +669,24 @@ describe("buildRotinaView: opções de venda", () => {
   });
 });
 
-describe("buildRotinaView: catálogo pausado", () => {
-  // O cron de catálogo parou: o status gravado está velho e não pode virar tarefa.
+describe("buildRotinaView: status de catálogo", () => {
+  // A leitura (`rotina-view-data`) só manda status recente; o que chega vira tarefa.
   const live = [
-    catalogLive({ mlItemId: "CAT1", priceToWin: 94.9, polledAt: "2026-11-01T10:00:00.000Z" }),
-    winningWithRoom({ mlItemId: "CAT5" }),
+    catalogLive({ mlItemId: "CAT1", priceToWin: 94.9 }),
+    catalogLive({ mlItemId: "CAT5", status: "shared", priceToWin: 39.9 }),
   ];
 
-  it("drops every catalog-status task and the cron warning, keeping the rest", () => {
-    const view = buildRotinaView(
-      input({ health: [ownNoPromo, catalogRow], catalogLive: live, catalogPaused: true }),
-    );
+  it("turns the catalog status it receives into tasks", () => {
+    const view = buildRotinaView(input({ health: [ownNoPromo, catalogRow], catalogLive: live }));
+    assert.ok(view.actions.some((action) => action.id === "catalog_losing:CAT1"));
+    assert.ok(view.actions.some((action) => action.id === "catalog_shared:CAT5"));
+  });
 
-    assert.equal(view.catalogPaused, true);
+  it("without catalog status, keeps the other tasks and makes no catalog task", () => {
+    const view = buildRotinaView(input({ health: [ownNoPromo, catalogRow], catalogLive: [] }));
     const rules = view.actions.map((action) => action.rule);
     assert.ok(!rules.includes("catalog_losing"));
     assert.ok(!rules.includes("catalog_shared"));
-    assert.ok(!rules.includes("catalog_raise_price"));
     assert.ok(view.actions.some((action) => action.id === "promo_missing:OWN1"));
-    assert.equal(view.listings.find((row) => row.mlItemId === "CAT1")?.catalogStatus, null);
-    assert.ok(!view.warnings.some((warning) => /cron de catálogo/.test(warning)));
-  });
-
-  it("uses the catalog status when not paused", () => {
-    const view = buildRotinaView(input({ health: [ownNoPromo, catalogRow], catalogLive: live }));
-    assert.equal(view.catalogPaused, false);
-    assert.ok(view.actions.some((action) => action.id === "catalog_losing:CAT1"));
-    assert.ok(view.actions.some((action) => action.id === "catalog_raise_price:CAT5"));
   });
 });

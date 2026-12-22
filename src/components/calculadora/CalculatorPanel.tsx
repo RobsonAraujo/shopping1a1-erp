@@ -64,7 +64,6 @@ function suggestionsFor(reading: CalculatorReading, catalogListing: boolean) {
     floor: { effectivePrice: null, discountBase: reading.regularPrice ?? reading.price },
     salePrice: reading.price,
     discounts: catalogListing ? undefined : PROMO_DISCOUNT_SHORTCUTS,
-    raise: null,
   }).map((suggestion) =>
     suggestion.label === "Preço de hoje" ? { ...suggestion, label: "Preço de agora" } : suggestion,
   );

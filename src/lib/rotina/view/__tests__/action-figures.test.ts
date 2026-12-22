@@ -9,7 +9,6 @@ import {
   catalogLive,
   listing,
   settings,
-  winningWithRoom,
 } from "@/lib/rotina/__tests__/fixtures";
 
 function viewWith(
@@ -60,14 +59,6 @@ describe("actionKeyFigure", () => {
       [catalogLive({ mlItemId: "CAT1", priceToWin: 94.9 })],
     );
     assert.equal(plain(actionKeyFigure(actionOf(view, "catalog_losing"))), "Para ganhar: R$ 94,90");
-  });
-
-  it("says how far the price can go up in a catalog with room", () => {
-    const view = viewWith([], [winningWithRoom({ mlItemId: "CAT5", title: "Cabo USB (catálogo)" })]);
-    assert.equal(
-      plain(actionKeyFigure(actionOf(view, "catalog_raise_price"))),
-      "Ganhar sozinho até ~R$ 43,65",
-    );
   });
 
   it("says the max promo discount for a listing without promotion", () => {

@@ -16,10 +16,10 @@ type ListingWriteClient = typeof prisma | TransactionClient;
  * ML, se é anúncio de catálogo) a partir de um `ItemBody` já buscado na API
  * do ML — não faz nenhuma chamada de rede própria.
  *
- * Não toca nos campos exclusivos do poll de concorrência de catálogo
- * (`catalogStatus`/`catalogSellerPrice`/`catalogPriceToWin`/
- * `catalogPolledAt`) — esses continuam de responsabilidade só de
- * `pollCatalogCompetitionForSeller` (src/lib/catalog-report/catalog-competition-poll.ts).
+ * Não toca nos campos da disputa de catálogo (`catalogStatus`/
+ * `catalogSellerPrice`/`catalogPriceToWin`/`catalogPolledAt`): quem grava
+ * esses é só `refreshCatalogStatusOfItems`
+ * (src/lib/catalog-report/status/catalog-status-refresh.ts).
  *
  * Ponto central de sincronização de `Listing`: antes desta função, 4 lugares
  * diferentes faziam esse upsert de forma independente (código copiado), e só

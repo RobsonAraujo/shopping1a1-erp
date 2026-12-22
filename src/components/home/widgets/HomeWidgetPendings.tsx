@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
 import {
   HomeWidgetCard,
   HomeWidgetEmpty,
@@ -21,26 +20,13 @@ type PendingRow = {
   tone: StatusTone;
 };
 
-function relativeLabel(iso: string | null, timezone: string): string {
-  if (!iso) return "nunca rodou";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "data desconhecida";
-  return date.toLocaleString("pt-BR", {
-    timeZone: timezone,
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 /**
- * Pendências operacionais do sistema — fechamento de estoque que falhou,
- * meses de DRE sem conciliação ou sem sincronizar e o monitoramento de
- * catálogo. Tudo já vem do snapshot de servidor: nenhum request extra.
+ * Pendências operacionais do sistema — fechamento de estoque que falhou e
+ * meses de DRE sem conciliação ou sem sincronizar. Tudo já vem do snapshot de
+ * servidor: nenhum request extra.
  */
 export function HomeWidgetPendings() {
-  const { pendings, catalogPoll } = useHomeCore();
+  const { pendings } = useHomeCore();
 
   if (!pendings) {
     return (
@@ -109,27 +95,13 @@ export function HomeWidgetPendings() {
     });
   }
 
-  if (catalogPoll && catalogPoll.todayCount === 0) {
-    rows.push({
-      id: "catalog-poll",
-      label: "Monitoramento de catálogo sem rodar hoje",
-      detail: `Última verificação: ${relativeLabel(catalogPoll.lastRunAt, catalogPoll.timezone)}.`,
-      href: "/dashboard/catalog-report",
-      tone: "warning",
-    });
-  }
-
   if (rows.length === 0) {
     return (
       <HomeWidgetCard definitionId="pendencias">
         <HomeWidgetEmpty
           tone="ok"
           title="Nenhuma pendência no sistema"
-          description={
-            catalogPoll && catalogPoll.todayCount > 0
-              ? `Monitoramento de catálogo rodou ${catalogPoll.todayCount}× hoje.`
-              : "Sincronizações e fechamentos estão em dia."
-          }
+          description="Sincronizações e fechamentos estão em dia."
         />
       </HomeWidgetCard>
     );
@@ -163,12 +135,6 @@ export function HomeWidgetPendings() {
           );
         })}
       </ul>
-      {catalogPoll && catalogPoll.todayCount > 0 ? (
-        <p className="mt-3 flex items-center gap-1.5 border-t border-[var(--border)] pt-3 text-xs text-[var(--muted-foreground)]">
-          <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600" aria-hidden />
-          Monitoramento de catálogo rodou {catalogPoll.todayCount}× hoje.
-        </p>
-      ) : null}
     </HomeWidgetCard>
   );
 }

@@ -23,6 +23,7 @@ Documentação de arquitetura e processos do projeto. O README na raiz cobre set
 | Documento | Conteúdo |
 |-----------|----------|
 | [Kit próprio: estoque contado pelo componente](plans/kit-proprio.md) | Problemas, pesquisa do código (estoque, conta do Full, Compras, custo de kit), decisões de 15/12/2026, regras propostas e plano em 4 fases |
+| [Relatório de catálogo: como religar](plans/catalog-report-religar.md) | Por que o relatório e o cron foram desligados (12/2026), causa provável do cron parado, desenho do cron por anúncio, conta de custo e passo a passo |
 
 ## Operação
 

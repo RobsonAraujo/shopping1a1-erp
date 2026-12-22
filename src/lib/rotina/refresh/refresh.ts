@@ -1,4 +1,5 @@
 import { rotinaConfig } from "@/config/rotina";
+import { refreshCatalogStatusBestEffort } from "@/lib/catalog-report/status/catalog-status-refresh";
 import { stockPlanningConfig } from "@/config/stock-planning";
 import type { ListingActionState, ListingHealthRun } from "@/generated/prisma";
 import { prisma } from "@/lib/db/db";
@@ -665,10 +666,11 @@ export async function runRotinaRefresh(
     emit({
       type: "stage",
       stage: "computing",
-      message: "Calculando margens e preços mínimos…",
+      message: "Calculando margens, preços mínimos e a disputa de catálogo…",
     });
 
     let stoppedEarly = false;
+    let catalogUnread = 0;
     for (let offset = 0; offset < pending.length; offset += rotinaConfig.refreshChunkSize) {
       if (params.signal?.aborted || Date.now() - startedMs > budgetMs) {
         stoppedEarly = true;
@@ -689,6 +691,10 @@ export async function runRotinaRefresh(
           buildSnapshot(row, itemById.get(row.mlItemId)!, ctx, stats),
         ),
       );
+      // Status de catálogo (perdendo/dividindo): lido aqui, no próprio Atualizar.
+      catalogUnread += await time("catalog", () =>
+        refreshCatalogStatusBestEffort(organizationId, params.token, chunk),
+      );
       processed += chunk.length;
       await time("save", () =>
         saveChunk({
@@ -704,6 +710,9 @@ export async function runRotinaRefresh(
       emit({ type: "progress", done: processed, total });
     }
 
+    if (catalogUnread > 0) {
+      warnings.push(`${catalogUnread} anúncio(s) de catálogo sem a disputa lida nesta rodada.`);
+    }
     if (stats.promotionFailures > 0) {
       warnings.push(
         `${stats.promotionFailures} promoção(ões) sem data de término lida nesta rodada.`,

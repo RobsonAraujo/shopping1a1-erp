@@ -58,7 +58,7 @@ export async function saveListingTarget(
   return values;
 }
 
-/** O anúncio é desta organização (já passou por uma rodada ou pelo cron de catálogo). */
+/** O anúncio é desta organização (já passou por uma rodada ou tem linha em `Listing`). */
 export async function listingBelongsToOrganization(
   organizationId: string,
   mlItemId: string,

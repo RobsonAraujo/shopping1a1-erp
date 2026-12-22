@@ -158,15 +158,17 @@ export const DASHBOARD_NAV_GROUPS: DashboardNavGroup[] = [
         description: "Os poucos produtos que fazem a maior parte do faturamento",
         icon: Trophy,
       },
-      {
-        href: "/dashboard/catalog-report",
-        label: "Relatório de catálogo",
-        description: "Quem está ganhando, dividindo ou perdendo no catálogo",
-        icon: ChartNoAxesColumn,
-        badge: catalogCompetitionConfig.paused
-          ? { label: "Em manutenção", variant: "secondary" }
-          : undefined,
-      },
+      // Desligado (`catalogCompetitionConfig.reportEnabled`): some do menu, a página fica.
+      ...(catalogCompetitionConfig.reportEnabled
+        ? [
+            {
+              href: "/dashboard/catalog-report",
+              label: "Relatório de catálogo",
+              description: "Quem está ganhando, dividindo ou perdendo no catálogo",
+              icon: ChartNoAxesColumn,
+            },
+          ]
+        : []),
       {
         href: "/dashboard/insights/potencial-faturamento",
         label: "Potencial de faturamento",

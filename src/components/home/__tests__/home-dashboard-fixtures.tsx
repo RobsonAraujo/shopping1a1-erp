@@ -48,12 +48,6 @@ export function coreSnapshot(
       needsCostReviewCount: 0,
       activeListingCount: 40,
     },
-    catalogPoll: {
-      todayCount: 2,
-      lastRunAt: "2026-09-24T10:00:00.000Z",
-      lastRunSource: "cron",
-      timezone: "America/Sao_Paulo",
-    },
     pendings: {
       failedInventoryRuns: 0,
       unreconciledDreMonths: [],

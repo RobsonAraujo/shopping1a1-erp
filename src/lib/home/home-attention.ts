@@ -105,19 +105,6 @@ export function buildHomeAttentionSignals(
     });
   }
 
-  push({
-    id: "catalog-losing",
-    count: core.catalogLosing.total,
-    label: plural(
-      core.catalogLosing.total,
-      "anúncio perdendo o catálogo",
-      "anúncios perdendo o catálogo",
-    ),
-    tone: "danger",
-    href: "/dashboard/catalog-report",
-    severity: 90,
-  });
-
   if (core.catalog) {
     push({
       id: "products-need-cost-review",
@@ -130,18 +117,6 @@ export function buildHomeAttentionSignals(
       tone: "warning",
       href: productsPageHref("custo-pendente"),
       severity: 70,
-    });
-  }
-
-  // Monitoramento parado é um sinal binário: não rodou hoje = 1 aviso.
-  if (core.catalogPoll && core.catalogPoll.todayCount === 0) {
-    push({
-      id: "catalog-poll-idle",
-      count: 1,
-      label: "monitoramento de catálogo sem rodar hoje",
-      tone: "warning",
-      href: "/dashboard/catalog-report",
-      severity: 50,
     });
   }
 

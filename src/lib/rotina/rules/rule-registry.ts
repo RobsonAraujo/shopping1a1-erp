@@ -14,7 +14,6 @@ export const ROTINA_RULE_KEYS = [
   "below_pma",
   "tacos_above",
   "catalog_shared",
-  "catalog_raise_price",
   "ads_missing",
   "promo_missing",
 ] as const;
@@ -32,8 +31,9 @@ export type RotinaRuleKind = "condition" | "event";
 
 /**
  * `refresh`: avaliada sobre o retrato da última rodada (`ListingHealth`).
- * `catalog`: avaliada ao vivo sobre `Listing.catalogStatus`, que o cron de
- * catálogo atualiza — não depende do "Atualizar".
+ * `catalog`: avaliada na leitura da página sobre `Listing.catalogStatus`, que
+ * o próprio "Atualizar" grava (`catalog-report/status/catalog-status-refresh.ts`);
+ * status com mais de um dia não entra (`rotinaConfig.catalogStatusMaxAgeMs`).
  * `display`: montada na leitura da página a partir do retrato (ex.: sem
  * venda recente, com o prazo N aplicado no client). Abre linha em
  * `listing_action_states` só quando o usuário decide (feito/adiado/ignorado);
@@ -141,17 +141,6 @@ export const ROTINA_RULES: Record<RotinaRuleKey, RotinaRuleDefinition> = {
     settingsLabel: "Catálogo dividindo o 1º lugar",
     settingsHint:
       "Você divide a vitrine com outro vendedor; às vezes uns centavos resolvem.",
-  },
-  catalog_raise_price: {
-    key: "catalog_raise_price",
-    kind: "condition",
-    source: "catalog",
-    segments: ["catalog"],
-    taskLabel: "Subir preço no catálogo",
-    shortLabel: "pode subir",
-    settingsLabel: "Catálogo ganhando com folga para subir",
-    settingsHint:
-      "Ganhando sozinho e o concorrente mais barato bem acima: estimativa de até onde dá para subir e continuar ganhando (ou dividir).",
   },
   ads_missing: {
     key: "ads_missing",

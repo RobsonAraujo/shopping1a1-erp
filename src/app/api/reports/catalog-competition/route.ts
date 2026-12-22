@@ -5,12 +5,15 @@ import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error
 import { requireOrganization } from "@/lib/api/api-auth";
 import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
 import { groupCatalogReportRows } from "@/lib/catalog-report/catalog-report-groups";
+import { catalogReportDisabledResponse } from "@/lib/catalog-report/catalog-report-disabled";
 
 export async function GET() {
   const auth = await requireOrganization();
   if (!auth.ok) {
     return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
+  const disabled = catalogReportDisabledResponse();
+  if (disabled) return disabled;
 
   try {
     const [listings, pollStats] = await Promise.all([

@@ -1,9 +1,7 @@
-import { catalogCompetitionConfig } from "@/config/catalog-competition";
 import { rotinaConfig } from "@/config/rotina";
 import type { ListingHealthRun } from "@/generated/prisma";
 import { prisma } from "@/lib/db/db";
 import { decimalToNumber } from "@/lib/catalog-report/catalog-competition";
-import { parseCatalogCompetitionSummary } from "@/lib/catalog-report/catalog-competitors";
 import {
   resolveRecentRaise,
   resolveStatusSince,
@@ -21,12 +19,12 @@ import type {
 } from "@/lib/rotina/types";
 import { buildRotinaView, type RotinaView } from "@/lib/rotina/view/view";
 import { loadListingGroups } from "@/lib/products/listing-groups/listing-groups";
-import { listingOptionLabel, listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
+import { listingOptionsSummary } from "@/lib/products/listing-groups/listing-option-label";
 
 /**
  * Leitura da página da Rotina — **só banco**, nenhuma chamada ao Mercado
- * Livre. O cálculo pesado já aconteceu no "Atualizar" (`refresh.ts`); o status
- * de catálogo vem ao vivo do que o cron de catálogo gravou em `Listing`.
+ * Livre. O cálculo pesado já aconteceu no "Atualizar" (`refresh.ts`), que
+ * também grava o status de catálogo em `Listing`.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -73,37 +71,36 @@ export async function loadRotinaView(
 ): Promise<RotinaView> {
   const timeZone = rotinaConfig.timeZone;
   const todayStart = startOfLocalDay(now, timeZone);
-  const catalogPaused = catalogCompetitionConfig.paused;
+  // Status de catálogo vem do "Atualizar": o que tem mais de um dia não vira
+  // tarefa (o anúncio pode já ter voltado a ganhar).
+  const catalogFreshSince = new Date(now.getTime() - rotinaConfig.catalogStatusMaxAgeMs);
 
   const [settings, healthRows, targets, catalogRows, stateRows, lastRun, lastComplete] =
     await Promise.all([
       loadRotinaSettings(organizationId),
       prisma.listingHealth.findMany({ where: { organizationId } }),
       loadListingTargets(organizationId),
-      // Pausado: o status está velho, nem lê (e sem ele não há histórico a ler).
-      catalogPaused
-        ? Promise.resolve([])
-        : prisma.listing.findMany({
-            where: {
-              organizationId,
-              catalogListing: true,
-              activeOnMl: true,
-              catalogStatus: { not: null },
-            },
-            select: {
-              mlItemId: true,
-              titleSnapshot: true,
-              skuSnapshot: true,
-              imageUrlSnapshot: true,
-              mlStatus: true,
-              catalogStatus: true,
-              catalogSellerPrice: true,
-              catalogPriceToWin: true,
-              catalogPolledAt: true,
-              catalogProductId: true,
-              catalogCompetitors: true,
-            },
-          }),
+      prisma.listing.findMany({
+        where: {
+          organizationId,
+          catalogListing: true,
+          activeOnMl: true,
+          catalogStatus: { not: null },
+          catalogPolledAt: { gte: catalogFreshSince },
+        },
+        select: {
+          mlItemId: true,
+          titleSnapshot: true,
+          skuSnapshot: true,
+          imageUrlSnapshot: true,
+          mlStatus: true,
+          catalogStatus: true,
+          catalogSellerPrice: true,
+          catalogPriceToWin: true,
+          catalogPolledAt: true,
+          catalogProductId: true,
+        },
+      }),
       prisma.listingActionState.findMany({
         where: {
           organizationId,
@@ -187,8 +184,6 @@ export async function loadRotinaView(
         !since.truncated &&
         isoIsToday(since.since, now, timeZone),
       catalogProductId: row.catalogProductId,
-      competition:
-        status === "winning" ? parseCatalogCompetitionSummary(row.catalogCompetitors) : null,
       recentRaise: status === "winning" ? null : resolveRecentRaise(history),
     };
   });
@@ -209,20 +204,13 @@ export async function loadRotinaView(
   // Opções de venda: de qual produto cada anúncio é opção (etiqueta, prioridade
   // e "sem venda" pelo produto).
   const groups = await loadListingGroups(organizationId);
-  const saleOptions = new Map<
-    string,
-    { principalMlItemId: string; optionsLabel: string; listingTypeLabel: string | null }
-  >();
+  const saleOptions = new Map<string, { principalMlItemId: string; optionsLabel: string }>();
   for (const options of groups.multiOptionGroups()) {
     const principal = options.find((option) => option.isPrincipal)?.mlItemId;
     if (!principal) continue;
     const optionsLabel = listingOptionsSummary(options);
     for (const option of options) {
-      saleOptions.set(option.mlItemId, {
-        principalMlItemId: principal,
-        optionsLabel,
-        listingTypeLabel: listingOptionLabel(option, options),
-      });
+      saleOptions.set(option.mlItemId, { principalMlItemId: principal, optionsLabel });
     }
   }
 
@@ -232,7 +220,6 @@ export async function loadRotinaView(
     settings,
     health: healthRows.map(healthRowToSnapshot),
     catalogLive,
-    catalogPaused,
     targets,
     states,
     lastRun: toRunSummary(lastRun),

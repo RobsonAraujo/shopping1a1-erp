@@ -11,23 +11,6 @@ function snapshot(overrides: Partial<HomeCoreSnapshot> = {}): HomeCoreSnapshot {
   return { ...emptyHomeCoreSnapshot(), ...overrides };
 }
 
-function losingRows(count: number) {
-  return Array.from({ length: count }, (_, i) => ({
-    mlItemId: `MLB${i}`,
-    sku: `SKU${i}`,
-    title: `Item ${i}`,
-    imageUrl: null,
-    sellerPrice: 100,
-    priceToWin: 90,
-    gap: 10,
-  }));
-}
-
-/** `total` acompanha a prévia por default — quem precisa divergir passa os dois. */
-function losing(count: number, total: number = count) {
-  return { rows: losingRows(count), total };
-}
-
 function pendings(
   overrides: Partial<HomeCoreSnapshot["pendings"] & object> = {},
 ): NonNullable<HomeCoreSnapshot["pendings"]> {
@@ -64,7 +47,6 @@ describe("buildHomeAttentionSignals", () => {
       snapshot({
         onboarding: null,
         operations: null,
-        catalogPoll: null,
         catalog: null,
         pendings: null,
         failedSlices: ["operations", "pendings"],
@@ -87,7 +69,6 @@ describe("buildHomeAttentionSignals", () => {
   it("ordena por severidade, do mais grave para o menos", () => {
     const signals = buildHomeAttentionSignals(
       snapshot({
-        catalogLosing: losing(4),
         catalog: { productCount: 10, needsCostReviewCount: 3, activeListingCount: 8 },
         pendings: pendings({
           failedInventoryRuns: 1,
@@ -104,15 +85,14 @@ describe("buildHomeAttentionSignals", () => {
       signals.map((s) => s.id),
       [
         "inventory-runs-failed",
-        "catalog-losing",
         "products-need-cost-review",
         "dre-months-unreconciled",
         "dre-months-unsynced",
       ],
     );
-    // a severidade manda sobre a contagem: 1 falha de estoque antes de 4 do catálogo
+    // a severidade manda sobre a contagem: 1 falha de estoque antes de 3 custos a revisar
     assert.equal(signals[0].count, 1);
-    assert.equal(signals[1].count, 4);
+    assert.equal(signals[1].count, 3);
   });
 
   it("não trata trabalho em andamento como pendência", () => {
@@ -129,13 +109,13 @@ describe("buildHomeAttentionSignals", () => {
   it("usa tom de perigo só para o que realmente quebrou", () => {
     const signals = buildHomeAttentionSignals(
       snapshot({
-        catalogLosing: losing(1),
+        catalog: { productCount: 1, needsCostReviewCount: 1, activeListingCount: 1 },
         pendings: pendings({ failedInventoryRuns: 1, dreMonths: [{ year: 2026, month: 1, syncedAt: null, reconciled: false }] }),
       }),
     );
     const byId = new Map(signals.map((s) => [s.id, s]));
     assert.equal(byId.get("inventory-runs-failed")?.tone, "danger");
-    assert.equal(byId.get("catalog-losing")?.tone, "danger");
+    assert.equal(byId.get("products-need-cost-review")?.tone, "warning");
     assert.equal(byId.get("dre-months-unsynced")?.tone, "neutral");
   });
 
@@ -148,26 +128,6 @@ describe("buildHomeAttentionSignals", () => {
     const signal = signals.find((s) => s.id === "dre-months-unreconciled");
     assert.equal(signal?.tone, "neutral");
     assert.equal(signal?.label, "mês fechado sem conciliação");
-  });
-
-  it("emite exatamente um sinal quando o monitoramento não rodou hoje", () => {
-    const idle = buildHomeAttentionSignals(
-      snapshot({
-        catalogPoll: { todayCount: 0, lastRunAt: null, lastRunSource: null, timezone: "America/Sao_Paulo" },
-      }),
-    );
-    assert.deepEqual(
-      idle.map((s) => s.id),
-      ["catalog-poll-idle"],
-    );
-    assert.equal(idle[0].count, 1);
-
-    const running = buildHomeAttentionSignals(
-      snapshot({
-        catalogPoll: { todayCount: 3, lastRunAt: "2026-09-24T10:00:00.000Z", lastRunSource: "cron", timezone: "America/Sao_Paulo" },
-      }),
-    );
-    assert.deepEqual(running, []);
   });
 
   it("conta só os meses de DRE sem sincronizar", () => {
@@ -186,32 +146,10 @@ describe("buildHomeAttentionSignals", () => {
     assert.equal(unsynced?.count, 2);
   });
 
-  it("conta o total do banco, não o tamanho da prévia", () => {
-    // O snapshot traz só as 5 piores linhas. Se o sinal contasse `rows.length`,
-    // o aviso diria "5 anúncios perdendo o catálogo" num catálogo com 37 — o
-    // número do card viria do corte, não do banco.
-    const signals = buildHomeAttentionSignals(
-      snapshot({ catalogLosing: losing(5, 37) }),
-    );
-    assert.equal(
-      signals.find((s) => s.id === "catalog-losing")?.count,
-      37,
-    );
-  });
-
-  it("usa singular e plural corretos", () => {
-    const one = buildHomeAttentionSignals(snapshot({ catalogLosing: losing(1) }));
-    assert.equal(one[0].label, "anúncio perdendo o catálogo");
-    const many = buildHomeAttentionSignals(snapshot({ catalogLosing: losing(2) }));
-    assert.equal(many[0].label, "anúncios perdendo o catálogo");
-  });
-
   it("todo sinal leva a uma tela onde dá pra agir", () => {
     const signals = buildHomeAttentionSignals(
       snapshot({
-        catalogLosing: losing(1),
         catalog: { productCount: 1, needsCostReviewCount: 1, activeListingCount: 1 },
-        catalogPoll: { todayCount: 0, lastRunAt: null, lastRunSource: null, timezone: "America/Sao_Paulo" },
         pendings: pendings({
           failedInventoryRuns: 1,
           unreconciledDreMonths: [{ year: 2026, month: 2 }],
@@ -219,7 +157,7 @@ describe("buildHomeAttentionSignals", () => {
         }),
       }),
     );
-    assert.equal(signals.length, 6, "todos os seis sinais do catálogo de atenção");
+    assert.equal(signals.length, 4, "todos os quatro sinais da zona de atenção");
     for (const signal of signals) {
       assert.match(signal.href, /^\/dashboard/, `${signal.id}: href inválido`);
     }

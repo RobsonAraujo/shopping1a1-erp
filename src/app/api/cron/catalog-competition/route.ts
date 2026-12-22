@@ -8,26 +8,28 @@ import { resolveSellerAccessToken } from "@/lib/mercadolibre/account/persist-sel
 import { logServerError } from "@/lib/infra/server-public-error";
 import { authorizeBearerSecret } from "@/lib/api/api-auth";
 import { prisma } from "@/lib/db/db";
+import { catalogCompetitionConfig } from "@/config/catalog-competition";
 
 /**
- * Roda 1x/hora (cron-job.org — configuração externa, não muda por tenant).
- * O fan-out por organização acontece aqui dentro: processa um lote pequeno
- * de sellers pagantes por execução (os mais atrasados primeiro) e continua
- * de onde parou na próxima hora — sem fila/worker novo, sem precisar
- * reconfigurar nada no cron-job.org quando um cliente entra ou sai.
+ * Alimenta só o Relatório de catálogo, que está desligado
+ * (`catalogCompetitionConfig.reportEnabled`). Desligado, responde
+ * `{ ok: true, disabled: true }` sem chamar o ML: o job do cron-job.org pode
+ * continuar batendo aqui sem custo até ser desligado. As Ações do dia não
+ * dependem deste cron: leem o status no próprio "Atualizar".
  *
- * É a ÚNICA fonte de atualização de competição de catálogo. Existiu um
- * webhook (`api/ml/notifications/catalog-competition`) cobrindo o caso
- * real-time, removido de propósito: um caminho só é mais fácil de raciocinar,
- * e o endpoint era público sem assinatura (a ML não oferece HMAC). O preço é
- * latência — cada seller espera `ceil(N / CRON_BATCH_SIZE)` horas. Ver
- * docs/architecture/saas-scale-triggers.md.
+ * Ligado, roda 1x/hora e processa um lote pequeno de sellers pagantes por
+ * execução (os mais atrasados primeiro). Esse desenho não escala e parou em
+ * produção (o cursor só é gravado no `finally`, que não roda em timeout).
+ * Antes de religar, siga docs/plans/catalog-report-religar.md.
  */
 const CRON_BATCH_SIZE = 10;
 
 export async function POST(request: NextRequest) {
   if (!authorizeBearerSecret(request, process.env.CRON_SECRET)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!catalogCompetitionConfig.reportEnabled) {
+    return NextResponse.json({ ok: true, disabled: true });
   }
 
   const sellers = await resolvePayingOrgSellersForCronBatch(CRON_BATCH_SIZE);

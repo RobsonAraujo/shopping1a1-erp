@@ -6,6 +6,7 @@ import {
 import { recordCatalogPollRun } from "@/lib/catalog-report/catalog-competition-poll-stats";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
 import { requireOrganization } from "@/lib/api/api-auth";
+import { catalogReportDisabledResponse } from "@/lib/catalog-report/catalog-report-disabled";
 
 const bodySchema = z.object({
   itemIds: z.array(z.string()).optional(),
@@ -16,6 +17,8 @@ export async function POST(request: NextRequest) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
+  const disabled = catalogReportDisabledResponse();
+  if (disabled) return disabled;
   const { token, userId, organizationId } = auth.ctx;
 
   let itemIds: string[] | undefined;

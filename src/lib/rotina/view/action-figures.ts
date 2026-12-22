@@ -7,7 +7,7 @@ import type { RotinaActionView } from "@/lib/rotina/view/view";
  *
  * - `actionKeyFigure`: o alvo, ao lado da frase da tarefa na linha fechada
  *   ("Suba para R$ 109,90"). Some quando a linha abre, porque o painel do piso
- *   (ou da subida) mostra o mesmo número em destaque.
+ *   mostra o mesmo número em destaque.
  * - `actionFigures`: a grade "Números do anúncio" da linha aberta. Pula o que a
  *   frase da tarefa já diz (ex.: o TACOS em "Revisar ADS"). No anúncio parado
  *   ("Sem venda recente") o ADS ganha célula própria: ligar ou reforçar o ADS é
@@ -43,10 +43,6 @@ export function actionKeyFigure(action: RotinaActionView): string | null {
     case "catalog_shared":
       return catalog?.priceToWin != null
         ? `Para ganhar sozinho: ${formatMoney(catalog.priceToWin)}`
-        : null;
-    case "catalog_raise_price":
-      return action.raisePanel
-        ? `Ganhar sozinho até ~${formatMoney(action.raisePanel.winCeiling)}`
         : null;
     case "promo_missing":
     case "promo_expiring":

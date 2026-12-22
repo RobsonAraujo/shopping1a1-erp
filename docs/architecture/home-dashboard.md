@@ -122,9 +122,11 @@ usuário clica. O estado expandido é efêmero de propósito — persistir trari
 lista grande de volta em todo acesso e desfaria a economia.
 
 **Ligados por padrão** (decisão de produto de 2026-12-15): as duas faixas,
-Pendências do sistema, Catálogo perdendo, Abaixo do PMA, Elegíveis para catálogo e
+Pendências do sistema, Abaixo do PMA, Elegíveis para catálogo e
 Promoções. Os outros nascem desligados e o seller liga em Personalizar. Vale para
 toda organização sem layout salvo; quem já salvou mantém o que tinha.
+
+O status de catálogo (ganhando / perdendo) saiu da Home em 2026-12: ele só vale nas Ações do dia, lido no "Atualizar". Preferência salva com o antigo widget `catalogo-perdendo` é descartada pelo filtro de `dashboard-preferences.ts`.
 
 | Widget | Fonte | Custo por carregamento | Quem produz o dado |
 |--------|-------|------------------------|--------------------|
@@ -135,9 +137,8 @@ toda organização sem layout salvo; quem já salvou mantém o que tinha.
 | **Full** | `core` | — (mesma query de Compras) | kanban de envios |
 | **Resultado do mês** | `batch` (`finance`) | 3 queries via `loadDreYearView(lean)` | sync do DRE (ver abaixo) |
 | **Saúde do catálogo** | `core` | 2 queries (`groupBy` de produtos + count de anúncios ativos) | cadastro + sync de anúncios |
-| **Pendências do sistema** | `core` | 5 queries (3 de pendências + 2 de poll do catálogo) | crons e importações |
+| **Pendências do sistema** | `core` | 3 queries de pendências | crons e importações |
 | ↳ dizem **quais meses** | — | zero: a leitura de conciliações devolve os meses em vez de um `count`, e os campos já estavam no índice | — |
-| **Catálogo perdendo** | `core` | 2 queries: as **5 piores** linhas (ordenadas pelo gap no banco) + um `count` | **cron de catálogo** — zero ML na Home |
 | **Abaixo do PMA** | `isolated` | 1 query + `⌈N/20⌉ + N` **chamadas ML** (N = produtos com PMA) | ML, ao vivo |
 | **Elegíveis para catálogo** | `isolated` | `⌈E/50⌉ + ⌈E/20⌉` **chamadas ML** (E = elegíveis) | ML, ao vivo, filtrado pela tag |
 | **Promoções** | `isolated` | `⌈A/50⌉ + ⌈A/20⌉ + M + P` **chamadas ML** (zero se nada estiver monitorado) | ML, ao vivo |
@@ -268,8 +269,8 @@ O caminho já mapeado, em ordem de custo/benefício:
    começar item novo depois de 60s e devolve parcial com aviso.
 2. **Feito: não repetir em 429** nesse caminho (`maxAttempts: 1`): o retry ajuda num
    sync pontual, não numa varredura de centenas de itens.
-3. **Cron 2×/dia gravando numa tabela** — o padrão que `catalogo-perdendo` já usa, e
-   que custa ~650 B e **zero** chamada ML por acesso. Corta ~80%.
+3. **Cron 2×/dia gravando numa tabela**, com a Home lendo só do banco: **zero**
+   chamada ML por acesso. Corta ~80%.
    Cron de hora em hora seria **pior** que ao vivo.
 4. `defaultVisible: false` em promoções, deixando o seller ligar se quiser.
 
@@ -283,5 +284,5 @@ snapshots de pendências (`payload` de mês inteiro fora do caminho).
 
 | Item | Impacto |
 |------|---------|
-| Índices compostos ausentes | `Listing(organizationId, mlStatus)`, `Listing(organizationId, catalogStatus)`, `Product(organizationId, needsCostReview)`, `CatalogCompetitionPollRun(organizationId, ranAt desc)` — hoje só existe `[organizationId]`, então o filtro cai no heap |
+| Índices compostos ausentes | `Listing(organizationId, mlStatus)`, `Listing(organizationId, catalogStatus)`, `Product(organizationId, needsCostReview)` — hoje só existe `[organizationId]`, então o filtro cai no heap |
 | Zero cache no caminho de dado | decisão consciente (dashboard quer dado fresco), mas um micro-cache de 30–60s por org seria o lever mais barato se o banco apertar |

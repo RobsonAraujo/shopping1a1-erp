@@ -28,6 +28,7 @@ type LatestCatalogSnapshotRow = {
  * table accumulates rows from the polling cron.
  */
 export async function loadLatestCatalogCompetitionSnapshots(
+  organizationId: string,
   itemIds: string[],
 ): Promise<Record<string, LatestCatalogSnapshot>> {
   if (itemIds.length === 0) return {};
@@ -36,7 +37,8 @@ export async function loadLatestCatalogCompetitionSnapshots(
     SELECT DISTINCT ON (ml_item_id)
       ml_item_id, status, seller_price, price_to_win, snapshot_at
     FROM catalog_competition_snapshots
-    WHERE ml_item_id IN (${Prisma.join(itemIds)})
+    WHERE organization_id = ${organizationId}
+      AND ml_item_id IN (${Prisma.join(itemIds)})
     ORDER BY ml_item_id, snapshot_at DESC
   `);
 

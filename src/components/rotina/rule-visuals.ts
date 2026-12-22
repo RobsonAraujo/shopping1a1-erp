@@ -11,7 +11,6 @@ import {
   Store,
   Tag,
   TrendingDown,
-  TrendingUp,
   Users,
 } from "lucide-react";
 import type { RotinaRuleKey, RotinaSegment } from "@/lib/rotina/rules/rule-registry";
@@ -19,8 +18,7 @@ import { CATEGORY_BADGE_CLASS, STATUS_PILL_CLASS, type StatusTone } from "@/lib/
 
 /**
  * Cor só para **estado** (`tone`): catálogo **perdendo** é vermelho, **dividindo**
- * o 1º lugar é âmbar, **ganhando com folga para subir** é verde (faixa lateral +
- * pílula). O tema (catálogo, preço, promoção, ADS, vendas) só agrupa a lista e
+ * o 1º lugar é âmbar (faixa lateral + pílula). O tema (catálogo, preço, promoção, ADS, vendas) só agrupa a lista e
  * não tem cor própria: com uma cor por tema, o âmbar da promoção e o verde do
  * ADS se confundiam com "atenção" e "ok" (decisão do usuário, 12/2026).
  */
@@ -29,7 +27,7 @@ export type RuleTheme = "catalog" | "price" | "promo" | "ads" | "sales";
 export type RuleVisual = {
   icon: LucideIcon;
   theme: RuleTheme;
-  tone: Extract<StatusTone, "danger" | "warning" | "ok" | "neutral">;
+  tone: Extract<StatusTone, "danger" | "warning" | "neutral">;
   /** Rótulo da pílula de estado no card (só regras com cor). */
   pill: string | null;
   /**
@@ -61,13 +59,6 @@ export const RULE_VISUALS: Record<RotinaRuleKey, RuleVisual> = {
     pill: "Dividindo o 1º lugar",
     taskHint: "anúncios dividindo o 1º lugar",
   },
-  catalog_raise_price: {
-    icon: TrendingUp,
-    theme: "catalog",
-    tone: "ok",
-    pill: "Ganhando com folga",
-    taskHint: "estimativa: concorrência acima do seu preço",
-  },
   catalog_takeover: { icon: Copy, theme: "catalog", tone: "neutral", pill: null, taskHint: null },
   promo_expiring: { icon: Hourglass, theme: "promo", tone: "neutral", pill: null, taskHint: null },
   promo_missing: { icon: Tag, theme: "promo", tone: "neutral", pill: null, taskHint: null },
@@ -92,7 +83,6 @@ export const RULE_ICON_CLASS = CATEGORY_BADGE_CLASS.primary;
 export const RULE_ACCENT_CLASS: Record<RuleVisual["tone"], string> = {
   danger: "border-l-4 border-l-rose-500",
   warning: "border-l-4 border-l-amber-400",
-  ok: "border-l-4 border-l-emerald-500",
   neutral: "",
 };
 

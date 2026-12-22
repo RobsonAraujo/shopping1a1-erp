@@ -248,33 +248,3 @@ export async function loadItemMargin(
     }),
   };
 }
-
-export type ItemCatalogData = {
-  status: string | null;
-  sellerPrice: number | null;
-  priceToWin: number | null;
-  polledAt: string | null;
-};
-
-/** Último retrato da disputa de catálogo, gravado pelo cron. */
-export async function loadItemCatalog(
-  organizationId: string,
-  itemId: string,
-): Promise<ItemCatalogData | null> {
-  const row = await prisma.listing.findFirst({
-    where: { mlItemId: itemId, organizationId },
-    select: {
-      catalogStatus: true,
-      catalogSellerPrice: true,
-      catalogPriceToWin: true,
-      catalogPolledAt: true,
-    },
-  });
-  if (!row) return null;
-  return {
-    status: row.catalogStatus,
-    sellerPrice: row.catalogSellerPrice === null ? null : Number(row.catalogSellerPrice),
-    priceToWin: row.catalogPriceToWin === null ? null : Number(row.catalogPriceToWin),
-    polledAt: row.catalogPolledAt?.toISOString() ?? null,
-  };
-}

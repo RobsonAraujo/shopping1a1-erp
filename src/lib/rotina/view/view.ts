@@ -5,10 +5,6 @@ import {
 } from "@/lib/lucratividade/margin-summary";
 import { buyerFacingItemPermalink } from "@/lib/mercadolibre/links/item-permalink";
 import { buildActionLinks, type ActionLinks } from "@/lib/rotina/view/action-links";
-import {
-  catalogRaiseQualifies,
-  type CatalogRaiseEstimate,
-} from "@/lib/rotina/rules/catalog-raise";
 import { roundMoney } from "@/lib/pricing/financial-margin";
 import { belowPmaBy } from "@/lib/pricing/pma";
 import {
@@ -36,7 +32,6 @@ import {
   type RotinaSegment,
 } from "@/lib/rotina/rules/rule-registry";
 import {
-  catalogRaiseFor,
   effectiveMinMarginPercent,
   effectiveTacosTargetPercent,
   evaluateCatalogRules,
@@ -54,7 +49,6 @@ import type {
   ActionStateSnapshot,
   ListingTargetValues,
   RotinaCatalogLive,
-  RotinaFloorBand,
   RotinaListingSnapshot,
   RotinaRunSummary,
   CatalogLiveStatus,
@@ -188,11 +182,7 @@ export type RotinaActionView = {
     sellerPrice: number | null;
     /** Preço sugerido para ganhar sem furar o mínimo (abaixo de uma faixa proibida). */
     suggestedPrice: number | null;
-    /** "Subir preço no catálogo": estimativa de até onde dá para subir. */
-    raise: CatalogRaiseEstimate | null;
   } | null;
-  /** Painel "Até onde dá para subir" do card de subida (só quando há teto). */
-  raisePanel: RotinaRaisePanel | null;
   impact: number;
   snoozedUntil: string | null;
   /** Quando o usuário decidiu (feito/ciente/adiado/ignorado); null se a ação está aberta. */
@@ -214,19 +204,6 @@ export type RotinaStaleSalesFacts = {
   diagnosis: string[];
 };
 
-/** Os números da subida, para o painel ao lado do card (como o do piso). */
-export type RotinaRaisePanel = {
-  currentPrice: number;
-  winCeiling: number;
-  shareCeiling: number;
-  gainPerUnit: number;
-  gainPercent: number;
-  /** ≈ ganho por mês em reais inteiros (alta × vendas/dia × 30); `null` sem vendas. */
-  monthlyGain: number | null;
-  /** Avisos que mudam a leitura do teto (faixa do frete, entrega melhor, anúncio irmão). */
-  warnings: string[];
-};
-
 export type RotinaInfoItem = {
   mlItemId: string;
   title: string;
@@ -236,11 +213,6 @@ export type RotinaInfoItem = {
   note: string;
   /** Resolvidos: o que o dado de agora mostra ("Agora em promoção a R$ 89,90"). */
   outcome?: string;
-  /**
-   * Tom do resultado. Sem tom = deu certo (o padrão dos resolvidos). Só a
-   * subida de preço no catálogo pode dar errado depois do "feito".
-   */
-  outcomeTone?: "ok" | "warn" | "bad";
 };
 
 export type RotinaLinkedPair = {
@@ -269,8 +241,6 @@ export type RotinaListingRow = {
   tacosPercent: number | null;
   catalogStatus: CatalogLiveStatus | null;
   priceToWin: number | null;
-  /** Estimativa do teto para seguir ganhando sozinho (catálogo ganhando com concorrência). */
-  raiseCeiling: number | null;
   unitsPerDay: number | null;
   openActions: number;
   target: RotinaListingTargetView;
@@ -303,8 +273,6 @@ export type RotinaView = {
   /** Anúncios com meta própria (exceção ao padrão) — lista da sheet de Metas. */
   targetOverrides: RotinaTargetOverride[];
   warnings: string[];
-  /** Status de catálogo pausado (`catalogCompetitionConfig.paused`): a tela avisa. */
-  catalogPaused: boolean;
 };
 
 export type RotinaTargetOverride = {
@@ -321,8 +289,6 @@ export type RotinaViewInput = {
   settings: RotinaSettings;
   health: readonly RotinaListingSnapshot[];
   catalogLive: readonly RotinaCatalogLive[];
-  /** Ignora `catalogLive`: o status está velho e nenhuma tarefa sai dele. */
-  catalogPaused?: boolean;
   targets: ReadonlyMap<string, ListingTargetValues>;
   states: readonly ActionStateSnapshot[];
   lastRun: RotinaRunSummary | null;
@@ -331,10 +297,7 @@ export type RotinaViewInput = {
    * Opções de venda: anúncio → principal do produto e rótulo das opções
    * (`listing-groups.ts`). Ausente = cada anúncio é um produto (como antes).
    */
-  saleOptions?: ReadonlyMap<
-    string,
-    { principalMlItemId: string; optionsLabel: string; listingTypeLabel?: string | null }
-  >;
+  saleOptions?: ReadonlyMap<string, { principalMlItemId: string; optionsLabel: string }>;
 };
 
 const ELIGIBLE_TAG = "catalog_listing_eligible";
@@ -346,7 +309,6 @@ const FLOOR_RULES = new Set<RotinaRuleKey>([
   "margin_below_min",
   "no_recent_sales",
 ]);
-const CATALOG_POLL_STALE_MS = 6 * 60 * 60 * 1000;
 
 function adsLabel(status: string | null): string | null {
   if (status === "active") return "ADS ativo";
@@ -543,13 +505,6 @@ function resolvedOutcome(
   }
 }
 
-/**
- * Toda subida lembra que é estimativa e que precisa conferir depois — vai na
- * caixa de veredito do card (neutra), para não sumir entre as linhas cinza.
- */
-export const CATALOG_RAISE_CHECK_LINE =
-  "É uma estimativa: simule antes e, depois de subir, confira se continua ganhando. A Central confere na próxima leitura do catálogo (~1h).";
-
 /** Uma subida "explica" o status de agora se o episódio começou até 1 dia depois dela. */
 const RAISE_EXPLAINS_WITHIN_MS = 24 * 60 * 60 * 1000;
 
@@ -563,158 +518,17 @@ function raiseBeforeEpisode(
   return gap >= 0 && gap <= RAISE_EXPLAINS_WITHIN_MS ? raise : null;
 }
 
-/**
- * Rótulo do outro anúncio do vendedor no mesmo produto de catálogo: quando é
- * uma opção de venda do mesmo produto físico, nomeia a opção ("sua opção
- * Premium"); senão, "seu outro anúncio".
- */
-type OwnOtherLabelOf = (itemId: string) => string | null;
-
-function ownOtherWarning(raise: CatalogRaiseEstimate, labelOf?: OwnOtherLabelOf): string | null {
-  if (!raise.ownOther) return null;
-  const option = labelOf?.(raise.ownOther.itemId) ?? null;
-  const price = formatMoney(raise.ownOther.price);
-  if (option) {
-    return `Sua opção de venda ${option} (${raise.ownOther.itemId}) está a ${price}: acima disso, a vitrine tende a passar para ela. Para a alta valer, suba as duas.`;
-  }
-  return `Seu outro anúncio neste produto (${raise.ownOther.itemId}) está a ${price}: acima disso, a vitrine tende a passar para ele. Para a alta valer, suba os dois.`;
-}
-
-function describeRaise(
-  raise: CatalogRaiseEstimate | null,
-  labelOf?: OwnOtherLabelOf,
-): { headline: string; details: string[] } {
-  if (!raise) return { headline: "Ganhando no catálogo", details: [] };
-  if (raise.alone || raise.cheapest === null || raise.winCeiling === null) {
-    const details = [
-      `Hoje: ${formatMoney(raise.currentPrice)} · nenhum outro vendedor neste produto`,
-      "Sem concorrente, não há teto pela disputa do catálogo. O ML ainda pode rebaixar um preço muito acima do mercado.",
-    ];
-    const own = ownOtherWarning(raise, labelOf);
-    if (own) details.push(own);
-    return { headline: "Ganhando sem concorrente no catálogo", details };
-  }
-  // Os números (teto, dividir, ganho) vão no painel ao lado; aqui, só o porquê.
-  const logistic = raise.cheapestLogisticLabel ? ` (${raise.cheapestLogisticLabel})` : "";
-  const price = `${formatMoney(raise.cheapest.price)}${logistic}`;
-  return {
-    headline: "Ganhando com folga no catálogo",
-    details: [
-      raise.competitorCount === 1
-        ? `Único concorrente: ${price}`
-        : `Concorrente mais barato: ${price} · ${raise.competitorCount} outros vendedores no produto`,
-    ],
-  };
-}
-
-/** Painel da subida: `null` sem teto (sozinho no produto) ou sem estimativa. */
-export function buildRaisePanel(
-  raise: CatalogRaiseEstimate | null,
-  unitsPerDay: number | null,
-  labelOf?: OwnOtherLabelOf,
-): RotinaRaisePanel | null {
-  if (
-    !raise ||
-    raise.alone ||
-    raise.winCeiling === null ||
-    raise.shareCeiling === null ||
-    raise.gainPerUnit === null ||
-    raise.gainPercent === null
-  ) {
-    return null;
-  }
-  const warnings: string[] = [];
-  if (raise.belowBand) {
-    warnings.push("O teto ficou logo abaixo da faixa em que o frete passa a ser seu.");
-  }
-  if (raise.betterLogistics) {
-    warnings.push(
-      `Há concorrente com entrega melhor que a sua${
-        raise.betterLogistics.label ? ` (${raise.betterLogistics.label})` : ""
-      } a ${formatMoney(raise.betterLogistics.price)}: a folga real pode ser menor.`,
-    );
-  }
-  const own = ownOtherWarning(raise, labelOf);
-  if (own) warnings.push(own);
-  return {
-    currentPrice: raise.currentPrice,
-    winCeiling: raise.winCeiling,
-    shareCeiling: raise.shareCeiling,
-    gainPerUnit: raise.gainPerUnit,
-    gainPercent: raise.gainPercent,
-    monthlyGain:
-      unitsPerDay !== null && unitsPerDay > 0
-        ? Math.round(raise.gainPerUnit * unitsPerDay * 30)
-        : null,
-    warnings,
-  };
-}
-
-/**
- * Depois do "feito" numa subida, o que a leitura de catálogo mais nova mostra.
- * Diferente das outras regras, aqui o resultado pode ser ruim (passou a
- * dividir ou a perder), e a frase diz o preço para voltar.
- */
-function raiseOutcome(
-  catalog: RotinaCatalogLive | null,
-  settings: RotinaSettings,
-): { outcome: string; tone: NonNullable<RotinaInfoItem["outcomeTone"]> } {
-  if (!isRuleEnabled(settings, "catalog_raise_price")) {
-    return { outcome: "Regra desligada em Metas", tone: "ok" };
-  }
-  if (!catalog || catalog.mlStatus !== "active") {
-    return { outcome: "Anúncio não está mais ativo no ML", tone: "ok" };
-  }
-  const price = catalog.sellerPrice !== null ? ` a ${formatMoney(catalog.sellerPrice)}` : "";
-  if (catalog.status === "winning") {
-    return { outcome: `Continua ganhando${price}`, tone: "ok" };
-  }
-  const toWin =
-    catalog.priceToWin !== null ? formatMoney(catalog.priceToWin) : "o preço que o ML indicar";
-  if (catalog.status === "shared") {
-    return {
-      outcome: `Passou a dividir o 1º lugar${price}: para ganhar sozinho, ${toWin}`,
-      tone: "warn",
-    };
-  }
-  if (catalog.status === "losing") {
-    return { outcome: `Passou a perder${price}: preço p/ ganhar ${toWin}`, tone: "bad" };
-  }
-  return { outcome: "Sem leitura do catálogo agora", tone: "ok" };
-}
-
-/** O teto da tabela, só quando a subida vira tarefa (folga acima do mínimo). */
-function raiseCeilingFor(
-  catalog: RotinaCatalogLive | null,
-  settings: RotinaSettings,
-  now: Date,
-  bands: readonly RotinaFloorBand[],
-): number | null {
-  const estimate = catalogRaiseFor(catalog, settings, { now, bands });
-  return catalogRaiseQualifies(estimate, settings.catalogRaiseMinPercent)
-    ? (estimate?.winCeiling ?? null)
-    : null;
-}
-
 /** Frase principal + linhas de apoio de cada regra. */
 function describe(
   rule: RotinaRuleKey,
   entity: Entity,
   listing: RotinaActionListing,
-  ctx: {
-    now: Date;
-    timeZone: string;
-    raise: CatalogRaiseEstimate | null;
-    ownOtherLabelOf?: OwnOtherLabelOf;
-  },
+  ctx: { now: Date; timeZone: string },
 ): { headline: string; details: string[] } {
   const { health, catalog } = entity;
   const details: string[] = [];
 
   switch (rule) {
-    case "catalog_raise_price":
-      return describeRaise(ctx.raise, ctx.ownOtherLabelOf);
-
     case "catalog_losing":
     case "catalog_shared": {
       const since = formatSince(
@@ -891,10 +705,7 @@ function staleSalesDiagnosis(
 export function buildRotinaView(input: RotinaViewInput): RotinaView {
   const { now, timeZone, settings } = input;
   const nowIso = now.toISOString();
-  const catalogPaused = input.catalogPaused === true;
-  const catalogLive = catalogPaused ? [] : input.catalogLive;
-  const ownOtherLabelOf: OwnOtherLabelOf = (itemId) =>
-    input.saleOptions?.get(itemId)?.listingTypeLabel ?? null;
+  const catalogLive = input.catalogLive;
 
   // Opções de venda: venda do produto (soma das opções) e a venda mais
   // recente entre elas.
@@ -973,17 +784,10 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
     const verdict: CatalogVerdictView | null =
       args.rule === "catalog_losing" || args.rule === "catalog_shared"
         ? verdictView(floor, args.entity.catalog?.priceToWin ?? null, args.entity.health !== null)
-        : args.rule === "catalog_raise_price"
-          ? { tone: "neutral", text: CATALOG_RAISE_CHECK_LINE }
-          : null;
-    const live = args.entity.catalog;
-    const raise =
-      args.rule === "catalog_raise_price"
-        ? catalogRaiseFor(live, settings, { now, bands: args.entity.health?.floorBands })
         : null;
+    const live = args.entity.catalog;
     const text =
-      args.headlineOverride ??
-      describe(args.rule, args.entity, listing, { now, timeZone, raise, ownOtherLabelOf });
+      args.headlineOverride ?? describe(args.rule, args.entity, listing, { now, timeZone });
     const verdictData =
       live && floor && live.priceToWin !== null ? catalogVerdict(floor, live.priceToWin) : null;
 
@@ -1010,7 +814,6 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
       details: text.details,
       floor,
       verdict,
-      raisePanel: buildRaisePanel(raise, listing.unitsPerDay, ownOtherLabelOf),
       related: args.relatedListing ?? null,
       catalog: live
         ? {
@@ -1021,17 +824,13 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
               verdictData?.kind === "can_win" && verdictData.belowBand
                 ? verdictData.suggestedPrice
                 : null,
-            raise,
           }
         : null,
-      // Na subida, o que importa é quanto entra a mais por dia. Opção de
-      // venda pesa pela venda do produto (a opção que vende menos não some
-      // do topo só porque a venda se divide entre as opções).
+      // Opção de venda pesa pela venda do produto (a opção que vende menos
+      // não some do topo só porque a venda se divide entre as opções).
       impact:
-        raise !== null
-          ? (listing.unitsPerDay ?? 0) * (raise.gainPerUnit ?? 0)
-          : (listing.saleOption?.productUnitsPerDay ?? listing.unitsPerDay ?? 0) *
-            (listing.salePrice ?? 0),
+        (listing.saleOption?.productUnitsPerDay ?? listing.unitsPerDay ?? 0) *
+        (listing.salePrice ?? 0),
       snoozedUntil: state?.status === "snoozed" ? state.snoozedUntil : null,
       decidedAt: visibility.bucket !== "active" && state ? state.statusChangedAt : null,
       links: buildActionLinks({
@@ -1077,25 +876,8 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
       }
     }
 
-    const catalogHits = evaluateCatalogRules(entity.catalog, settings, {
-      now,
-      bands: entity.health?.floorBands,
-    });
+    const catalogHits = evaluateCatalogRules(entity.catalog, settings);
     for (const rule of catalogHits) {
-      if (rule === "catalog_raise_price") {
-        // Sem "desde quando": o histórico de quem ganha cobre só 3 dias, e a
-        // folga muda a cada leitura dos concorrentes.
-        pushAction({
-          rule,
-          entity,
-          stateItemId: entity.mlItemId,
-          dataAt: entity.catalog?.polledAt ?? null,
-          episodeStart: null,
-          isNew: false,
-          ageLabel: null,
-        });
-        continue;
-      }
       const since = entity.catalog?.statusSince ?? null;
       const truncated = entity.catalog?.statusSinceTruncated ?? false;
       pushAction({
@@ -1215,34 +997,6 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
       ),
     });
   }
-  // Subidas feitas hoje que a leitura de catálogo já conferiu (a regra não
-  // dispara mais): o resultado, bom ou ruim.
-  const activeRaiseIds = new Set(
-    actions
-      .filter((action) => action.rule === "catalog_raise_price")
-      .map((action) => action.stateItemId),
-  );
-  for (const state of input.states) {
-    if (state.rule !== "catalog_raise_price" || state.status !== "done") continue;
-    if (!isoIsToday(state.statusChangedAt, now, timeZone)) continue;
-    if (activeRaiseIds.has(state.mlItemId)) continue;
-    const entity = entities.get(state.mlItemId);
-    if (!entity) continue;
-    const polledAt = entity.catalog?.polledAt ?? null;
-    if (polledAt === null || polledAt <= state.statusChangedAt) continue;
-    const listing = identity(entity, settings, null);
-    const result = raiseOutcome(entity.catalog, settings);
-    resolvedToday.push({
-      mlItemId: entity.mlItemId,
-      title: listing.title,
-      sku: listing.sku,
-      imageUrl: listing.imageUrl,
-      permalink: listing.permalink,
-      note: ROTINA_RULES.catalog_raise_price.taskLabel,
-      outcome: result.outcome,
-      outcomeTone: result.tone,
-    });
-  }
   for (const entity of entities.values()) {
     if (!entity.catalog?.wonBackToday) continue;
     const listing = identity(entity, settings, null);
@@ -1291,7 +1045,6 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
       tacosPercent: health.tacosPercent,
       catalogStatus: entity.catalog?.status ?? null,
       priceToWin: entity.catalog?.priceToWin ?? null,
-      raiseCeiling: raiseCeilingFor(entity.catalog, settings, now, health.floorBands),
       unitsPerDay: health.unitsPerDay,
       openActions: openByItem.get(health.mlItemId) ?? 0,
       target: listingTargetView(health.catalogListing, settings, target),
@@ -1341,17 +1094,6 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
       `${staleFloors} preço(s) mínimo(s) foram calculados com outra meta: use "recalcular" no anúncio ou atualize tudo.`,
     );
   }
-  const polled = catalogLive
-    .map((catalog) => catalog.polledAt)
-    .filter((value): value is string => value !== null)
-    .sort();
-  const lastPoll = polled[polled.length - 1];
-  if (lastPoll && now.getTime() - new Date(lastPoll).getTime() > CATALOG_POLL_STALE_MS) {
-    warnings.push(
-      `O status do catálogo não é lido desde ${formatWhen(lastPoll, now, timeZone)}: confira o cron de catálogo.`,
-    );
-  }
-
   const targetOverrides: RotinaTargetOverride[] = [];
   for (const [mlItemId, target] of input.targets) {
     if (target.minMarginPercent === null && target.tacosTargetPercent === null) continue;
@@ -1433,6 +1175,5 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
     listings,
     targetOverrides,
     warnings,
-    catalogPaused,
   };
 }

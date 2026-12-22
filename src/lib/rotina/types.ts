@@ -3,7 +3,6 @@
  * string: tudo aqui atravessa a fronteira RSC → client sem conversão.
  */
 
-import type { CatalogCompetitionSummary } from "@/lib/catalog-report/catalog-competitors";
 import type { PromotionWindow } from "@/lib/mercadolibre/prices/promotion-coverage";
 
 export type RotinaFloorBand = { from: number; to: number };
@@ -86,7 +85,7 @@ export type RotinaListingSnapshot = {
 
 export type CatalogLiveStatus = "winning" | "losing" | "shared" | "unknown";
 
-/** Estado de catálogo ao vivo (`Listing`, mantido pelo cron de catálogo). */
+/** Estado de catálogo (`Listing`, gravado no "Atualizar" das Ações do dia). */
 export type RotinaCatalogLive = {
   mlItemId: string;
   title: string | null;
@@ -103,10 +102,8 @@ export type RotinaCatalogLive = {
   statusSinceTruncated: boolean;
   /** Estava perdendo/dividindo e voltou a ganhar hoje. */
   wonBackToday: boolean;
-  /** Produto de catálogo, gravado pelo poll (a rodada também tem, em `ListingHealth`). */
+  /** Produto de catálogo, gravado na leitura do catálogo (a rodada também tem, em `ListingHealth`). */
   catalogProductId: string | null;
-  /** Ofertas dos concorrentes, lidas pelo poll só enquanto ganha. */
-  competition: CatalogCompetitionSummary | null;
   /**
    * Última subida de preço vinda de "ganhando" (histórico de snapshots, até
    * `catalogHistoryDays`): explica um "perdendo" que veio logo depois dela.

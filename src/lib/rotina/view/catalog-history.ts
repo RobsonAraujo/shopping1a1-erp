@@ -8,7 +8,7 @@ export type CatalogStatusPoint = {
 /**
  * Desde quando o anúncio está no status atual, pelo histórico de snapshots.
  *
- * O cron grava snapshot na mudança de status, mas também no primeiro poll do
+ * O snapshot é gravado na mudança de status, mas também na primeira leitura do
  * dia e em qualquer mudança de preço — então "existe snapshot `losing` hoje" NÃO
  * quer dizer "passou a perder hoje". O que vale é o começo da sequência mais
  * recente com o status atual. `unknown` no meio (falha de leitura do ML) não

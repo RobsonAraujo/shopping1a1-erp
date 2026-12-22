@@ -45,7 +45,6 @@ function row(overrides: Partial<PurchaseAnalysisItemRow> = {}): PurchaseAnalysis
       targetDays: 0,
       recommendationTooltip: "",
     } as PurchaseAnalysisResult,
-    catalogStatus: null,
     categoryName: null,
     categoryPath: null,
     revenueLastMonth: 0,

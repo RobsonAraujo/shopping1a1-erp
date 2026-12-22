@@ -94,17 +94,9 @@ Login sends **no** `scope` parameter. ML then grants the functional permissions 
 
 Do not add `scope=offline_access read write` back. With it, ML creates the authorization without any functional permission, and every new login gets `403 PolicyAgent` (Dec 2026).
 
-### Cron in dev (optional)
+### Catalog cron (off)
 
-In production, the catalog cron runs via [cron-job.org](https://cron-job.org). Locally you can:
-
-- use the **Coletar snapshot agora** button on `/dashboard/catalog-report`, or
-- call the endpoint manually (if `CRON_SECRET` is in `.env`):
-
-```bash
-curl -X POST "http://localhost:3000/api/cron/catalog-competition" \
-  -H "Authorization: Bearer YOUR_CRON_SECRET"
-```
+The catalog report is turned off (`reportEnabled: false` in `src/config/catalog-competition.ts`), so `POST /api/cron/catalog-competition` answers `{"ok":true,"disabled":true}` without calling ML. Catalog status for Ações do dia is read on its own "Atualizar". How to turn the report back on: [docs/plans/catalog-report-religar.md](docs/plans/catalog-report-religar.md).
 
 ---
 
@@ -161,35 +153,21 @@ In the DevCenter, add the production Redirect URI (same as `MERCADOLIBRE_REDIREC
 
 Open the deployed app and log in with Mercado Livre. This writes tokens to `ml_seller_credentials`. Without it, the cron returns a token error.
 
-### 5. cron-job.org (catalog poll ~every 10 min)
+### 5. cron-job.org (catalog report, off)
 
-Create a job at [cron-job.org](https://console.cron-job.org) that calls your deployed app:
-
-| Field | Value |
-|-------|--------|
-| URL | `https://YOUR-DOMAIN.vercel.app/api/cron/catalog-competition` |
-| Method | `POST` |
-| Schedule | Every 10 minutes |
-| Header | `Authorization: Bearer YOUR_CRON_SECRET` (same value as on Vercel) |
-| Header | `Content-Type: application/json` |
-| Body | `{}` or empty |
-| Timeout | 60s or higher (poll may take a while with many listings) |
-
-Use **Execute now** once and confirm a JSON response like `{"ok":true,"checked":N,"changed":M}`.
-
-Enable failure notifications in cron-job.org (email) so you know if a run fails.
-
-Confirm on `/dashboard/catalog-report` that **Coletas hoje** increments after a successful run.
+No catalog job is needed while the catalog report is off: the endpoint answers `{"ok":true,"disabled":true}` and calls nothing. Before turning it back on, follow [docs/plans/catalog-report-religar.md](docs/plans/catalog-report-religar.md): the old hourly batch did not scale and stopped in production.
 
 ---
 
-## Catalog competition report
+## Catalog competition status
 
-Primary data source: **cron** (cron-job.org) or the manual button on the dashboard.
+The catalog report (`/dashboard/catalog-report`) is **off**: the pages show a notice, the nav hides it and its APIs answer 404. The code stays for when a customer asks for it ([docs/plans/catalog-report-religar.md](docs/plans/catalog-report-religar.md)).
 
-Each poll:
+The status is read by **Ações do dia**, on each "Atualizar", for the active catalog listings (`src/lib/catalog-report/status/catalog-status-refresh.ts`). Catalog tasks only use a status read in the last 24 h.
 
-1. Calls `GET /items/{id}/price_to_win` for every catalog listing.
+Each read:
+
+1. Calls `GET /items/{id}/price_to_win` for every catalog listing in the round.
 2. **Always** updates `listings` (`catalogStatus`, prices, `catalogPolledAt`).
 3. Inserts into `catalog_competition_snapshots` when **any** of:
    - first observation for the item

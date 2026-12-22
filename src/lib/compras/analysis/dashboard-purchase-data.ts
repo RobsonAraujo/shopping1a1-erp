@@ -1,4 +1,3 @@
-import { loadLatestCatalogCompetitionSnapshots } from "@/lib/catalog-report/catalog-competition";
 import {
   fetchCategoriesByIds,
   fetchOperationalListingIds,
@@ -223,7 +222,7 @@ export async function loadDashboardPurchaseData(
   const allIds =
     restrictToIds ??
     (await fetchOperationalListingIds(token, userId, organizationId));
-  const [rawItems, salesByItem, warehouseStocks, replenishmentCycles, latestSnapshotById] =
+  const [rawItems, salesByItem, warehouseStocks, replenishmentCycles] =
     await Promise.all([
       fetchItemsByIdsBatched(token, allIds),
       fetchUnitsSoldForItemsInWindowCached(
@@ -244,7 +243,6 @@ export async function loadDashboardPurchaseData(
         },
       }),
       loadLatestPurchaseCyclesByItem(organizationId, allIds),
-      loadLatestCatalogCompetitionSnapshots(allIds),
     ]);
   // Opções de venda: uma linha por produto físico — venda somada, estoque do
   // ML uma vez, galpão do produto (`sale-options-fold.ts`).
@@ -278,9 +276,6 @@ export async function loadDashboardPurchaseData(
       items.map((item) => ({ mlItemId: item.id, isFulfillment: fold.allFulfillment(item.id) })),
     ),
     () => ({ quantity: 0, purchaseLeadTimeDays: null, targetCoverageDays: null }),
-  );
-  const catalogStatusById = Object.fromEntries(
-    Object.entries(latestSnapshotById).map(([mlItemId, s]) => [mlItemId, s.status]),
   );
 
   const categoryIds = [
@@ -335,7 +330,6 @@ export async function loadDashboardPurchaseData(
       purchaseLeadTimeDays: purchaseLead,
       plan,
       analysis,
-      catalogStatus: catalogStatusById[item.id] ?? null,
       categoryName: category?.name ?? item.category_id ?? null,
       categoryPath: category
         ? formatCategoryPath(category)

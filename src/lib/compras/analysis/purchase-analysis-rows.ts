@@ -18,7 +18,6 @@ export type PurchaseAnalysisItemRow = {
   purchaseLeadTimeDays: number;
   plan: ReturnType<typeof buildPurchasePlan>;
   analysis: PurchaseAnalysisResult;
-  catalogStatus: string | null;
   categoryName: string | null;
   categoryPath: string | null;
   revenueLastMonth: number;

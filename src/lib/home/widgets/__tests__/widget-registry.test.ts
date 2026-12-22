@@ -143,7 +143,6 @@ describe("registry de widgets da Home", () => {
     assert.deepEqual(visible, [
       "atencao",
       "catalogo-elegivel",
-      "catalogo-perdendo",
       "onboarding",
       "pendencias",
       "pma",

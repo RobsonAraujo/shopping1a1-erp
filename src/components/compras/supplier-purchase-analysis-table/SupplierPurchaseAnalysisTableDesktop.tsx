@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, ImageOff, LineChart } from "lucide-react";
+import { ExternalLink, ImageOff } from "lucide-react";
 import { bestItemImageUrl } from "@/lib/mercadolibre/listings/item-image";
 import { formatSellerListingStartedLabel } from "@/lib/mercadolibre/listings/listing-dates";
 import {
@@ -27,13 +27,11 @@ import {
   ItemRevenueBadge,
 } from "@/components/compras/supplier-purchase-analysis-table/shared";
 import {
-  catalogReportHref,
-  catalogStatusLabel,
   formatCoverage,
   performanceLabels,
   performanceVariants,
   recommendationLabels,
-  showCatalogReportLink,
+  isCatalogListingRow,
   statusLabels,
   statusVariants,
   type SupplierPurchaseAnalysisTableDesktopProps,
@@ -116,8 +114,6 @@ export function SupplierPurchaseAnalysisTableDesktop({
               ) : (
                 rows.map((row) => {
                   const { analysis } = row;
-                  const catalogLabel = catalogStatusLabel(row.catalogStatus);
-                  const showCatalogLink = showCatalogReportLink(row);
                   const imageUrl = bestItemImageUrl(row.item);
                   const listingStarted = formatSellerListingStartedLabel(
                     row.item,
@@ -234,19 +230,13 @@ export function SupplierPurchaseAnalysisTableDesktop({
                               unitsLastMonth={row.unitsSoldLastMonth}
                               unitsCurrentMonth={row.unitsSoldCurrentMonth}
                             />
-                            {showCatalogLink ? (
-                              <Link
-                                href={catalogReportHref(row.item.id)}
-                                className="mt-1 inline-flex max-w-full hover:underline"
-                                title="Ver timeline de catálogo"
+                            {isCatalogListingRow(row) ? (
+                              <Badge
+                                variant="outline"
+                                className="mt-1 h-4 max-w-full truncate px-1 text-[9px]"
                               >
-                                <Badge
-                                  variant="outline"
-                                  className="h-4 max-w-full truncate px-1 text-[9px]"
-                                >
-                                  {catalogLabel ?? "Catálogo"}
-                                </Badge>
-                              </Link>
+                                Catálogo
+                              </Badge>
                             ) : null}
                           </span>
                         </div>
@@ -328,26 +318,6 @@ export function SupplierPurchaseAnalysisTableDesktop({
                       </td>
                       <td className="align-middle px-2 py-3">
                         <div className="flex flex-wrap gap-1.5">
-                          {showCatalogLink ? (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-auto min-h-8 max-w-[5.5rem] shrink gap-1 whitespace-normal px-1.5 py-1.5 text-center leading-tight"
-                              asChild
-                            >
-                              <Link
-                                href={catalogReportHref(row.item.id)}
-                                target="blank"
-                              >
-                                <LineChart
-                                  className="size-3.5 shrink-0"
-                                  aria-hidden
-                                />
-                                <span>Relatório catálogo</span>
-                              </Link>
-                            </Button>
-                          ) : null}
                           <Button
                             type="button"
                             variant="outline"

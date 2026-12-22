@@ -18,7 +18,6 @@ import {
 } from "@/components/home/widgets/HomeWidgetOperations";
 import { HomeWidgetPendings } from "@/components/home/widgets/HomeWidgetPendings";
 import {
-  HomeWidgetCatalogoPerdendo,
   HomeWidgetOnboarding,
   HomeWidgetVendasKpi,
 } from "@/components/home/widgets/HomeWidgetSimple";
@@ -111,7 +110,6 @@ const RENDERERS: Record<string, ComponentType> = {
   foco: DashboardFocusTimer,
   "dre-resultado": HomeWidgetDreResult,
   pendencias: HomeWidgetPendings,
-  "catalogo-perdendo": HomeWidgetCatalogoPerdendo,
   pma: HomeWidgetPma,
   "catalogo-elegivel": HomeWidgetCatalogoElegivel,
   promocoes: HomeWidgetPromocoes,

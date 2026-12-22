@@ -10,7 +10,6 @@ import {
   NotebookPen,
   Percent,
   ShoppingCart,
-  Tags,
   Timer,
   TrendingUp,
   Wrench,
@@ -271,7 +270,7 @@ export const HOME_WIDGET_DEFINITIONS: readonly HomeWidgetDefinition[] = [
     id: "pendencias",
     title: "Pendências do sistema",
     description:
-      "Fechamentos de estoque que falharam, conciliações de DRE pendentes, meses sem sincronizar e saúde do monitoramento de catálogo.",
+      "Fechamentos de estoque que falharam, conciliações de DRE pendentes e meses sem sincronizar.",
     category: "atencao",
     icon: Wrench,
     tone: "amber",
@@ -282,22 +281,6 @@ export const HOME_WIDGET_DEFINITIONS: readonly HomeWidgetDefinition[] = [
     source: { kind: "core" },
     priority: "p1",
     href: "/dashboard/dre",
-  },
-  {
-    id: "catalogo-perdendo",
-    title: "Catálogo perdendo",
-    description:
-      "Anúncios de catálogo em que você está perdendo a competição, com a diferença até o preço para ganhar.",
-    category: "atencao",
-    icon: Tags,
-    tone: "rose",
-    defaultVisible: true,
-    defaultOrder: 90,
-    layout: "card",
-    defaultColumn: 0,
-    source: { kind: "core" },
-    priority: "p0",
-    href: "/dashboard/catalog-report",
   },
   // ── Os únicos widgets que batem no Mercado Livre a cada carregamento ──
   //
@@ -318,8 +301,8 @@ export const HOME_WIDGET_DEFINITIONS: readonly HomeWidgetDefinition[] = [
   // Isso foi medido e aceito de propósito — é o mesmo custo que a Home já tinha
   // antes da plataforma de widgets, e a feature é considerada importante. A
   // diferença é que agora dá pra desligar. Se apertar, o caminho já está
-  // mapeado: cron 2x/dia gravando numa tabela (o padrão que `catalogo-perdendo`
-  // já usa, e que custa 650 B e zero chamada ao ML), o que corta ~80%.
+  // mapeado: cron 2x/dia gravando numa tabela (custa poucos bytes e zero
+  // chamada ao ML na abertura), o que corta ~80%.
   // Cron de hora em hora seria PIOR que ao vivo — a conta está no histórico
   // desta decisão.
   {

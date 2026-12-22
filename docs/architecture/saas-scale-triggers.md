@@ -8,49 +8,32 @@ Isolamento por `organizationId`, auth e modelo de tenant atuais: [tenant-data-mo
 
 ---
 
-## Como o cron de catálogo funciona hoje
+## Status de catálogo: sem cron (2026-12)
 
-Um único job externo (cron-job.org) chama `POST /api/cron/catalog-competition`
-cerca de **1× por hora**, com `CRON_SECRET`. A rota pega até **10** sellers
-(`CRON_BATCH_SIZE` em `src/app/api/cron/catalog-competition/route.ts`) de
-organizações `trialing` ou `active`, os mais atrasados primeiro
-(`organization_ml_sellers.last_catalog_cron_polled_at`).
+O cron de catálogo (`POST /api/cron/catalog-competition`, 1×/hora, lote de
+10 sellers) parou em produção em 15/12/2026 e não escalava: com mais de 10
+sellers pagantes, ninguém era coberto de hora em hora. Ele foi **desligado**
+junto com o Relatório de catálogo (`reportEnabled: false` em
+`src/config/catalog-competition.ts`). A rota responde
+`{ ok: true, disabled: true }` sem chamar o ML.
 
-Esse cron é a **única** fonte de atualização de competição de catálogo.
-Existiu um webhook (`POST /api/ml/notifications/catalog-competition`) que
-atualizava item a item quando a Mercado Livre notificava; foi removido de
-propósito, por dois motivos: um caminho só é mais fácil de raciocinar, e o
-endpoint era público sem assinatura (a ML não oferece HMAC, só a mitigação de
-"re-busque o recurso com seu próprio token").
+Hoje o status de catálogo só serve às **Ações do dia**, que o leem no próprio
+"Atualizar" (`src/lib/catalog-report/status/catalog-status-refresh.ts`):
 
-O preço dessa simplificação é latência, e ela **escala com o número de
-clientes**: o lote existe para **não** estourar a cota do app ML compartilhado
-(`MERCADOLIBRE_CLIENT_ID`). Com mais de 10 sellers pagantes, **ninguém** é
-coberto de hora em hora — cada um espera `ceil(N / 10)` horas. Ex.: 50 sellers
-≈ a cada 5 horas.
+- 1 chamada `price_to_win` por anúncio de catálogo **ativo**, com
+  concorrência limitada (`catalogCompetitionConfig.readConcurrency`);
+- conta parada não gasta nada: sem "Atualizar", sem chamada.
 
-Antes, esse atraso só afetava o pente-fino (o webhook segurava o tempo real).
-Agora ele é o atraso real com que o cliente convive para ver que perdeu o buy
-box. **O gatilho de escala abaixo ficou mais sensível por causa disso.**
-
-Não criar um job no cron-job.org **por cliente**. O fan-out tem que
-continuar dentro do produto.
-
----
-
-## Quando mudar o cron
+O custo cresce com o uso, não com o número de clientes cadastrados.
 
 | Sinal | O que fazer |
 |-------|-------------|
-| Mais de ~10 sellers pagantes e o relatório de catálogo atrasar de verdade (não só no papel) | Subir `CRON_BATCH_SIZE` e/ou a frequência do job (ex. a cada 15 min). Medir HTTP 429 da ML **antes**. Sem o webhook, esse sinal chega antes do que chegava — não há mais nada cobrindo o tempo real. |
-| Cliente reclamar que demora pra saber que perdeu o buy box | Primeiro subir frequência/lote (linha acima). Só se a cota da ML não permitir, reconsiderar um webhook — aí com o handler gravando também `Listing.catalogStatus/SellerPrice/PriceToWin`, que o antigo **não** fazia (só gravava o snapshot da timeline). |
-| Clientes pagando e exigindo pente-fino **hora a hora em todos** os orgs | Parar de caber o lote inteiro num request só (timeout Vercel). Fan-out: fila / worker (QStash, Inngest, ou N POSTs internos autenticados). O job externo continua **um**; quem espalha é o worker. |
+| A rodada do "Atualizar" ficar lenta por causa do catálogo (etapa `catalog` no log `[rotina-refresh]`) | Medir antes. Depois subir `readConcurrency` com cuidado (cota compartilhada, seção abaixo). |
+| Cliente pedir o Relatório de catálogo de volta (histórico, linha do tempo) | Seguir [catalog-report-religar.md](../plans/catalog-report-religar.md): cron por anúncio, frequência por status, cursor gravado antes de processar. Não religar o cron antigo. |
 | 429 frequentes, ou headers de rate limit no teto | 1) logar os headers reais em `src/lib/mercadolibre/api.ts`; 2) pedir aumento de cota à ML (Developer Partner); 3) só então app ML por tenant (plano B). Detalhe na seção seguinte. |
-| O POST do cron estourar timeout da Vercel | Mesmo fan-out: cada seller numa invocation curta. |
 
-O alvo “buscar hora a hora para **todos** os orgs” só é seguro depois de
-medir a cota real do Client ID. Sem isso, aumentar lote + frequência só
-antecipa o 429 e prejudica **todos** os tenants de uma vez.
+Não criar um job no cron-job.org **por cliente**. Se um cron voltar, o
+fan-out continua dentro do produto.
 
 ---
 

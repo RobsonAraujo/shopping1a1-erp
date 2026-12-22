@@ -182,10 +182,10 @@ model Listing {
   catalogSellerPrice   Decimal?                  @map("catalog_seller_price") @db.Decimal(18, 2)
   catalogPriceToWin    Decimal?                  @map("catalog_price_to_win") @db.Decimal(18, 2)
   catalogPolledAt      DateTime?                 @map("catalog_polled_at")
-  /// Produto de catálogo (`MLB…` de produto) do anúncio; gravado pelo poll de catálogo.
+  /// Produto de catálogo (`MLB…` de produto) do anúncio; gravado na leitura do catálogo.
   catalogProductId     String?                   @map("catalog_product_id")
-  /// Resumo das ofertas dos concorrentes (`CatalogCompetitionSummary`), lido
-  /// só quando o anúncio está ganhando — base do "Subir preço no catálogo".
+  /// Sem uso desde 12/2026: ofertas dos concorrentes do "Subir preço no catálogo",
+  /// removido porque o ML recusa a leitura (403). Apagar em dois deploys.
   catalogCompetitors   Json?                     @map("catalog_competitors")
   catalogCompetitorsAt DateTime?                 @map("catalog_competitors_at")
   createdAt            DateTime                  @default(now()) @map("created_at")
@@ -1147,9 +1147,9 @@ model OperationalSettings {
   rotinaOwnTacosTargetPercent      Decimal? @map("rotina_own_tacos_target_percent") @db.Decimal(6, 2)
   /// Rotina: regras desligadas pelo usuário (chaves de `ROTINA_RULE_KEYS`). Vazio = todas ligadas.
   rotinaDisabledRules              String[] @default([]) @map("rotina_disabled_rules")
-  /// Rotina: folga (%) abaixo do concorrente mais barato para estimar o teto de "ganhar sozinho" no catálogo.
+  /// Sem uso desde 12/2026 ("Subir preço no catálogo" removido). Apagar em dois deploys.
   rotinaCatalogRaiseCushionPercent Decimal? @map("rotina_catalog_raise_cushion_percent") @db.Decimal(6, 2)
-  /// Rotina: alta mínima (%) sobre o preço de hoje para "Subir preço no catálogo" virar tarefa.
+  /// Sem uso desde 12/2026 ("Subir preço no catálogo" removido). Apagar em dois deploys.
   rotinaCatalogRaiseMinPercent     Decimal? @map("rotina_catalog_raise_min_percent") @db.Decimal(6, 2)
   /// Rotina: dias de vendas que o Atualizar lê por anúncio (limite do "Sem
   /// venda em N dias" e base das vendas/dia da Rotina). Solto da

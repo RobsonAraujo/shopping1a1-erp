@@ -15,7 +15,6 @@ import {
   catalogLive,
   listing,
   settings,
-  winningWithRoom,
 } from "@/lib/rotina/__tests__/fixtures";
 
 function viewWith(health: Parameters<typeof listing>[0][], live = [] as ReturnType<typeof catalogLive>[]) {
@@ -225,31 +224,6 @@ describe("RotinaActionRow", () => {
     assert.match(content, /PMA\s*R\$ 89,90/);
     // Meta de TACOS do fixture: 10%.
     assert.match(content, /TACOS 7 dias\s*5,2%\s*meta 10%/);
-  });
-
-  it("shows a raise as an estimate, in green, and opens the simulator at the ceiling", () => {
-    const view = viewWith(
-      [],
-      [winningWithRoom({ mlItemId: "CAT5", title: "Cabo USB (catálogo)", imageUrl: null })],
-    );
-    const action = view.actions.find((candidate) => candidate.rule === "catalog_raise_price")!;
-    assert.ok(action);
-    const rendered = render(action);
-    cleanup = rendered.unmount;
-    const row = rendered.container.querySelector("li")!;
-    assert.match(row.className, /border-l-emerald-500/);
-    assert.match(text(rendered.container), /Ganhando com folga/);
-    assert.match(text(rendered.container), /→ Ganhar sozinho até ~R\$ 43,65/);
-    openDetails(rendered.container);
-    const content = text(rendered.container);
-    assert.match(content, /Concorrente mais barato: R\$ 45,00 \(Flex\)/);
-    assert.match(content, /Até onde dá para subir · estimativa/);
-    assert.match(content, /Ganhar sozinho até\s*~R\$ 43,65\s*\+R\$ 3,65 por venda \(\+9,1%\)/);
-    assert.match(content, /Hoje\s*R\$ 40,00\s*Dividir o 1º lugar\s*~R\$ 45,00/);
-    assert.match(content, /É uma estimativa: simule antes e, depois de subir, confira se continua ganhando/);
-    const simulateButton = findButton(rendered.container, "Simular a");
-    assert.ok(simulateButton);
-    assert.match(text(simulateButton), /Simular a R\$ 43,65/);
   });
 
   it("marks losing catalog in red and simulates the price to win", async () => {

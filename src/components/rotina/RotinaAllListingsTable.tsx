@@ -204,9 +204,6 @@ export function RotinaAllListingsTable({
                   <ListingTypeTag listingTypeId={row.listingTypeId} />
                   <span className="truncate">{row.sku ?? row.mlItemId}</span>
                   {row.catalogStatus ? <CatalogPill status={row.catalogStatus} /> : null}
-                  {row.raiseCeiling !== null ? (
-                    <span className="tabular-nums">sobe até ~{formatMoney(row.raiseCeiling)}</span>
-                  ) : null}
                 </div>
               </div>
             </div>
@@ -375,14 +372,6 @@ export function RotinaAllListingsTable({
                   {row.priceToWin !== null && row.catalogStatus !== "winning" ? (
                     <span className="mt-0.5 block text-[var(--muted-foreground)]">
                       p/ ganhar {formatMoney(row.priceToWin)}
-                    </span>
-                  ) : null}
-                  {row.raiseCeiling !== null ? (
-                    <span
-                      className="mt-0.5 block text-[var(--muted-foreground)]"
-                      title="Estimativa pelo concorrente mais barato: confira depois de mudar."
-                    >
-                      sobe até ~{formatMoney(row.raiseCeiling)}
                     </span>
                   ) : null}
                 </td>

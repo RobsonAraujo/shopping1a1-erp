@@ -3,7 +3,6 @@ import { afterEach, describe, it } from "node:test";
 import type { ReactElement } from "react";
 import { within } from "@testing-library/dom";
 import { DailySalesChart } from "@/components/items/DailySalesChart";
-import { ItemCatalogCard } from "@/components/items/ItemCatalogCard";
 import { ItemMarginCard } from "@/components/items/ItemMarginCard";
 import { ItemPrice } from "@/components/items/ItemPrice";
 import { ItemSalesPanel } from "@/components/items/ItemSalesPanel";
@@ -177,17 +176,5 @@ describe("ItemStockCard", () => {
       />,
     );
     assert.ok(screen.getByText("Zerado"));
-  });
-});
-
-describe("ItemCatalogCard", () => {
-  it("turns the price gap into what to do", () => {
-    const screen = render(
-      <ItemCatalogCard
-        itemId="MLB1"
-        catalog={{ status: "losing", sellerPrice: 100, priceToWin: 96, polledAt: null }}
-      />,
-    );
-    assert.match(screen.text(), /Baixe R\$ 4,00 para ganhar a vitrine/);
   });
 });

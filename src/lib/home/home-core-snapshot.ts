@@ -1,7 +1,4 @@
 import { prisma } from "@/lib/db/db";
-import { getCatalogPollStats } from "@/lib/catalog-report/catalog-competition-poll-stats";
-import { loadCatalogLosingAlerts } from "@/lib/home/widgets/catalog-losing-data";
-import { catalogCompetitionConfig } from "@/config/catalog-competition";
 import { loadOperationsSummaryFromDb } from "@/lib/compras/board/replenishment-cycle-data";
 import { getOnboardingChecklistState } from "@/lib/onboarding/onboarding-checklist";
 import { logServerError } from "@/lib/infra/server-public-error";
@@ -28,9 +25,8 @@ import {
  * página**. Cada membro do `Promise.all` tem `.catch` próprio e registra o
  * nome em `failedSlices`.
  *
- * Custo medido em queries: 2 (onboarding) + 1 (operações) + 2 (catálogo
- * perdendo: as piores linhas + o total) + 2 (poll stats) + 1 (groupBy de
- * produtos físicos) + 1 (anúncios ativos) + 3 (pendências) = 12 idas ao banco, todas
+ * Custo medido em queries: 2 (onboarding) + 1 (operações) + 1 (groupBy de
+ * produtos físicos) + 1 (anúncios ativos) + 3 (pendências) = 8 idas ao banco, todas
  * indexadas por `organizationId`, numa onda só. Não deixar crescer sem medir: o
  * pool padrão é pequeno (`DATABASE_POOL_MAX`, default 5) e o layout do dashboard
  * disputa as mesmas conexões.
@@ -146,20 +142,12 @@ export async function loadHomeCoreSnapshot(
       });
   }
 
-  const [onboarding, operations, catalogLosing, catalogPoll, catalog, pendings] =
-    await Promise.all([
-      guard("onboarding", getOnboardingChecklistState(organizationId)),
-      guard("operations", loadOperationsSummaryFromDb(organizationId)),
-      // Pausado: status velho não vira alerta nem "monitoramento parado".
-      catalogCompetitionConfig.paused
-        ? null
-        : guard("catalogLosing", loadCatalogLosingAlerts(organizationId)),
-      catalogCompetitionConfig.paused
-        ? null
-        : guard("catalogPoll", getCatalogPollStats(organizationId)),
-      guard("catalog", loadCatalogHealth(organizationId)),
-      guard("pendings", loadPendings(organizationId, now)),
-    ]);
+  const [onboarding, operations, catalog, pendings] = await Promise.all([
+    guard("onboarding", getOnboardingChecklistState(organizationId)),
+    guard("operations", loadOperationsSummaryFromDb(organizationId)),
+    guard("catalog", loadCatalogHealth(organizationId)),
+    guard("pendings", loadPendings(organizationId, now)),
+  ]);
 
   // Tempo de cada slice desde o início da onda (elas saem juntas e disputam o
   // pool). É o que diz se algum índice composto vale a pena: otimizar sem esse
@@ -175,8 +163,6 @@ export async function loadHomeCoreSnapshot(
     ...snapshot,
     onboarding,
     operations,
-    catalogLosing: catalogLosing ?? { rows: [], total: 0 },
-    catalogPoll,
     catalog,
     pendings,
     failedSlices: failed,

@@ -2,15 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  AlertTriangle,
-  ArrowRight,
-  Check,
-  ChevronRight,
-  Eye,
-  History,
-  XCircle,
-} from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Eye, History } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { RotinaThumb } from "@/components/rotina/RotinaThumb";
 import { ItemPageLink } from "@/components/shared/listings/ItemPageLink";
@@ -142,25 +134,12 @@ function doneDetail(action: RotinaActionView, timeZone: string): string {
   const definition = ROTINA_RULES[action.rule];
   const when = action.decidedAt ? ` ${whenLabel(action.decidedAt, timeZone)}` : "";
   if (action.kind === "event") return `${definition.taskLabel} · ciente${when}`;
-  const check =
-    action.rule === "catalog_raise_price"
-      ? "estimativa: confira se continua ganhando na próxima leitura do catálogo"
-      : definition.source === "catalog"
-        ? "confere na próxima leitura do catálogo"
-        : "confere no próximo Atualizar";
-  return `${definition.taskLabel} · feito${when} · ${check}`;
+  // O catálogo também é lido no "Atualizar": as duas fontes conferem juntas.
+  return `${definition.taskLabel} · feito${when} · confere no próximo Atualizar`;
 }
-
-const OUTCOME_TONE = {
-  ok: { className: STATUS_TEXT_CLASS.ok, icon: Check },
-  warn: { className: STATUS_TEXT_CLASS.warning, icon: AlertTriangle },
-  bad: { className: STATUS_TEXT_CLASS.danger, icon: XCircle },
-} as const;
 
 /** Resolvido: o problema que havia → o que o dado de agora mostra. */
 function ResolvedDetail({ item }: { item: RotinaInfoItem }) {
-  const tone = OUTCOME_TONE[item.outcomeTone ?? "ok"];
-  const Icon = tone.icon;
   return (
     <span className="flex flex-wrap items-center gap-x-1.5">
       <span>{item.note}</span>
@@ -168,8 +147,10 @@ function ResolvedDetail({ item }: { item: RotinaInfoItem }) {
         <>
           <ArrowRight className="size-3 shrink-0 opacity-60" aria-hidden />
           <span className="sr-only">agora:</span>
-          <span className={cn("inline-flex items-center gap-1 font-medium", tone.className)}>
-            <Icon className="size-3 shrink-0" aria-hidden />
+          <span
+            className={cn("inline-flex items-center gap-1 font-medium", STATUS_TEXT_CLASS.ok)}
+          >
+            <Check className="size-3 shrink-0" aria-hidden />
             {item.outcome}
           </span>
         </>

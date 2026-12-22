@@ -9,7 +9,6 @@ import {
   RotinaOtherTasks,
   type RotinaOtherTask,
 } from "@/components/rotina/tasks/RotinaOtherTasks";
-import { RotinaRaiseBox } from "@/components/rotina/tasks/RotinaRaiseBox";
 import { RotinaTacosSimulator } from "@/components/rotina/simulator/RotinaTacosSimulator";
 import { formatMoney } from "@/lib/rotina/format";
 import { TACOS_RULES, type RotinaRuleKey } from "@/lib/rotina/rules/rule-registry";
@@ -37,23 +36,18 @@ const SECONDARY_BUTTON_CLASS = "h-11 gap-1.5 px-3.5 text-sm sm:h-10";
 function simulatorSetup(action: RotinaActionView) {
   const catalog = action.catalog;
   const contested = catalog?.status === "losing" || catalog?.status === "shared";
-  const raise = action.rule === "catalog_raise_price" ? (catalog?.raise ?? null) : null;
   const suggestions = buildSimulatorSuggestions({
     priceToWin: contested ? (catalog?.priceToWin ?? null) : null,
     suggestedPrice: contested ? (catalog?.suggestedPrice ?? null) : null,
     floor: action.floor,
     salePrice: action.listing.salePrice,
     discounts: showsDiscount(action) ? PROMO_DISCOUNT_SHORTCUTS : undefined,
-    raise,
   });
-  const defaultPrice = raise
-    ? (raise.winCeiling ?? action.listing.salePrice)
-    : contested
-      ? (catalog?.suggestedPrice ?? catalog?.priceToWin ?? action.listing.salePrice)
-      : (action.floor?.effectivePrice ?? action.listing.salePrice);
-  // O botão diz o preço quando ele é o alvo da tarefa (ganhar ou subir).
-  const pricedLabel = contested || (raise !== null && raise.winCeiling !== null);
-  return { suggestions, defaultPrice: defaultPrice ?? null, contested: pricedLabel };
+  const defaultPrice = contested
+    ? (catalog?.suggestedPrice ?? catalog?.priceToWin ?? action.listing.salePrice)
+    : (action.floor?.effectivePrice ?? action.listing.salePrice);
+  // O botão diz o preço quando ele é o alvo da tarefa (ganhar o catálogo).
+  return { suggestions, defaultPrice: defaultPrice ?? null, contested };
 }
 
 /** "Detalhes ⌄" da linha: abre e fecha a `RotinaActionDetails`. */
@@ -106,7 +100,7 @@ export function RotinaActionDetails({
   const { listing } = action;
   const simulator = action.kind === "condition" ? simulatorSetup(action) : null;
   const figures = actionFigures(action);
-  const hasPanels = figures.length > 0 || action.floor !== null || action.raisePanel !== null;
+  const hasPanels = figures.length > 0 || action.floor !== null;
 
   return (
     <div className={cn("space-y-4", className)}>
@@ -154,7 +148,6 @@ export function RotinaActionDetails({
               recalculateDisabled={busy}
             />
           ) : null}
-          {action.raisePanel ? <RotinaRaiseBox panel={action.raisePanel} /> : null}
         </div>
       ) : null}
 

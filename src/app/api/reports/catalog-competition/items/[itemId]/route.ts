@@ -17,6 +17,7 @@ import {
 } from "@/lib/mercadolibre/api";
 import { loadCatalogMockSaleEvents } from "@/lib/catalog-report/catalog-report-mock-sales";
 import { apiErrorPayload, logServerError } from "@/lib/infra/server-public-error";
+import { catalogReportDisabledResponse } from "@/lib/catalog-report/catalog-report-disabled";
 
 type RouteContext = { params: Promise<{ itemId: string }> };
 
@@ -161,6 +162,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
+  const disabled = catalogReportDisabledResponse();
+  if (disabled) return disabled;
   const { token, userId, organizationId } = auth.ctx;
 
   const tz = request.nextUrl.searchParams.get("tz") ?? reportsConfig.catalogCompetitionTimezone;
