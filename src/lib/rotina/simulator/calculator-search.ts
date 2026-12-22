@@ -1,8 +1,9 @@
 /**
  * Busca da Calculadora: por palavras em qualquer ordem, sem acento e sem caixa
  * ("kit parafuso" acha "Parafuso Sextavado Kit 50"). O MLB entra de qualquer
- * jeito (`MLB123`, `mlb-123`, `123`), e SKU ou MLB exato sobe para o topo —
- * quem cola o código quer aquele anúncio, não os parecidos. Puro.
+ * jeito (`MLB123`, `mlb-123`, `123`). SKU ou MLB exato mostra só ele — quem
+ * cola o código quer aquele anúncio, não os parecidos (o SKU do kit contém
+ * todas as palavras do SKU da unidade). Puro.
  */
 
 export type CalculatorSearchFields = {
@@ -66,8 +67,8 @@ function isExact<T>(entry: CalculatorSearchEntry<T>, query: string): boolean {
 }
 
 /**
- * Filtra mantendo a ordem do índice (impacto, na Calculadora), com os
- * exatos na frente. Consulta vazia devolve tudo.
+ * Filtra mantendo a ordem do índice (impacto, na Calculadora). Achou o SKU
+ * ou o MLB exato? Devolve só os exatos. Consulta vazia devolve tudo.
  */
 export function searchCalculatorIndex<T>(
   index: readonly CalculatorSearchEntry<T>[],
@@ -75,15 +76,10 @@ export function searchCalculatorIndex<T>(
 ): T[] {
   const query = normalizeIdText(foldSearchText(rawQuery));
   if (!query) return index.map((entry) => entry.item);
+  const exact = index.filter((entry) => isExact(entry, query));
+  if (exact.length > 0) return exact.map((entry) => entry.item);
   const tokens = query.split(" ");
-  const exact: T[] = [];
-  const rest: T[] = [];
-  for (const entry of index) {
-    if (isExact(entry, query)) {
-      exact.push(entry.item);
-    } else if (tokens.every((token) => entry.key.includes(token))) {
-      rest.push(entry.item);
-    }
-  }
-  return [...exact, ...rest];
+  return index
+    .filter((entry) => tokens.every((token) => entry.key.includes(token)))
+    .map((entry) => entry.item);
 }

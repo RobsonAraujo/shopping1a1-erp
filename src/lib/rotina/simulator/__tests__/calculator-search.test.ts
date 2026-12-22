@@ -41,9 +41,9 @@ describe("calculator search", () => {
     assert.deepEqual(ids("555"), ["MLB444555666"]);
   });
 
-  it("puts an exact SKU or MLB first, ahead of partial matches", () => {
+  it("shows only the exact SKU or MLB, without partial matches", () => {
     // "666" é o MLB666 inteiro e só um pedaço de MLB444555666.
-    assert.deepEqual(ids("666"), ["MLB666", "MLB444555666"]);
+    assert.deepEqual(ids("666"), ["MLB666"]);
     assert.deepEqual(ids("mlb666"), ["MLB666"]);
     assert.deepEqual(ids("esc-kit"), ["MLB777888999"]);
     const withSkuClash = buildCalculatorSearchIndex(
@@ -55,7 +55,31 @@ describe("calculator search", () => {
     );
     assert.deepEqual(
       searchCalculatorIndex(withSkuClash, "ESC-KIT").map((row) => row.mlItemId),
-      ["MLB2", "MLB1"],
+      ["MLB2"],
     );
+  });
+
+  it("does not bring the kit when the unit's SKU is pasted, but part of it finds both", () => {
+    // Caso real: o SKU do kit tem todas as palavras do SKU da unidade.
+    const kitClash = buildCalculatorSearchIndex(
+      [
+        {
+          mlItemId: "MLB10",
+          title: "Kit 2 Und Cabo 10 Metros - P10 X P10 Violao Guitarra Baixo",
+          sku: "MXT - Kit 2 Cabo 81063 10m (Próprio)",
+        },
+        {
+          mlItemId: "MLB20",
+          title: "Cabo 10 Metros Mxt - P10 X P10 Violao Guitarra Baixo Teclado",
+          sku: "MXT - Cabo 81063 10m (Próprio)",
+        },
+      ],
+      (row) => row,
+    );
+    const find = (query: string) =>
+      searchCalculatorIndex(kitClash, query).map((row) => row.mlItemId);
+    assert.deepEqual(find("MXT - Cabo 81063 10m (Próprio)"), ["MLB20"]);
+    assert.deepEqual(find("mxt - cabo 81063 10m (proprio)"), ["MLB20"]);
+    assert.deepEqual(find("cabo 81063"), ["MLB10", "MLB20"]);
   });
 });
