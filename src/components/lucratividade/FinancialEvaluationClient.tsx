@@ -87,8 +87,8 @@ const PERIOD_LONG_LABEL: Record<LucratividadePeriodPreset, string> = {
   yesterday: "Ontem",
   last7: "Últimos 7 dias",
   currentMonth: "Mês atual",
+  last30: "Últimos 30 dias",
   last60: "Últimos 60 dias",
-  last90: "Últimos 90 dias",
 };
 
 const SEGMENTS: ListingSegment[] = ["all", "own", "catalog"];

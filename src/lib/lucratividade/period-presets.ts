@@ -15,8 +15,8 @@ export type LucratividadeView =
   | "yesterday"
   | "last7"
   | "currentMonth"
+  | "last30"
   | "last60"
-  | "last90"
   | "custom"
   | "simulation";
 
@@ -27,7 +27,7 @@ export type LucratividadePeriodPreset = Exclude<
 
 export const DEFAULT_LUCRATIVIDADE_VIEW: LucratividadePeriodPreset = "last7";
 
-/** Período personalizado máximo — igual ao maior chip e à janela da API de ADS. */
+/** Período personalizado máximo — a janela da API de ADS (o maior chip é 60 dias). */
 export const LUCRATIVIDADE_MAX_CUSTOM_DAYS = 90;
 
 export const LUCRATIVIDADE_PERIOD_PRESETS: Array<{
@@ -38,8 +38,8 @@ export const LUCRATIVIDADE_PERIOD_PRESETS: Array<{
   { id: "yesterday", label: "Ontem" },
   { id: "last7", label: "7 dias" },
   { id: "currentMonth", label: "Mês atual" },
+  { id: "last30", label: "30 dias" },
   { id: "last60", label: "60 dias" },
-  { id: "last90", label: "90 dias" },
 ];
 
 export function resolvePeriodPreset(
@@ -57,10 +57,10 @@ export function resolvePeriodPreset(
       return lastDaysYmdRange(7, now);
     case "currentMonth":
       return currentMonthYmdRange(now);
+    case "last30":
+      return lastDaysYmdRange(30, now);
     case "last60":
       return lastDaysYmdRange(60, now);
-    case "last90":
-      return lastDaysYmdRange(90, now);
   }
 }
 

@@ -72,11 +72,13 @@ describe("PeriodBar", () => {
     const pressed = [...container.querySelectorAll('button[aria-pressed="true"]')];
     assert.deepEqual(pressed.map((b) => b.textContent), ["7 dias"]);
     const labels = [...container.querySelectorAll("button")].map((b) => b.textContent);
-    for (const label of ["Hoje", "Ontem", "Mês atual", "60 dias", "90 dias", "Personalizado"]) {
-      assert.ok(labels.includes(label), `missing chip ${label}`);
-    }
+    const presetLabels = labels.filter((l) =>
+      ["Hoje", "Ontem", "7 dias", "Mês atual", "30 dias", "60 dias"].includes(l ?? ""),
+    );
+    assert.deepEqual(presetLabels, ["Hoje", "Ontem", "7 dias", "Mês atual", "30 dias", "60 dias"]);
+    assert.ok(labels.includes("Personalizado"), "missing chip Personalizado");
     assert.ok(labels.some((l) => l?.includes("Simulação · preço de hoje")));
-    assert.ok(!labels.includes("15 dias") && !labels.includes("30 dias"));
+    assert.ok(!labels.includes("15 dias") && !labels.includes("90 dias"));
     unmount();
   });
 });

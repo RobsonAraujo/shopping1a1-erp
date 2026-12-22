@@ -26,8 +26,8 @@ describe("resolvePeriodPreset", () => {
       from: "2026-09-30",
       to: "2026-10-06",
     });
+    assert.equal(resolvePeriodPreset("last30", NOW).from, "2026-09-07");
     assert.equal(resolvePeriodPreset("last60", NOW).from, "2026-08-08");
-    assert.equal(resolvePeriodPreset("last90", NOW).from, "2026-07-09");
   });
 
   it("current month starts on day 1", () => {
@@ -49,8 +49,8 @@ describe("resolvePeriodPreset", () => {
     });
   });
 
-  it("90 days stays inside the Product Ads lookback window", () => {
-    const { from } = resolvePeriodPreset("last90", NOW);
+  it("the largest chip (60 days) stays inside the Product Ads lookback window", () => {
+    const { from } = resolvePeriodPreset("last60", NOW);
     assert.equal(isProductAdsMetricsRangeAvailable(from, NOW), true);
   });
 });
