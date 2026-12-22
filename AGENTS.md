@@ -20,6 +20,7 @@ A Maipo ("a Maipo", sempre no feminino) é um ERP SaaS multi-tenant para vendedo
 ## Stack
 
 - Next.js 16.2 (App Router) e React 19. Antes de usar uma API do Next que ainda não aparece no código, leia `node_modules/next/dist/docs/`. **(dívida)** `src/middleware.ts` ainda usa o nome antigo: no Next 16 virou `proxy.ts`.
+- **API do Mercado Livre:** antes de usar um endpoint, campo ou regra do ML que ainda não aparece no código, ou ao investigar um comportamento do ML, consulte a documentação oficial pelo MCP `mercadolibre-devsite-mcp` (`search_documentation` e depois `get_documentation_page`, com `siteId: MLB` e `pt_br`). O site de documentação do ML bloqueia leitura automática, então o MCP é o caminho. A documentação pode estar desatualizada em relação à API: confirme com uma resposta real (script `probe-*` rodado pelo usuário). Mande ao MCP só termos de busca, nunca dado de comprador.
 - TypeScript `strict`; Tailwind CSS 4 (sem `tailwind.config`, tokens em `src/app/globals.css`); componentes Radix + `cva` no padrão shadcn (`components.json` configurado); lucide-react, sonner.
 - Prisma 7 + PostgreSQL (`@prisma/adapter-pg`): Docker local na porta 5433; Supabase em produção. Zod 4.
 - Testes: `node:test` + `tsx`; Testing Library + jsdom para componentes e hooks.
