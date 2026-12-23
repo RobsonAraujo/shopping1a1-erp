@@ -113,11 +113,15 @@ export async function fullBillingLines(token: string, year: number, month: numbe
   return out;
 }
 
-/** Seller com credencial mais recente, a organização dele e um token válido. */
-export async function resolveProbeSeller(): Promise<{ sellerId: number; organizationId: string; token: string }> {
-  const cred = await prisma.mlSellerCredentials.findFirst({ orderBy: { updatedAt: "desc" } });
-  if (!cred) throw new Error("Sem ml_seller_credentials.");
-  const sellerId = fromDbSellerId(cred.mlUserId);
+/**
+ * Seller da sondagem, a organização dele e um token válido. Sem `mlUserId`,
+ * pega a credencial mais recente: serve só num banco com uma loja. Em
+ * produção, com várias lojas, passe o seller.
+ */
+export async function resolveProbeSeller(
+  mlUserId?: number,
+): Promise<{ sellerId: number; organizationId: string; token: string }> {
+  const sellerId = mlUserId ?? (await latestCredentialSellerId());
   const link = await prisma.organizationMlSeller.findUnique({
     where: { mlUserId: sellerId },
     select: { organizationId: true },
@@ -126,4 +130,10 @@ export async function resolveProbeSeller(): Promise<{ sellerId: number; organiza
   const token = await resolveSellerAccessToken(sellerId);
   if (!token) throw new Error("Sem access token.");
   return { sellerId, organizationId: link.organizationId, token };
+}
+
+async function latestCredentialSellerId(): Promise<number> {
+  const cred = await prisma.mlSellerCredentials.findFirst({ orderBy: { updatedAt: "desc" } });
+  if (!cred) throw new Error("Sem ml_seller_credentials.");
+  return fromDbSellerId(cred.mlUserId);
 }
