@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
+import { within } from "@testing-library/dom";
 import { act, renderIntoDocument, waitFor } from "@/test-setup/render";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
@@ -744,5 +745,52 @@ describe("RotinaActionRow: linha compacta", () => {
     );
     cleanup = filtered.unmount;
     assert.doesNotMatch(text(filtered.container), /Próprio/);
+  });
+
+  it("says why the catalog listing loses, below the verdict", () => {
+    const view = viewWith(
+      [{ mlItemId: "CAT1", imageUrl: null, catalogListing: true, listingTypeId: "gold_pro" }],
+      [
+        catalogLive({
+          mlItemId: "CAT1",
+          priceToWin: 94.9,
+          winnerItemId: "MLB900",
+          winnerPrice: 96,
+          boosts: {
+            own: [
+              { id: "free_installments", status: "opportunity" },
+              { id: "same_day_shipping", status: "opportunity" },
+            ],
+            winner: [{ id: "same_day_shipping", status: "boosted" }],
+          },
+        }),
+      ],
+    );
+    const action = view.actions.find((candidate) => candidate.rule === "catalog_losing")!;
+    const rendered = render(action);
+    cleanup = rendered.unmount;
+
+    const list = within(rendered.container).getByRole("list", { name: "Por que você perde" });
+    const items = within(list)
+      .getAllByRole("listitem")
+      .map((item) => (item.textContent ?? "").replace(/\u00a0/g, " "));
+    assert.deepEqual(items, [
+      "Quem ganha vende a R$ 96,00 e tem Envio no mesmo dia, que você não tem.",
+      "O ML não está contando Parcelamento sem juros neste Premium.",
+    ]);
+    // Cada vantagem é um elemento próprio (a tag), não só texto corrido.
+    assert.ok(within(list).getByText("Envio no mesmo dia"));
+    assert.ok(within(list).getByText("Parcelamento sem juros"));
+  });
+
+  it("shows no reasons list when the read has no winner", () => {
+    const view = viewWith(
+      [{ mlItemId: "CAT1", imageUrl: null, catalogListing: true }],
+      [catalogLive({ mlItemId: "CAT1", priceToWin: 94.9 })],
+    );
+    const action = view.actions.find((candidate) => candidate.rule === "catalog_losing")!;
+    const rendered = render(action);
+    cleanup = rendered.unmount;
+    assert.equal(within(rendered.container).queryByRole("list", { name: "Por que você perde" }), null);
   });
 });

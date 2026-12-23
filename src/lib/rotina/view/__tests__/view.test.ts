@@ -449,6 +449,56 @@ describe("buildRotinaView: subida antes da perda", () => {
   });
 });
 
+describe("buildRotinaView: por que você perde", () => {
+  it("the losing card names the winner's price and the advantage you lack", () => {
+    const view = buildRotinaView(
+      input({
+        catalogLive: [
+          catalogLive({
+            mlItemId: "CAT1",
+            winnerItemId: "MLB900",
+            winnerPrice: 90,
+            boosts: {
+              own: [{ id: "same_day_shipping", status: "opportunity" }],
+              winner: [{ id: "same_day_shipping", status: "boosted" }],
+            },
+          }),
+        ],
+      }),
+    );
+    const losing = view.actions.find((item) => item.id === "catalog_losing:CAT1");
+    const lines = (losing?.catalog?.reasons ?? []).map((line) => line.map((p) => p.text).join(""));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /^Quem ganha vende a R\$\s?90,00 e tem Envio no mesmo dia, que você não tem\.$/);
+  });
+
+  it("says it is the store's other listing when the winner is one of its own", () => {
+    const view = buildRotinaView(
+      input({
+        catalogLive: [
+          catalogLive({
+            mlItemId: "PREMIUM",
+            listingTypeId: "gold_pro",
+            winnerItemId: "CLASSICO",
+            winnerPrice: 68,
+          }),
+          catalogLive({ mlItemId: "CLASSICO", listingTypeId: "gold_special", status: "winning" }),
+        ],
+      }),
+    );
+    const losing = view.actions.find((item) => item.id === "catalog_losing:PREMIUM");
+    assert.deepEqual(losing?.catalog?.reasons, [
+      [{ kind: "text", text: "Quem ganha é o seu Clássico (CLASSICO)." }],
+    ]);
+  });
+
+  it("has no reasons without a winner in the read", () => {
+    const view = buildRotinaView(input({ catalogLive: [catalogLive({ mlItemId: "CAT1" })] }));
+    const losing = view.actions.find((item) => item.id === "catalog_losing:CAT1");
+    assert.deepEqual(losing?.catalog?.reasons, []);
+  });
+});
+
 describe("buildRotinaView: 'Subir preço no catálogo' removida", () => {
   // A regra saiu em 12/2026 (o ML recusa a leitura dos concorrentes), mas
   // marcações antigas dela continuam no banco.

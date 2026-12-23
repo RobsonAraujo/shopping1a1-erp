@@ -3,6 +3,7 @@
  * string: tudo aqui atravessa a fronteira RSC → client sem conversão.
  */
 
+import type { CatalogBoosts } from "@/lib/catalog-report/status/catalog-boosts";
 import type { PromotionWindow } from "@/lib/mercadolibre/prices/promotion-coverage";
 
 export type RotinaFloorBand = { from: number; to: number };
@@ -109,6 +110,13 @@ export type RotinaCatalogLive = {
    * `catalogHistoryDays`): explica um "perdendo" que veio logo depois dela.
    */
   recentRaise: { from: number; to: number; at: string } | null;
+  /** Clássico/Premium, de `Listing` (vale também sem retrato da rodada). */
+  listingTypeId: string | null;
+  /** Quem ganha na última leitura (`winner` do `price_to_win` v2); pode ser o próprio. */
+  winnerItemId: string | null;
+  winnerPrice: number | null;
+  /** Vantagens do anúncio e do vencedor na mesma leitura ("por que você perde"). */
+  boosts: CatalogBoosts | null;
 };
 
 export type ActionStateStatus =

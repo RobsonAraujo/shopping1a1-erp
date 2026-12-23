@@ -1,3 +1,4 @@
+import { joinListPtBr } from "@/lib/format-list";
 import { formatDreMonthLabel } from "@/lib/mercadolibre/orders/revenue-periods";
 
 /**
@@ -45,17 +46,6 @@ function sortedUnique(months: readonly DreMonthRef[]): DreMonthRef[] {
   );
 }
 
-/**
- * Junção pt-BR, na mão. `Intl.ListFormat` daria o mesmo resultado, mas depende do
- * ICU completo da imagem de CI, e o projeto já escreve pt-BR à mão
- * (`MONTH_SHORT_PT`, `plural`).
- */
-function join(parts: readonly string[]): string {
-  if (parts.length === 0) return "";
-  if (parts.length === 1) return parts[0];
-  return `${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1]}`;
-}
-
 function label(ref: DreMonthRef, currentYear: number): string {
   const month = formatDreMonthLabel(ref.month);
   // O ano só aparece quando difere do corrente — senão o rótulo fica poluído.
@@ -78,11 +68,11 @@ export function formatDreMonthList(
 
   if (labels.length === 0) return { short: "", full: "", overflow: 0 };
 
-  const full = join(labels);
+  const full = joinListPtBr(labels);
   const overflow = Math.max(0, labels.length - max);
 
   return {
-    short: overflow === 0 ? full : join([...labels.slice(0, max), `+${overflow}`]),
+    short: overflow === 0 ? full : joinListPtBr([...labels.slice(0, max), `+${overflow}`]),
     full,
     overflow,
   };

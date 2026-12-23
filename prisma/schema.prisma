@@ -184,6 +184,12 @@ model Listing {
   catalogPolledAt      DateTime?                 @map("catalog_polled_at")
   /// Produto de catálogo (`MLB…` de produto) do anúncio; gravado na leitura do catálogo.
   catalogProductId     String?                   @map("catalog_product_id")
+  /// Quem ganha o catálogo na última leitura (`winner` do `price_to_win` v2).
+  catalogWinnerItemId  String?                   @map("catalog_winner_item_id")
+  catalogWinnerPrice   Decimal?                  @map("catalog_winner_price") @db.Decimal(18, 2)
+  /// Vantagens (`boosts`) do anúncio e do vencedor na mesma leitura; formato em
+  /// `catalog-report/status/catalog-boosts.ts`. Explica "por que você perde".
+  catalogBoosts        Json?                     @map("catalog_boosts")
   /// Sem uso desde 12/2026: ofertas dos concorrentes do "Subir preço no catálogo",
   /// removido porque o ML recusa a leitura (403). Apagar em dois deploys.
   catalogCompetitors   Json?                     @map("catalog_competitors")

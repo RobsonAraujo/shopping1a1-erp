@@ -97,4 +97,34 @@ describe("planCatalogStatusWrite", () => {
       null,
     );
   });
+
+  it("reads the winner and the boosts of the same read", () => {
+    const write = plan(
+      {
+        status: "competing",
+        price_to_win: 146,
+        current_price: 174.42,
+        boosts: [{ id: "same_day_shipping", status: "opportunity" }],
+        winner: {
+          item_id: "MLB999",
+          price: 164,
+          boosts: [{ id: "same_day_shipping", status: "boosted" }],
+        },
+      },
+      null,
+    );
+    assert.equal(write.winnerItemId, "MLB999");
+    assert.equal(write.winnerPrice, 164);
+    assert.deepEqual(write.boosts, {
+      own: [{ id: "same_day_shipping", status: "opportunity" }],
+      winner: [{ id: "same_day_shipping", status: "boosted" }],
+    });
+  });
+
+  it("leaves winner and boosts empty when the payload has none", () => {
+    const write = plan({ status: "competing", price_to_win: 45 }, null);
+    assert.equal(write.winnerItemId, null);
+    assert.equal(write.winnerPrice, null);
+    assert.equal(write.boosts, null);
+  });
 });

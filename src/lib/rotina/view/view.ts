@@ -5,6 +5,10 @@ import {
 } from "@/lib/lucratividade/margin-summary";
 import { buyerFacingItemPermalink } from "@/lib/mercadolibre/links/item-permalink";
 import { buildActionLinks, type ActionLinks } from "@/lib/rotina/view/action-links";
+import {
+  catalogLossReasons,
+  type CatalogReasonLine,
+} from "@/lib/rotina/view/catalog-loss-reasons";
 import { roundMoney } from "@/lib/pricing/financial-margin";
 import { belowPmaBy } from "@/lib/pricing/pma";
 import {
@@ -182,6 +186,8 @@ export type RotinaActionView = {
     sellerPrice: number | null;
     /** Preço sugerido para ganhar sem furar o mínimo (abaixo de uma faixa proibida). */
     suggestedPrice: number | null;
+    /** "Por que você perde" (só em perdendo/dividindo), em partes; vazio sem o que explicar. */
+    reasons: CatalogReasonLine[];
   } | null;
   impact: number;
   snoozedUntil: string | null;
@@ -752,6 +758,30 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
 
   const actions: RotinaActionView[] = [];
 
+  function lossReasonsOf(
+    rule: "catalog_losing" | "catalog_shared",
+    live: RotinaCatalogLive,
+    listingTypeId: string | null,
+  ): CatalogReasonLine[] {
+    // O vencedor pode ser outro anúncio da loja (ex.: a outra opção de venda).
+    const winner = live.winnerItemId ? entities.get(live.winnerItemId) : undefined;
+    return catalogLossReasons({
+      rule,
+      mlItemId: live.mlItemId,
+      listingTypeId: listingTypeId ?? live.listingTypeId,
+      sellerPrice: live.sellerPrice,
+      winnerItemId: live.winnerItemId,
+      winnerPrice: live.winnerPrice,
+      boosts: live.boosts,
+      ownWinner: winner
+        ? {
+            mlItemId: winner.mlItemId,
+            listingTypeId: winner.health?.listingTypeId ?? winner.catalog?.listingTypeId ?? null,
+          }
+        : null,
+    });
+  }
+
   function pushAction(args: {
     rule: RotinaRuleKey;
     entity: Entity;
@@ -824,6 +854,10 @@ export function buildRotinaView(input: RotinaViewInput): RotinaView {
               verdictData?.kind === "can_win" && verdictData.belowBand
                 ? verdictData.suggestedPrice
                 : null,
+            reasons:
+              args.rule === "catalog_losing" || args.rule === "catalog_shared"
+                ? lossReasonsOf(args.rule, live, listing.listingTypeId)
+                : [],
           }
         : null,
       // Opção de venda pesa pela venda do produto (a opção que vende menos

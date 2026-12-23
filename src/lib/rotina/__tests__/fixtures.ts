@@ -92,6 +92,10 @@ export function catalogLive(
     wonBackToday: false,
     catalogProductId: "MLB-P9",
     recentRaise: null,
+    listingTypeId: null,
+    winnerItemId: null,
+    winnerPrice: null,
+    boosts: null,
     ...overrides,
   };
 }

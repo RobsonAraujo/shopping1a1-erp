@@ -1,3 +1,5 @@
+import { joinListPtBr } from "@/lib/format-list";
+
 /**
  * Regras de bloqueio da remoção de um produto.
  *
@@ -26,12 +28,6 @@ export type ProductDeleteDependencies = {
 
 function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
-}
-
-/** "a", "a e b", "a, b e c" */
-function joinPtBr(parts: string[]): string {
-  if (parts.length <= 1) return parts[0] ?? "";
-  return `${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1]}`;
 }
 
 /**
@@ -63,5 +59,5 @@ export function productDeleteBlockedMessage(
     ? "Zere o estoque em Estoque antes de remover o cadastro, ou apenas desative o produto."
     : "Desative o produto em vez de remover — ele sai das telas do dia a dia e o histórico (DRE, kits e relatórios) continua correto.";
 
-  return `Não dá para remover este produto: ${joinPtBr(blockers)}. ${remedy}`;
+  return `Não dá para remover este produto: ${joinListPtBr(blockers)}. ${remedy}`;
 }

@@ -56,6 +56,10 @@ function listingUpdate(organizationId: string, read: Read, polledAt: Date) {
       catalogSellerPrice: decimalOrNull(write.sellerPrice),
       catalogPriceToWin: decimalOrNull(write.priceToWin),
       catalogPolledAt: polledAt,
+      // Vencedor e vantagens são da mesma leitura: sem eles, limpa (não fica o de antes).
+      catalogWinnerItemId: write.winnerItemId,
+      catalogWinnerPrice: decimalOrNull(write.winnerPrice),
+      catalogBoosts: write.boosts ?? Prisma.DbNull,
       ...(write.catalogProductId ? { catalogProductId: write.catalogProductId } : {}),
     },
   });
@@ -88,9 +92,10 @@ function snapshotRow(
 }
 
 /**
- * Lê a disputa de catálogo (`GET /items/{id}/price_to_win`, oficial, só anúncio
- * próprio) dos anúncios de catálogo de `items` e grava em `Listing` (o que as
- * Ações do dia leem) e o snapshot quando algo mudou. É o único escritor desse
+ * Lê a disputa de catálogo (`GET /items/{id}/price_to_win?version=v2`, oficial,
+ * só anúncio próprio) dos anúncios de catálogo de `items` e grava em `Listing`
+ * (o que as Ações do dia leem: status, preço p/ ganhar, vencedor e vantagens) e
+ * o snapshot quando algo mudou. É o único escritor desse
  * status: o "Atualizar" das Ações do dia e o Relatório de catálogo usam este.
  *
  * - Concorrência limitada (`catalogCompetitionConfig.readConcurrency`).

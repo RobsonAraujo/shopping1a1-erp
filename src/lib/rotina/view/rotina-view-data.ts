@@ -2,6 +2,7 @@ import { rotinaConfig } from "@/config/rotina";
 import type { ListingHealthRun } from "@/generated/prisma";
 import { prisma } from "@/lib/db/db";
 import { decimalToNumber } from "@/lib/catalog-report/catalog-competition";
+import { parseStoredCatalogBoosts } from "@/lib/catalog-report/status/catalog-boosts";
 import {
   resolveRecentRaise,
   resolveStatusSince,
@@ -99,6 +100,10 @@ export async function loadRotinaView(
           catalogPriceToWin: true,
           catalogPolledAt: true,
           catalogProductId: true,
+          listingTypeId: true,
+          catalogWinnerItemId: true,
+          catalogWinnerPrice: true,
+          catalogBoosts: true,
         },
       }),
       prisma.listingActionState.findMany({
@@ -185,6 +190,10 @@ export async function loadRotinaView(
         isoIsToday(since.since, now, timeZone),
       catalogProductId: row.catalogProductId,
       recentRaise: status === "winning" ? null : resolveRecentRaise(history),
+      listingTypeId: row.listingTypeId,
+      winnerItemId: row.catalogWinnerItemId,
+      winnerPrice: decimalToNumber(row.catalogWinnerPrice),
+      boosts: parseStoredCatalogBoosts(row.catalogBoosts),
     };
   });
 

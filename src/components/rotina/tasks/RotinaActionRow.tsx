@@ -28,6 +28,7 @@ import {
   SEGMENT_CLASS,
   type DecisionHandlers,
 } from "@/components/rotina/tasks/RotinaDecisionGroup";
+import { RotinaCatalogReasons } from "@/components/rotina/tasks/RotinaCatalogReasons";
 import type { RotinaOtherTask } from "@/components/rotina/tasks/RotinaOtherTasks";
 import {
   RotinaListingTargetForm,
@@ -275,6 +276,7 @@ export function RotinaActionRow({
                 {action.verdict.text}
               </p>
             ) : null}
+            <RotinaCatalogReasons action={action} />
           </div>
         </div>
 

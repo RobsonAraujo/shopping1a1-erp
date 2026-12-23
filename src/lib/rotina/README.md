@@ -32,7 +32,7 @@ UI: `src/app/dashboard/central-anuncios/` + `src/components/rotina/`. Rotas: `/a
 | Fonte | O que traz | Frescor |
 |---|---|---|
 | **Rodada** (`ListingHealth`, botão Atualizar) | margem MC e após ADS, os dois mínimos, ADS/TACOS, promoção, vendas/dia, tags e vínculos | quando o usuário clica (sem cron na v1) |
-| **Catálogo** (`Listing.catalog*`, lido na mesma rodada por `catalog-report/status/catalog-status-refresh.ts`) | perdendo / dividindo / ganhando, preço p/ ganhar | a cada Atualizar. As tarefas de catálogo só usam status lido nas últimas 24 h (`catalogStatusMaxAgeMs`) |
+| **Catálogo** (`Listing.catalog*`, lido na mesma rodada por `catalog-report/status/catalog-status-refresh.ts`) | perdendo / dividindo / ganhando, preço p/ ganhar, quem ganha (anúncio e preço) e as vantagens dos dois | a cada Atualizar. As tarefas de catálogo só usam status lido nas últimas 24 h (`catalogStatusMaxAgeMs`) |
 
 A página **só lê o banco**: abrir não chama o ML. As regras são avaliadas **na leitura**, então mudar uma meta vale na hora. O que muda com a meta e exige ML é só o preço mínimo: ele aparece como "calculado com outra meta" até recalcular.
 
@@ -56,6 +56,20 @@ Promoção programada: a rodada guarda em `promotion_windows` as promoções `st
 Invariante herdado da Home: **consulta que falha não vira problema**.
 - Falha de preço → `promotionKnown=false` → não entra em "sem promoção". Antes, a Lucratividade engolia a falha com fallback; agora marca a linha.
 - Product Ads fora do ar → nenhuma regra de ADS.
+
+## Por que você perde (catálogo)
+
+Os cards de perdendo/dividindo dizem, em cinza abaixo do veredito, quem ganha, a que preço e as vantagens dele que o anúncio não tem. As frases saem de `view/catalog-loss-reasons.ts` (puro); a tela só mostra (`RotinaCatalogReasons`).
+
+- **Fonte:** a mesma leitura do status. O `price_to_win` é lido na **v2** (`?version=v2`), porque só ela traz as vantagens do vencedor (`winner.boosts`). Na v1, o vencedor vinha só com ID e preço. Status e preço p/ ganhar são iguais nas duas (sondagem de 22/12/2026, 8 anúncios).
+- **Banco:** `listings.catalog_winner_item_id`, `catalog_winner_price` e `catalog_boosts` (JSON validado por `catalog-report/status/catalog-boosts.ts`), regravados a cada leitura. Sem vencedor ou sem vantagens na resposta, ficam vazios: nada de dado velho.
+- **Frases:**
+  - vantagem que o vencedor tem (`boosted`) e o anúncio não tem (`opportunity`): "Quem ganha vende a R$ 164,00 e tem envio no mesmo dia, que você não tem.";
+  - sem vantagem a mais: "…sem vantagem a mais que você: a diferença é o preço." (o "a diferença é o preço" só quando o seu preço é maior);
+  - "O ML também aponta…": o que o anúncio não tem e o vencedor não informa (prazo de entrega, custo do frete). O que os dois não têm (coleta para quem é Full) não entra;
+  - o vencedor é outro anúncio da loja (ex.: a outra opção de venda): "Quem ganha é o seu Clássico (MLB…)." Isso explica o "perdendo" falso da opção irmã, sem esconder a tarefa;
+  - Premium com `free_installments` em `opportunity`: "O ML não está contando parcelamento sem juros neste Premium." (paga a tarifa maior e compete como um Clássico).
+- O próprio anúncio como vencedor (no "dividindo") não gera frase. Até o primeiro Atualizar com a v2, os cards ficam sem a linha.
 
 ## Subir preço no catálogo (removida em 12/2026)
 

@@ -180,12 +180,17 @@ export async function fetchCategoriesByIds(
   );
 }
 
+/**
+ * Disputa de catálogo de um anúncio próprio. Na v2 (a da documentação), o
+ * vencedor vem com as vantagens dele (`winner.boosts`); na v1 vinha só ID e
+ * preço. Status e preço p/ ganhar são iguais nas duas (sondagem de 22/12/2026).
+ */
 export async function fetchItemPriceToWin(
   accessToken: string,
   itemId: string,
 ): Promise<ItemPriceToWinResponse> {
   const { apiBase } = getMercadoLibreConfig();
-  const res = await fetchWithRetry(`${apiBase}/items/${itemId}/price_to_win`, {
+  const res = await fetchWithRetry(`${apiBase}/items/${itemId}/price_to_win?version=v2`, {
     headers: { Authorization: `Bearer ${accessToken}` },
     cache: "no-store",
   });
